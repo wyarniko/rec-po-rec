@@ -13,3 +13,6 @@ key.properties
 **/*.keystore
 **/*.jks
 .kotlin/
+
+# The development key is public on purpose (see app/build.gradle.kts).
+!app/dev.keystore
