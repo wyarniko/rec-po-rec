@@ -1,0 +1,469 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "first-words",
+      "title": "Первые слова",
+      "sortOrder": 10,
+      "group": null
+    },
+    {
+      "id": "letters",
+      "title": "Буквы",
+      "sortOrder": 20,
+      "group": null
+    },
+    {
+      "id": "greetings",
+      "title": "Приветствия и вежливость",
+      "sortOrder": 30,
+      "group": null
+    },
+    {
+      "id": "numbers-time",
+      "title": "Числа и время",
+      "sortOrder": 40,
+      "group": null
+    },
+    {
+      "id": "food-shop",
+      "title": "Еда и магазин",
+      "sortOrder": 50,
+      "group": null
+    },
+    {
+      "id": "home-rent",
+      "title": "Дом и аренда",
+      "sortOrder": 60,
+      "group": null
+    },
+    {
+      "id": "basic-verbs",
+      "title": "Базовые глаголы",
+      "sortOrder": 70,
+      "group": null
+    },
+    {
+      "id": "false-friends",
+      "title": "Ложные друзья",
+      "sortOrder": 80,
+      "group": null
+    }
+  ],
+  "words": [
+    {
+      "id": "voda",
+      "serbian": "voda",
+      "translation": "вода",
+      "rank": 1,
+      "pos": "noun",
+      "gender": "feminine",
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": 1,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "first-words"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "ruka",
+      "serbian": "ruka",
+      "translation": "рука",
+      "rank": 2,
+      "pos": "noun",
+      "gender": "feminine",
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": 1,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "first-words"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "injekcija",
+      "serbian": "injekcija",
+      "translation": "укол",
+      "rank": 3,
+      "pos": "noun",
+      "gender": "feminine",
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": true,
+      "categories": [
+        "first-words"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "dobar-dan",
+      "serbian": "Dobar dan",
+      "translation": "Добрый день",
+      "rank": 4,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "greetings"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "pisati",
+      "serbian": "pisati",
+      "translation": "писать",
+      "rank": 5,
+      "pos": "verb",
+      "gender": null,
+      "aspect": "imperfective",
+      "pair": "napisati",
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "basic-verbs"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "napisati",
+      "serbian": "napisati",
+      "translation": "написать",
+      "rank": 6,
+      "pos": "verb",
+      "gender": null,
+      "aspect": "perfective",
+      "pair": "pisati",
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "basic-verbs"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "ponos",
+      "serbian": "ponos",
+      "translation": "гордость",
+      "rank": 7,
+      "pos": "noun",
+      "gender": "masculine",
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": true,
+      "unverified": false,
+      "categories": [
+        "false-friends"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "slovo",
+      "serbian": "slovo",
+      "translation": "буква",
+      "rank": 8,
+      "pos": "noun",
+      "gender": "neuter",
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": true,
+      "unverified": false,
+      "categories": [
+        "false-friends"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "stolica",
+      "serbian": "stolica",
+      "translation": "стул",
+      "rank": 9,
+      "pos": "noun",
+      "gender": "feminine",
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": true,
+      "unverified": false,
+      "categories": [
+        "false-friends"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-c-caron",
+      "serbian": "č",
+      "translation": "ч, твёрже русского",
+      "rank": 10,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-c-acute",
+      "serbian": "ć",
+      "translation": "мягкое ч",
+      "rank": 11,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-dz-caron",
+      "serbian": "dž",
+      "translation": "дж слитно, твёрдо",
+      "rank": 12,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-d-stroke",
+      "serbian": "đ",
+      "translation": "мягкое дж",
+      "rank": 13,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-j",
+      "serbian": "j",
+      "translation": "й",
+      "rank": 14,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-lj",
+      "serbian": "lj",
+      "translation": "ль",
+      "rank": 15,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-nj",
+      "serbian": "nj",
+      "translation": "нь",
+      "rank": 16,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-s-caron",
+      "serbian": "š",
+      "translation": "ш",
+      "rank": 17,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    },
+    {
+      "id": "letter-z-caron",
+      "serbian": "ž",
+      "translation": "ж",
+      "rank": 18,
+      "pos": null,
+      "gender": null,
+      "aspect": null,
+      "pair": null,
+      "firstPerson": null,
+      "stress": null,
+      "forms": [],
+      "examples": [],
+      "image": null,
+      "falseFriend": false,
+      "unverified": false,
+      "categories": [
+        "letters"
+      ],
+      "sources": {
+        "translation": "project docs (demo set)"
+      }
+    }
+  ]
+}
