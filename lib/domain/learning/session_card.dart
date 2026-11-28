@@ -1,0 +1,51 @@
+import 'package:flutter/foundation.dart';
+import 'package:rec_po_rec/domain/model/card_progress.dart';
+import 'package:rec_po_rec/domain/model/learning.dart';
+import 'package:rec_po_rec/domain/model/word.dart';
+
+/// The card on screen in a session tab.
+@immutable
+class SessionCard {
+  const new({
+    required this.word,
+    required this.direction,
+    required this.phase,
+    this.reviewNumber = 0,
+    this.requiresRevealBeforeKnown = false,
+  });
+
+  final Word word;
+
+  /// Side shown first: [Direction.recognition] shows the Serbian word,
+  /// [Direction.production] the translation. On selection it is the
+  /// language chosen in settings.
+  final Direction direction;
+
+  final LearningPhase phase;
+
+  /// Number of the review being answered; 0 outside review.
+  final int reviewNumber;
+
+  /// A false friend on selection: «уже знаю» counts only after the
+  /// translation was revealed, so the screen ignores that swipe until then.
+  final bool requiresRevealBeforeKnown;
+
+  /// The card in learning and review. On selection the answer applies to
+  /// the whole word, and this is only the side shown.
+  CardKey get key => CardKey(word.id, direction);
+
+  (Word, Direction, LearningPhase, int, bool) get _fields =>
+      (word, direction, phase, reviewNumber, requiresRevealBeforeKnown);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SessionCard && other._fields == _fields;
+
+  @override
+  int get hashCode => _fields.hashCode;
+
+  @override
+  String toString() =>
+      'SessionCard(${word.id}, ${direction.name}, ${phase.name}, '
+      '#$reviewNumber)';
+}
