@@ -1,0 +1,2 @@
+# The plugin is a separate package: keep the formatter and analyzer from
+# resolving the app's analysis options (very_good_analysis) here.

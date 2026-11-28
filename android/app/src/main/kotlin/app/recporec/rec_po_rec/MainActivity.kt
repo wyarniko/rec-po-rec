@@ -1,0 +1,5 @@
+package app.recporec.rec_po_rec
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()

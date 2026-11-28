@@ -1,0 +1,64 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+plugins:
+  recporec_lints:
+    path: tool/lints
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - build/**
+    - android/**
+    # The analyzer plugin is its own package, built by the analysis server.
+    - tool/lints/**
+
+linter:
+  rules:
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false
+    cascade_invocations: false
+
+dcm:
+  metrics:
+    cyclomatic-complexity: 5
+    cognitive-complexity: 8
+    maximum-nesting-level: 3
+    number-of-parameters: 4
+    source-lines-of-code: 30
+    maintainability-index: 50
+  metrics-exclude:
+    - test/**
+  rules:
+    - avoid-dynamic
+    - avoid-global-state
+    - avoid-missing-enum-constant-in-map
+    - avoid-nested-conditional-expressions
+    - avoid-unnecessary-type-assertions
+    - avoid-unnecessary-type-casts
+    - avoid-unrelated-type-assertions
+    - binary-expression-operand-order
+    - double-literal-format
+    - format-comment
+    - member-ordering
+    - newline-before-return
+    - no-boolean-literal-compare
+    - no-empty-block
+    - prefer-conditional-expressions
+    - prefer-correct-identifier-length:
+        min-identifier-length: 3
+        exceptions: ['i', 'id', 'x', 'y']
+    - prefer-first
+    - prefer-last
+    - prefer-match-file-name
+    - avoid-returning-widgets
+    - avoid-shrink-wrap-in-lists
+    - prefer-extracting-callbacks
+    - avoid-expanded-as-spacer
+    - avoid-collection-methods-with-unrelated-types
+    - avoid-ignoring-return-values
+    - avoid-late-keyword
+    - prefer-async-await
+    - avoid-redundant-async
