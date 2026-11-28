@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/domain/learning/session_tab.dart';
 
 /// Top row of the session screen: close, the tabs «Новые слова · N» and
 /// «Повторение · N», and undo of the last swipe.
@@ -60,9 +61,6 @@ class SessionTopBar extends StatelessWidget {
     );
   }
 }
-
-/// Tab of the session: new words (selection and learning) or review.
-enum SessionTab { newWords, review }
 
 class _Tabs extends StatelessWidget {
   const new({

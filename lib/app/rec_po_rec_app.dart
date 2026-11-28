@@ -1,20 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/app/app_store.dart';
+import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/features/shell/app_shell.dart';
 
 /// Root widget of the app.
 class RecPoRecApp extends StatelessWidget {
-  const new({super.key});
+  const new({required this.store, required this.speech, super.key});
 
-  /// Name shown in the task switcher and on the placeholder screen.
+  /// Name shown in the task switcher and on the home screen.
   static const title = 'Reč po reč';
+
+  final AppStore store;
+
+  final SpeechService speech;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: title,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      home: const Scaffold(body: Center(child: Text(title))),
+    return AppStoreScope(
+      store: store,
+      child: SpeechScope(
+        speech: speech,
+        child: MaterialApp(
+          title: title,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          debugShowCheckedModeBanner: false,
+          home: const AppShell(),
+        ),
+      ),
     );
   }
 }

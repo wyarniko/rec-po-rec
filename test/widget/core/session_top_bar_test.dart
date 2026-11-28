@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/core/widgets/session_top_bar.dart';
+import 'package:rec_po_rec/domain/learning/session_tab.dart';
 
 import 'pump_themed.dart';
 
