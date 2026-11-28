@@ -1,0 +1,131 @@
+import 'package:flutter/foundation.dart';
+
+/// Script used to show Serbian text.
+enum ScriptMode {
+  /// Latin large, Cyrillic one line below (default).
+  both,
+  latinOnly,
+  cyrillicOnly,
+}
+
+/// When the photo of a word is shown.
+enum ImageTiming {
+  immediately,
+  withSerbian,
+  withTranslation,
+  whenExpanded,
+  never,
+}
+
+/// Language a word is shown in on selection.
+enum SelectionLanguage { serbian, russian, random }
+
+/// Directions used for learning or review.
+enum DirectionMode { recognition, production, both, randomOne }
+
+/// User settings. Defaults follow `docs/product/*.md`.
+@immutable
+class AppSettings {
+  const new({
+    this.script = ScriptMode.both,
+    this.showStress = true,
+    this.imageTiming = ImageTiming.withTranslation,
+    this.selectionLanguage = SelectionLanguage.serbian,
+    this.learningDirection = DirectionMode.production,
+    this.reviewDirection = DirectionMode.production,
+    this.strictCheck = false,
+    this.dailyGoal = 10,
+    this.masteryThresholdDays = 60,
+    this.invertSwipes = false,
+    this.reviewAllCategories = false,
+    this.autoSpeak = false,
+    this.speechRate = 0.5,
+    this.voiceName,
+    this.selectedCategoryIds = defaultCategoryIds,
+    this.onboardingCompleted = false,
+    this.notificationsAsked = false,
+  });
+
+  /// Categories ticked on onboarding.
+  static const defaultCategoryIds = {'first-words', 'greetings'};
+
+  final ScriptMode script;
+  final bool showStress;
+  final ImageTiming imageTiming;
+  final SelectionLanguage selectionLanguage;
+  final DirectionMode learningDirection;
+  final DirectionMode reviewDirection;
+
+  /// Latin answers without diacritics are rejected when on.
+  final bool strictCheck;
+
+  /// New words to memorize per day.
+  final int dailyGoal;
+
+  /// Interval after which a card is mastered.
+  final int masteryThresholdDays;
+
+  /// Swaps the meaning of left and right swipes.
+  final bool invertSwipes;
+
+  /// Review words from all categories, not only selected ones.
+  final bool reviewAllCategories;
+
+  /// Speak a word as soon as it is shown.
+  final bool autoSpeak;
+
+  /// Speech rate, 0.0–1.0.
+  final double speechRate;
+
+  /// Text-to-speech voice; `null` for the engine default.
+  final String? voiceName;
+
+  final Set<String> selectedCategoryIds;
+
+  final bool onboardingCompleted;
+
+  /// The notification permission was requested once.
+  final bool notificationsAsked;
+
+  Duration get masteryThreshold => Duration(days: masteryThresholdDays);
+
+  AppSettings copyWith({
+    ScriptMode? script,
+    bool? showStress,
+    ImageTiming? imageTiming,
+    SelectionLanguage? selectionLanguage,
+    DirectionMode? learningDirection,
+    DirectionMode? reviewDirection,
+    bool? strictCheck,
+    int? dailyGoal,
+    int? masteryThresholdDays,
+    bool? invertSwipes,
+    bool? reviewAllCategories,
+    bool? autoSpeak,
+    double? speechRate,
+    String? voiceName,
+    Set<String>? selectedCategoryIds,
+    bool? onboardingCompleted,
+    bool? notificationsAsked,
+  }) {
+    return AppSettings(
+      script: script ?? this.script,
+      showStress: showStress ?? this.showStress,
+      imageTiming: imageTiming ?? this.imageTiming,
+      selectionLanguage: selectionLanguage ?? this.selectionLanguage,
+      learningDirection: learningDirection ?? this.learningDirection,
+      reviewDirection: reviewDirection ?? this.reviewDirection,
+      strictCheck: strictCheck ?? this.strictCheck,
+      dailyGoal: dailyGoal ?? this.dailyGoal,
+      masteryThresholdDays: masteryThresholdDays ?? this.masteryThresholdDays,
+      invertSwipes: invertSwipes ?? this.invertSwipes,
+      reviewAllCategories: reviewAllCategories ?? this.reviewAllCategories,
+      autoSpeak: autoSpeak ?? this.autoSpeak,
+      speechRate: speechRate ?? this.speechRate,
+      voiceName: voiceName ?? this.voiceName,
+      selectedCategoryIds: selectedCategoryIds ?? this.selectedCategoryIds,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      notificationsAsked: notificationsAsked ?? this.notificationsAsked,
+    );
+  }
+}

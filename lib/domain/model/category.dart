@@ -1,0 +1,50 @@
+import 'package:flutter/foundation.dart';
+
+/// A named set of words that can be chosen for study.
+@immutable
+class Category {
+  const new({
+    required this.id,
+    required this.title,
+    required this.sortOrder,
+    this.groupTitle,
+    this.iconName,
+    this.isCustom = false,
+  });
+
+  /// Id of the built-in "Свои слова" category for the user's own words.
+  static const customWordsId = 'custom-words';
+
+  final String id;
+
+  final String title;
+
+  /// Position in the list, from simple to hard.
+  final int sortOrder;
+
+  /// Collapsible group that joins related categories, if any.
+  final String? groupTitle;
+
+  /// Name of a Material icon chosen for a user's category.
+  final String? iconName;
+
+  /// Created by the user.
+  final bool isCustom;
+
+  Category copyWith({String? title, String? iconName}) {
+    return Category(
+      id: id,
+      title: title ?? this.title,
+      sortOrder: sortOrder,
+      groupTitle: groupTitle,
+      iconName: iconName ?? this.iconName,
+      isCustom: isCustom,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) => other is Category && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
