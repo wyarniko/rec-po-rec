@@ -11,6 +11,8 @@
 
 ## Из чего собирать
 
+Состояние приложения — `AppStore` (`lib/app/app_store.dart`) и расширение `AppStoreUserContent` (`lib/app/app_store_user_content.dart`): прочитай оба файла. Экраны берут его через `AppStoreScope.of(context)` / `AppStoreScope.read(context)` (`lib/app/app_store_scope.dart`), озвучку — через `SpeechScope.of(context)`. Для тестов: `AppStore(memoryAppServices(words: ..., categories: ..., settings: ...))` + `await store.load()`; корень — `RecPoRecApp(store:, speech: SilentSpeechService())`. Если в `AppStore` не хватает метода — не меняй файл, а добавь нужное в своём слое (функция/расширение в своей папке) и опиши в отчёте.
+
 `AppStore` и `AppStoreScope` (`lib/app/app_store.dart`), `lib/domain/learning/` (итоги дня, серия, прогноз), виджеты `lib/core/widgets/`, тема. Экраны других агентов пишутся параллельно. Координатор заранее положил их заготовки с окончательными конструкторами — импортируй их как есть: `SessionScreen(mode: SessionMode.x)` (`lib/features/session/session_screen.dart`), `DictionaryScreen()` (`lib/features/dictionary/dictionary_screen.dart`), функции `openWordDetails`, `openErrorReports`, `openBrowseSetup` (`lib/features/dictionary/dictionary_routes.dart`). Сами эти файлы не меняй — их наполняют другие агенты.
 
 ## Что сделать

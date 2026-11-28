@@ -14,7 +14,7 @@
 - Движок: `lib/domain/learning/` (очереди, планировщик, варианты, итоги дня) — прочитай код и doc-комментарии.
 - Письмо и ввод: `lib/domain/script/` (транслитерация, проверка ответа, подсказка «?», определение письма ввода).
 - Виджеты: `lib/core/widgets/` (SwipeCard, SwipeHints, SessionTopBar, AnswerModeBar, SpecialLettersBar, SerbianWordText, GrammarLine, бейджи, WordImage, ExamplesList, FormsBlock, SpeakButton, ProgressSegments, EmptyState).
-- Состояние приложения: `AppStore` из `lib/app/app_store.dart` (слова, прогресс, настройки, журнал; методы сохранения результатов ответов и отмены) и `SpeechService` из `lib/app/speech_service.dart`. Экраны получают их через `AppStoreScope.of(context)` (см. файл).
+- Состояние приложения: `AppStore` (`lib/app/app_store.dart`): `catalog`, `settings`, `progress`, `newCandidates()`, `dueCards()`, `nextDueAt()`, `dailyProgress()`, `streak()`, `applyAnswer(AnswerResult)`, `applyUndo(UndoResult)`, `addExtraPortion()`, `takeOverloadWarning()`, `reportError(...)`. Экраны берут его через `AppStoreScope.of(context)` / `AppStoreScope.read(context)` (`lib/app/app_store_scope.dart`), озвучку — через `SpeechScope.of(context)` (`lib/app/speech_service.dart`). Изменения своих слов — расширение `AppStoreUserContent` (`lib/app/app_store_user_content.dart`). Для тестов: `AppStore(memoryAppServices(words: ..., categories: ..., settings: ...))` + `await store.load()`.
 
 ## Что сделать
 
@@ -25,6 +25,7 @@
    - «Ввести»: поле ввода, три попытки, «?» подставляет следующую букву, после третьей ошибки — раскрытие; пока поле открыто, свайп не действует; над клавиатурой `SpecialLettersBar` (письмо — по первой введённой букве); ввод в любом письме, нестрогая проверка по умолчанию;
    - «Показать»: карточка раскрывается сразу;
    - «Варианты»: четыре варианта, любой выбор раскрывает карточку и показывает, верным ли он был.
+   Для карточек категории «Буквы» (`letters`) проверка ввода всегда строгая: иначе `c` засчитывалось бы за `č`.
    Раскрытая карточка: слово в обоих видах, грамматика, метки, картинка (по настройке «когда показывать картинку»), примеры, блок «Формы» (свёрнут), меню «⋮» → «Пометить ошибку» (диалог с необязательным комментарием, сохраняется через AppStore). Неверный ввод/выбор подсвечен (`colorScheme.error` / `errorContainer`, зачёркнутый ответ), правая подпись «Показать ещё →» акцентирована — но решает свайп. Влево «Запомнил», вправо «Показать ещё».
 5. **Повторение**: номер повторения, счётчик «повторено N слов», те же три способа ответа; влево «Вспомнил», вправо «Не вспомнил».
 6. Инверсия свайпов из настроек меняет физические стороны (подписи тоже).

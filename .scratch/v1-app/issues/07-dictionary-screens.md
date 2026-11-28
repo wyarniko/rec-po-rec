@@ -11,6 +11,8 @@
 
 ## Из чего собирать
 
+Состояние приложения — `AppStore` (`lib/app/app_store.dart`) и расширение `AppStoreUserContent` (`lib/app/app_store_user_content.dart`): прочитай оба файла. Экраны берут его через `AppStoreScope.of(context)` / `AppStoreScope.read(context)` (`lib/app/app_store_scope.dart`), озвучку — через `SpeechScope.of(context)`. Для тестов: `AppStore(memoryAppServices(words: ..., categories: ..., settings: ...))` + `await store.load()`; корень — `RecPoRecApp(store:, speech: SilentSpeechService())`. Если в `AppStore` не хватает метода — не меняй файл, а добавь нужное в своём слое (функция/расширение в своей папке) и опиши в отчёте.
+
 `AppStore`/`AppStoreScope` (`lib/app/app_store.dart`), `SpeechService` (`lib/app/speech_service.dart`), `lib/domain/catalog/`, `lib/domain/script/` (поиск, транслитерация), `lib/domain/import/` (разбор CSV), виджеты `lib/core/widgets/`. Выбор файла для импорта — пакет `file_picker` (уже в зависимостях; читай байты/путь, декодируй UTF-8).
 
 ## Что сделать

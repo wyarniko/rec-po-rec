@@ -107,6 +107,7 @@ class AppSettings {
     Set<String>? selectedCategoryIds,
     bool? onboardingCompleted,
     bool? notificationsAsked,
+    bool clearVoiceName = false,
   }) {
     return AppSettings(
       script: script ?? this.script,
@@ -122,7 +123,7 @@ class AppSettings {
       reviewAllCategories: reviewAllCategories ?? this.reviewAllCategories,
       autoSpeak: autoSpeak ?? this.autoSpeak,
       speechRate: speechRate ?? this.speechRate,
-      voiceName: voiceName ?? this.voiceName,
+      voiceName: clearVoiceName ? null : voiceName ?? this.voiceName,
       selectedCategoryIds: selectedCategoryIds ?? this.selectedCategoryIds,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       notificationsAsked: notificationsAsked ?? this.notificationsAsked,
