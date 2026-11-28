@@ -15,7 +15,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "app.recporec.rec_po_rec"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +28,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // Development key, committed on purpose: every build (local or CI) gets the
+    // same signature, so a new APK installs over the old one and keeps progress.
+    // It is not a secret and must not be used for Google Play; the upload key
+    // for the store will be kept outside the repository.
+    signingConfigs {
+        create("dev") {
+            storeFile = file("dev.keystore")
+            storePassword = "recporec-dev"
+            keyAlias = "dev"
+            keyPassword = "recporec-dev"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("dev")
+        }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("dev")
         }
     }
 }
