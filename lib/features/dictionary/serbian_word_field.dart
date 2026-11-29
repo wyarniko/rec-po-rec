@@ -65,6 +65,8 @@ class _SerbianInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return TextFormField(
       controller: controller,
       autofocus: autofocus,
@@ -75,16 +77,25 @@ class _SerbianInput extends StatelessWidget {
         fontFamily: AppTheme.serbianFontFamily,
         fontSize: 20,
         fontWeight: FontWeight.w600,
-        color: Theme.of(context).colorScheme.onSurface,
+        color: scheme.onSurface,
       ),
+      // The hint is interface text, not a typed word (UX audit, D6).
       decoration: FieldDecoration.of(
         context,
         label: 'Сербское слово',
         hint: 'Латиницей или кириллицей',
-      ),
+      ).copyWith(hintStyle: hintStyle(scheme)),
       validator: WordDraft.serbianError,
     );
   }
+
+  /// Onest 400 in `onSurfaceVariant`.
+  static TextStyle hintStyle(ColorScheme scheme) => TextStyle(
+    fontFamily: AppTheme.uiFontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    color: scheme.onSurfaceVariant,
+  );
 }
 
 class _Help extends StatelessWidget {

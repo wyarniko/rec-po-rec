@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
-import 'package:rec_po_rec/features/dictionary/category_actions.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/dictionary/menu_row.dart';
 
-/// The «⋮» menu of the dictionary: import, a new category, «Пролистать»,
-/// the marked errors and, when there are any, the deleted built-in words.
+/// The «⋮» menu in the title of the dictionary: «Пролистать», the marked
+/// errors and, when there are any, the hidden built-in words. Adding words
+/// and categories is under «Добавить».
 class DictionaryMenuButton extends StatelessWidget {
   const new({super.key});
 
@@ -30,12 +30,6 @@ class DictionaryMenuButton extends StatelessWidget {
 }
 
 enum _MenuItem {
-  importFile('Импорт из файла', Icons.upload_file_outlined, openImport),
-  newCategory(
-    'Новая категория',
-    Icons.create_new_folder_outlined,
-    CategoryActions.create,
-  ),
   browse('Пролистать', Icons.style_outlined, openBrowseSetup),
   errors('Помеченные ошибки', Icons.flag_outlined, openErrorReports),
   hidden('Скрытые слова', Icons.visibility_off_outlined, openHiddenWords);

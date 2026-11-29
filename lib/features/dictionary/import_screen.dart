@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/app_store_user_content.dart';
-import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/empty_state.dart';
 import 'package:rec_po_rec/domain/import/import_preview.dart';
 import 'package:rec_po_rec/domain/import/word_import_parser.dart';
@@ -12,23 +11,31 @@ import 'package:rec_po_rec/features/dictionary/category_chooser.dart';
 import 'package:rec_po_rec/features/dictionary/category_icons.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_store.dart';
+import 'package:rec_po_rec/features/dictionary/error_reports_export.dart';
 import 'package:rec_po_rec/features/dictionary/field_decoration.dart';
 import 'package:rec_po_rec/features/dictionary/import_file.dart';
+import 'package:rec_po_rec/features/dictionary/import_format_card.dart';
 import 'package:rec_po_rec/features/dictionary/import_preview_view.dart';
-import 'package:rec_po_rec/features/dictionary/muted_text.dart';
-import 'package:rec_po_rec/features/dictionary/rounded_panel.dart';
 import 'package:rec_po_rec/features/dictionary/russian_plural.dart';
 import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 import 'package:rec_po_rec/features/dictionary/section_label.dart';
 
 /// Import of own words from a CSV or TXT file (`docs/product/dictionary.md`,
-/// «Импорт»): the format, a file, the preview, then a new or an existing
-/// category, then «готово».
+/// «Импорт»): the format with an example file to save, a file, the preview
+/// with its first lines, then a new or an existing category, then «готово».
 class ImportScreen extends StatefulWidget {
-  const new({this.pickFile = ImportFile.pick, super.key});
+  const new({
+    this.pickFile = ImportFile.pick,
+    this.saveFile = ErrorReportsExport.save,
+    super.key,
+  });
 
   /// Lets the person choose the file; tests pass their own.
   final Future<ImportFile?> Function() pickFile;
+
+  /// Saves the example file, as the marked errors are saved; tests pass
+  /// their own.
+  final TextFileSaver saveFile;
 
   @override
   State<ImportScreen> createState() => _ImportScreenState();
@@ -115,6 +122,25 @@ class _ImportScreenState extends State<ImportScreen> {
     }
   }
 
+  Future<void> _saveSample() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final saved = await widget.saveFile(
+        ImportFormatCard.sampleFileName,
+        ImportFormatCard.sample,
+      );
+      if (saved) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Пример файла сохранён')),
+        );
+      }
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Не удалось сохранить файл')),
+      );
+    }
+  }
+
   void _read(AppStore store, ImportFile file) {
     final result = WordImportParser.parseBytes(file.bytes);
     final preview = ImportPreview.of(result.words, store.catalog.words);
@@ -154,54 +180,25 @@ class _ImportBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final read = reading;
+    final format = ImportFormatCard(
+      onSaveSample: state._busy ? null : state._saveSample,
+    );
+    final pick = _PickButton(
+      again: read != null,
+      onPressed: state._busy ? null : state._pick,
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      children: [
-        const _Format(),
-        const SizedBox(height: 16),
-        _PickButton(
-          again: read != null,
-          onPressed: state._busy ? null : state._pick,
-        ),
-        if (read != null) _ReadingView(state: state, reading: read),
-      ],
-    );
-  }
-}
-
-class _Format extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return RoundedPanel(
-      color: AppPalette.of(context).surface2,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          const Text(
-            'Файл CSV или TXT в кодировке UTF-8: по строке на слово, поля '
-            'через точку с запятой.',
-            style: TextStyle(fontSize: 15, height: 1.45),
-          ),
-          Text(
-            'слово;перевод\nслово;перевод;пример;перевод примера',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontFamily: 'monospace',
-            ),
-          ),
-          const MutedText(
-            'Сербский текст — латиницей или кириллицей. Слова, которые уже '
-            'есть в словаре, не добавятся второй раз.',
-            fontSize: 14,
-          ),
-        ],
-      ),
+      children: read == null
+          ? [format, const SizedBox(height: 16), pick]
+          : [
+              _ReadingView(state: state, reading: read),
+              const SizedBox(height: 20),
+              pick,
+              const SizedBox(height: 16),
+              format,
+            ],
     );
   }
 }
@@ -224,7 +221,8 @@ class _PickButton extends StatelessWidget {
   }
 }
 
-/// The preview of the chosen file and where to add its words.
+/// The preview of the chosen file and where to add its words, at the top
+/// once a file is read; the format moves under it.
 class _ReadingView extends StatelessWidget {
   const new({required this.state, required this.reading});
 
@@ -234,23 +232,20 @@ class _ReadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          SectionLabel(
-            reading.file.name,
-            padding: const EdgeInsetsDirectional.only(start: 4),
-          ),
-          ImportPreviewView(
-            preview: reading.preview,
-            errors: reading.result.errors,
-          ),
-          if (reading.preview.newCount > 0) _Destination(state: state),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        SectionLabel(
+          reading.file.name,
+          padding: const EdgeInsetsDirectional.only(start: 4, top: 8),
+        ),
+        ImportPreviewView(
+          preview: reading.preview,
+          errors: reading.result.errors,
+        ),
+        if (reading.preview.newCount > 0) _Destination(state: state),
+      ],
     );
   }
 }

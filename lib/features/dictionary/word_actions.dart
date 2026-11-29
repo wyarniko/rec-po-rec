@@ -11,7 +11,7 @@ import 'package:rec_po_rec/features/dictionary/dictionary_store.dart';
 import 'package:rec_po_rec/features/dictionary/error_report_dialog.dart';
 import 'package:rec_po_rec/features/dictionary/word_action.dart';
 
-/// Runs the items of the «⋮» menu of a word card.
+/// Runs the actions of a word card: its buttons and its «⋮» menu.
 abstract final class WordActions {
   static const Map<WordAction, Future<void> Function(BuildContext, Word)>
   _handlers = {

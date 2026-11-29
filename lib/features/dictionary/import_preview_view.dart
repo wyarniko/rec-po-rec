@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/import/import_preview.dart';
 import 'package:rec_po_rec/domain/import/word_import_error.dart';
+import 'package:rec_po_rec/features/dictionary/import_first_lines.dart';
 import 'package:rec_po_rec/features/dictionary/muted_text.dart';
 import 'package:rec_po_rec/features/dictionary/rounded_panel.dart';
 import 'package:rec_po_rec/features/dictionary/section_label.dart';
 
 /// What an import file will add: how many words are new, how many are
-/// already in the dictionary, and the lines that could not be read.
+/// already in the dictionary, the first lines as read, and the lines that
+/// could not be read.
 class ImportPreviewView extends StatelessWidget {
   const new({required this.preview, required this.errors, super.key});
 
@@ -40,6 +42,7 @@ class ImportPreviewView extends StatelessWidget {
             ),
           ],
         ),
+        ImportFirstLines(preview: preview),
         if (errors.isNotEmpty) _Errors(errors: errors),
       ],
     );

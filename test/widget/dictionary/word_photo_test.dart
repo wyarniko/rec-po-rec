@@ -205,7 +205,7 @@ void main() {
       );
       expect(_photo(_shipped), findsOneWidget);
 
-      await _openMenuItem(tester, 'Править');
+      await _tap(tester, 'Править');
       expect(_photo(_shipped), findsOneWidget);
       // The shipped photo can be replaced, not taken away.
       expect(find.text('Убрать'), findsNothing);

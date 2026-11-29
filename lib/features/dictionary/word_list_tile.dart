@@ -6,7 +6,7 @@ import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_store.dart';
 import 'package:rec_po_rec/features/dictionary/rounded_panel.dart';
-import 'package:rec_po_rec/features/dictionary/word_state_chip.dart';
+import 'package:rec_po_rec/features/dictionary/word_state_text.dart';
 
 /// A word in a list: Serbian in the chosen script, the translation and the
 /// state. A tap opens the card; a new or familiar word has «Начать учить»,
@@ -63,7 +63,7 @@ class _WordText extends StatelessWidget {
           textAlign: TextAlign.start,
         ),
         Text(word.translation, style: const TextStyle(fontSize: 15)),
-        WordStateChip(store.stateOf(word.id)),
+        WordStateText(store.stateOf(word.id)),
       ],
     );
   }

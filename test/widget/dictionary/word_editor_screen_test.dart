@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/app/app_store_user_content.dart';
+import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/example.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -71,6 +73,21 @@ void main() {
 
       expect(find.byType(WordDetailsScreen), findsOneWidget);
       expect(find.text('сущ. · ж. р.'), findsOneWidget);
+    });
+
+    testWidgets('the hint of the Serbian field does not look typed', (
+      tester,
+    ) async {
+      final store = await loadStore();
+      await pumpScreen(tester, store, const WordEditorScreen());
+
+      await tester.tap(fieldLabeled('Сербское слово'));
+      await tester.pumpAndSettle();
+
+      final hint = tester.widget<Text>(find.text('Латиницей или кириллицей'));
+      expect(hint.style?.fontFamily, AppTheme.uiFontFamily);
+      expect(hint.style?.fontWeight, FontWeight.w400);
+      expect(hint.style?.color, AppTheme.light.colorScheme.onSurfaceVariant);
     });
 
     testWidgets('does not save without a translation', (tester) async {
