@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/domain/model/learning.dart';
 
 /// App themes. The only file where raw colors may be written: everything
 /// else takes colors from the theme (see the `no_hardcoded_colors` lint).
@@ -28,7 +29,10 @@ abstract final class AppTheme {
       colorScheme: scheme,
       fontFamily: uiFontFamily,
       scaffoldBackgroundColor: scheme.surface,
-      extensions: [palette],
+      extensions: [
+        palette,
+        if (isLight) WordStateColors.light else WordStateColors.dark,
+      ],
       textTheme: _textTheme,
       filledButtonTheme: const FilledButtonThemeData(
         style: ButtonStyle(
@@ -72,6 +76,10 @@ abstract final class AppTheme {
       onPrimary: const Color(0xFFFFFFFF),
       primaryContainer: const Color(0xFFF3E2EC),
       onPrimaryContainer: const Color(0xFF52203F),
+      // Tonal buttons, selected segments and chips: brand plum, not the
+      // seed's pink (UX audit, H6).
+      secondaryContainer: const Color(0xFFF3E2EC),
+      onSecondaryContainer: const Color(0xFF52203F),
       surface: const Color(0xFFFBF6F0),
       onSurface: const Color(0xFF2B1E27),
       onSurfaceVariant: const Color(0xFF6B5A64),
@@ -112,6 +120,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.knowContainer,
     required this.dontKnow,
     required this.dontKnowContainer,
+    required this.dontKnowOnContainer,
     required this.falseFriend,
     required this.falseFriendContainer,
     required this.surface2,
@@ -125,6 +134,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     knowContainer: Color(0xFFDDEEE8),
     dontKnow: Color(0xFFA8501C),
     dontKnowContainer: Color(0xFFF8E3D4),
+    dontKnowOnContainer: Color(0xFF8C3F12),
     falseFriend: Color(0xFF7A4B00),
     falseFriendContainer: Color(0xFFFBE9C2),
     surface2: Color(0xFFF4EDE5),
@@ -138,6 +148,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     knowContainer: Color(0xFF1E3F36),
     dontKnow: Color(0xFFF2B48A),
     dontKnowContainer: Color(0xFF4F2A12),
+    dontKnowOnContainer: Color(0xFFF8CBA8),
     falseFriend: Color(0xFFF5C977),
     falseFriendContainer: Color(0xFF4A3300),
     surface2: Color(0xFF2A2227),
@@ -153,6 +164,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Swipe "не знаю" (right by default).
   final Color dontKnow;
   final Color dontKnowContainer;
+
+  /// "Не знаю" text on [dontKnowContainer]: 5.97:1 (plain [dontKnow] is
+  /// 4.42:1 there).
+  final Color dontKnowOnContainer;
 
   /// "Ложный друг" label.
   final Color falseFriend;
@@ -179,6 +194,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       knowContainer: knowContainer,
       dontKnow: dontKnow ?? this.dontKnow,
       dontKnowContainer: dontKnowContainer,
+      dontKnowOnContainer: dontKnowOnContainer,
       falseFriend: falseFriend,
       falseFriendContainer: falseFriendContainer,
       surface2: surface2,
@@ -201,6 +217,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
         other.dontKnowContainer,
         t,
       )!,
+      dontKnowOnContainer: Color.lerp(
+        dontKnowOnContainer,
+        other.dontKnowOnContainer,
+        t,
+      )!,
       falseFriend: Color.lerp(falseFriend, other.falseFriend, t)!,
       falseFriendContainer: Color.lerp(
         falseFriendContainer,
@@ -213,4 +234,91 @@ class AppPalette extends ThemeExtension<AppPalette> {
       scrim: Color.lerp(scrim, other.scrim, t)!,
     );
   }
+}
+
+/// Colors of the word states (Новое, Знакомое, Заучивается, На повторении,
+/// Освоено), kept apart from the swipe colors: «Заучивается» is not the
+/// orange of «не знаю» (UX audit, D4). Each state pairs a text/icon color
+/// with a container; every pair is at least 4.5:1. Show a state with an
+/// icon as well, never by color alone.
+@immutable
+class WordStateColors extends ThemeExtension<WordStateColors> {
+  const new({required this.foreground, required this.container});
+
+  static const light = WordStateColors(
+    foreground: {
+      LearningState.newWord: Color(0xFF6B5A64),
+      LearningState.familiar: Color(0xFF4A5A7A),
+      LearningState.learning: Color(0xFF6B2D5C),
+      LearningState.reviewing: Color(0xFF355E8C),
+      LearningState.mastered: Color(0xFF2C6658),
+    },
+    container: {
+      LearningState.newWord: Color(0xFFF4EDE5),
+      LearningState.familiar: Color(0xFFE4E9F2),
+      LearningState.learning: Color(0xFFF3E2EC),
+      LearningState.reviewing: Color(0xFFE1EAF5),
+      LearningState.mastered: Color(0xFFDDEEE8),
+    },
+  );
+
+  static const dark = WordStateColors(
+    foreground: {
+      LearningState.newWord: Color(0xFFB9A9B2),
+      LearningState.familiar: Color(0xFFB4C3E2),
+      LearningState.learning: Color(0xFFEBB8D9),
+      LearningState.reviewing: Color(0xFF9EC2EA),
+      LearningState.mastered: Color(0xFF8FD3BF),
+    },
+    container: {
+      LearningState.newWord: Color(0xFF2A2227),
+      LearningState.familiar: Color(0xFF263045),
+      LearningState.learning: Color(0xFF452039),
+      LearningState.reviewing: Color(0xFF1E3350),
+      LearningState.mastered: Color(0xFF1E3F36),
+    },
+  );
+
+  final Map<LearningState, Color> foreground;
+
+  final Map<LearningState, Color> container;
+
+  static WordStateColors of(BuildContext context) =>
+      Theme.of(context).extension<WordStateColors>() ?? light;
+
+  /// Text and icon color of [state].
+  Color foregroundOf(LearningState state) => foreground[state]!;
+
+  /// Background of [state] behind its text or icon.
+  Color containerOf(LearningState state) => container[state]!;
+
+  @override
+  WordStateColors copyWith({
+    Map<LearningState, Color>? foreground,
+    Map<LearningState, Color>? container,
+  }) {
+    return WordStateColors(
+      foreground: foreground ?? this.foreground,
+      container: container ?? this.container,
+    );
+  }
+
+  @override
+  WordStateColors lerp(WordStateColors? other, double t) {
+    if (other == null) return this;
+
+    return WordStateColors(
+      foreground: _lerpAll(foreground, other.foreground, t),
+      container: _lerpAll(container, other.container, t),
+    );
+  }
+
+  static Map<LearningState, Color> _lerpAll(
+    Map<LearningState, Color> from,
+    Map<LearningState, Color> to,
+    double t,
+  ) => {
+    for (final state in LearningState.values)
+      state: Color.lerp(from[state], to[state], t)!,
+  };
 }
