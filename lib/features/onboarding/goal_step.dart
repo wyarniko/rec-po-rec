@@ -24,6 +24,9 @@ class GoalStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = AppStoreScope.of(context).catalog.words.length;
+    final short = GoalOption(selected, '').shortDictionaryNote(words);
+
     return OnboardingStepLayout(
       title: 'Сколько новых слов запоминать в день?',
       message:
@@ -33,6 +36,7 @@ class GoalStep extends StatelessWidget {
       onPressed: onStart,
       children: [
         _GoalOptions(selected: selected, onChanged: onChanged),
+        ?short == null ? null : _ShortDictionary(short),
         const InfoNote(
           'Это ориентир, а не лимит: учить больше можно всегда. Просто '
           'помните, что каждое новое слово потом вернётся на повторение. '
@@ -52,8 +56,6 @@ class _GoalOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = AppStoreScope.of(context).catalog.words.length;
-
     return RadioGroup<int>(
       groupValue: selected,
       onChanged: _changed,
@@ -67,7 +69,6 @@ class _GoalOptions extends StatelessWidget {
               onSelected: onChanged,
               child: _GoalContent(
                 option: option,
-                pace: option.pace(words),
                 selected: option.goal == selected,
               ),
             ),
@@ -81,13 +82,11 @@ class _GoalOptions extends StatelessWidget {
   }
 }
 
-/// The number, its title and how long the dictionary takes at it.
+/// The number, its title and the words it makes in a week.
 class _GoalContent extends StatelessWidget {
-  const new({required this.option, required this.pace, required this.selected});
+  const new({required this.option, required this.selected});
 
   final GoalOption option;
-
-  final String? pace;
 
   final bool selected;
 
@@ -110,25 +109,24 @@ class _GoalContent extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _OptionTexts(title: option.title, subtitle: pace),
+          child: _OptionTexts(title: option.title, subtitle: option.perWeek),
         ),
       ],
     );
   }
 }
 
-/// Title of an option with an optional line under it.
+/// Title of an option with a line under it.
 class _OptionTexts extends StatelessWidget {
   const new({required this.title, required this.subtitle});
 
   final String title;
 
-  final String? subtitle;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final line = subtitle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,14 +139,32 @@ class _OptionTexts extends StatelessWidget {
             height: 1.3,
           ),
         ),
-        if (line != null)
-          Text(
-            line,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+        Text(
+          subtitle,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
+        ),
       ],
+    );
+  }
+}
+
+/// How soon the dictionary runs out at the chosen goal.
+class _ShortDictionary extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Text(
+      text,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

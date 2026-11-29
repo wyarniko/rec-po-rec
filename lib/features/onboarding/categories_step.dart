@@ -7,7 +7,8 @@ import 'package:rec_po_rec/features/shell/panel.dart';
 import 'package:rec_po_rec/features/shell/russian_plural.dart';
 
 /// Onboarding step 2: the categories new words come from, from simple to
-/// hard, with the number of words in each.
+/// hard, with the number of words in each. A category without words yet
+/// is marked «скоро» and cannot be ticked.
 class CategoriesStep extends StatelessWidget {
   const new({
     required this.selected,
@@ -113,10 +114,11 @@ class _CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final empty = wordCount == 0;
 
     return CheckboxListTile(
-      value: checked,
-      onChanged: _toggle,
+      value: checked && !empty,
+      onChanged: empty ? null : _toggle,
       controlAffinity: ListTileControlAffinity.leading,
       minTileHeight: 56,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -124,10 +126,11 @@ class _CategoryTile extends StatelessWidget {
         category.title,
         style: theme.textTheme.bodyLarge?.copyWith(
           fontWeight: checked ? FontWeight.w600 : FontWeight.w500,
+          color: empty ? theme.colorScheme.onSurfaceVariant : null,
         ),
       ),
       secondary: Text(
-        wordsText(wordCount),
+        empty ? 'скоро' : wordsText(wordCount),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
           fontFeatures: const [FontFeature.tabularFigures()],

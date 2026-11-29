@@ -8,7 +8,9 @@ import 'package:rec_po_rec/features/onboarding/script_step.dart';
 
 /// First launch in three steps: script → categories → daily goal
 /// (ADR 0001, «Онбординг»). The choices are saved together at «Начать»;
-/// the notification permission is not asked here.
+/// «Пропустить» saves what is chosen so far, the defaults for the rest,
+/// and ends the onboarding as well. The notification permission is not
+/// asked here.
 class OnboardingScreen extends StatefulWidget {
   const new({super.key});
 
@@ -42,6 +44,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return _Frame(
       step: _step,
       onBack: _back,
+      onSkip: _step < OnboardingScreen.stepCount - 1 ? _finish : null,
       child: switch (_step) {
         0 => ScriptStep(
           selected: _script,
@@ -74,12 +77,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _back() => setState(() => _step -= 1);
 
+  /// «Начать» or «Пропустить». Skipped before any category is ticked, the
+  /// onboarding keeps the default ones.
   Future<void> _finish() async {
     final store = AppStoreScope.read(context);
     await store.updateSettings(
       store.settings.copyWith(
         script: _script,
-        selectedCategoryIds: _categoryIds,
+        selectedCategoryIds: _categoryIds.isEmpty
+            ? AppSettings.defaultCategoryIds
+            : _categoryIds,
         dailyGoal: _goal,
         onboardingCompleted: true,
       ),
@@ -90,12 +97,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 /// The step indicator over the [child] step. System back on the second
 /// and third steps goes one step back.
 class _Frame extends StatelessWidget {
-  const new({required this.step, required this.onBack, required this.child});
+  const new({
+    required this.step,
+    required this.onBack,
+    required this.onSkip,
+    required this.child,
+  });
 
   /// Zero-based step.
   final int step;
 
   final VoidCallback onBack;
+
+  /// «Пропустить»; `null` on the last step, where «Начать» finishes.
+  final VoidCallback? onSkip;
 
   final Widget child;
 
@@ -108,7 +123,11 @@ class _Frame extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              _Header(step: step + 1, onBack: step == 0 ? null : onBack),
+              _Header(
+                step: step + 1,
+                onBack: step == 0 ? null : onBack,
+                onSkip: onSkip,
+              ),
               Expanded(child: child),
             ],
           ),
@@ -122,24 +141,28 @@ class _Frame extends StatelessWidget {
   }
 }
 
-/// «Назад» from the second step on, and the step indicator «N из 3».
+/// «Назад» from the second step on, the step indicator «N из 3» and
+/// «Пропустить» before the last step.
 class _Header extends StatelessWidget {
-  const new({required this.step, required this.onBack});
+  const new({required this.step, required this.onBack, required this.onSkip});
 
   final int step;
 
   final VoidCallback? onBack;
 
+  final VoidCallback? onSkip;
+
   @override
   Widget build(BuildContext context) {
     final back = onBack;
+    final skip = onSkip;
 
     return SizedBox(
       height: 64,
       child: Padding(
         padding: EdgeInsetsDirectional.only(
           start: back == null ? 20 : 8,
-          end: 20,
+          end: skip == null ? 20 : 8,
         ),
         child: Row(
           spacing: 8,
@@ -151,6 +174,8 @@ class _Header extends StatelessWidget {
                 tooltip: 'Назад',
               ),
             Expanded(child: _StepIndicator(step)),
+            if (skip != null)
+              TextButton(onPressed: skip, child: const Text('Пропустить')),
           ],
         ),
       ),

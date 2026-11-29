@@ -5,8 +5,8 @@ import 'package:rec_po_rec/features/shell/panel.dart';
 import 'package:rec_po_rec/features/shell/russian_plural.dart';
 import 'package:rec_po_rec/features/stats/practice_strip.dart';
 
-/// «Серия»: days in a row, the record, the last 14 days and whether today
-/// already counts.
+/// «Серия»: days in a row, the record, the last two calendar weeks and
+/// whether today already counts.
 class StreakCard extends StatelessWidget {
   const new({
     required this.streak,

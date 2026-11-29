@@ -19,22 +19,18 @@ class GoalOption {
 
   final String title;
 
-  /// How long the whole dictionary of [words] takes at this goal: «300 слов
-  /// — примерно за месяц». `null` for an empty dictionary.
-  String? pace(int words) {
-    if (words <= 0) return null;
+  /// «70 слов в неделю»: the goal over a week; it reads the same for every
+  /// size of the dictionary.
+  String get perWeek => '${wordsText(goal * DateTime.daysPerWeek)} в неделю';
+
+  /// «В словаре пока 18 слов: при цели 10 их хватит на 2 дня.» when the
+  /// dictionary of [words] runs out within a week at this goal; `null`
+  /// otherwise.
+  String? shortDictionaryNote(int words) {
+    if (words <= 0 || words >= goal * DateTime.daysPerWeek) return null;
     final days = (words / goal).ceil();
 
-    return '${wordsText(words)} — примерно за ${_duration(days)}';
-  }
-
-  /// Days as days under two weeks, weeks under four, months after.
-  static String _duration(int days) {
-    if (days < 14) return daysText(days);
-    if (days < 28) {
-      return countText((days / 7).round(), 'неделю', 'недели', 'недель');
-    }
-
-    return countText((days / 30).round(), 'месяц', 'месяца', 'месяцев');
+    return 'В словаре пока ${wordsText(words)}: при цели $goal '
+        '${plural(words, 'его', 'их', 'их')} хватит на ${daysText(days)}.';
   }
 }

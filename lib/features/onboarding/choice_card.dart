@@ -46,7 +46,7 @@ class ChoiceCard<T> extends StatelessWidget {
         child: Padding(
           padding: padding,
           child: Row(
-            spacing: 8,
+            spacing: 14,
             children: [
               _CompactRadio<T>(value),
               Expanded(child: child),

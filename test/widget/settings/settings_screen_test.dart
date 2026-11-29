@@ -5,6 +5,7 @@ import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/user_content.dart';
 import 'package:rec_po_rec/features/reference/how_to_read_screen.dart';
+import 'package:rec_po_rec/features/settings/how_it_works_screen.dart';
 import 'package:rec_po_rec/features/settings/settings_screen.dart';
 import 'package:rec_po_rec/features/settings/sources_screen.dart';
 
@@ -30,11 +31,10 @@ void main() {
     await pumpScreen(tester, store, const SettingsScreen());
 
     for (final title in [
-      'Показывать ударение',
       'Строгая проверка',
       'Повторять из всех категорий',
+      'Показывать ударение',
       'Озвучивать сразу',
-      'Инвертировать свайпы',
     ]) {
       await _tapVisible(tester, find.text(title));
     }
@@ -44,34 +44,92 @@ void main() {
       expect(settings.strictCheck, isTrue);
       expect(settings.reviewAllCategories, isTrue);
       expect(settings.autoSpeak, isTrue);
-      expect(settings.invertSwipes, isTrue);
     }
-    expect(find.text('Сейчас: влево — «не знаю»'), findsOneWidget);
+  });
+
+  testWidgets('«Куда смахивать «Знаю»» picks the side of swipes', (
+    tester,
+  ) async {
+    final store = await testStore();
+    await pumpScreen(tester, store, const SettingsScreen());
+
+    await tester.scrollUntilVisible(find.text('Куда смахивать «Знаю»'), 200);
+    expect(
+      find.text('Кнопки под карточкой встанут на ту же сторону'),
+      findsOneWidget,
+    );
+    final buttons = find.byType(SegmentedButton<bool>);
+    expect(tester.widget<SegmentedButton<bool>>(buttons).selected, {false});
+
+    await _tapVisible(tester, find.text('Вправо'));
+    expect(store.settings.invertSwipes, isTrue);
+    expect((await _saved(store)).invertSwipes, isTrue);
+    expect(tester.widget<SegmentedButton<bool>>(buttons).selected, {true});
+
+    await _tapVisible(tester, find.text('Влево'));
+    expect((await _saved(store)).invertSwipes, isFalse);
+  });
+
+  testWidgets('plain names keep the same settings', (tester) async {
+    final store = await testStore();
+    await pumpScreen(tester, store, const SettingsScreen());
+
+    expect(
+      find.text('Видите перевод — вспоминаете сербское слово'),
+      findsNWidgets(2),
+    );
+    await _tapVisible(tester, find.text('Что вспоминать при заучивании'));
+    await tester.tap(find.text('Видите сербское слово — вспоминаете перевод'));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.text('Что вспоминать на повторении'));
+    await tester.tap(find.text('И то и другое'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Когда пауза между повторениями дошла до 60 дней'),
+      findsOneWidget,
+    );
+    await _tapVisible(tester, find.text('Когда слово освоено'));
+    await tester.tap(find.text('90 дней'));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.text('Как показывать новые слова'));
+    await tester.tap(find.text('По-русски'));
+    await tester.pumpAndSettle();
+
+    final saved = await _saved(store);
+    expect(saved.learningDirection, DirectionMode.recognition);
+    expect(saved.reviewDirection, DirectionMode.both);
+    expect(saved.masteryThresholdDays, 90);
+    expect(saved.selectionLanguage, SelectionLanguage.russian);
+    expect(
+      find.text('Когда пауза между повторениями дошла до 90 дней'),
+      findsOneWidget,
+    );
+    for (final jargon in [
+      'Направление',
+      'Воспроизведение',
+      'Порог',
+      'Инверт',
+    ]) {
+      expect(find.textContaining(jargon), findsNothing, reason: jargon);
+    }
   });
 
   testWidgets('a value picked from a list is saved and shown', (tester) async {
     final store = await testStore();
     await pumpScreen(tester, store, const SettingsScreen());
 
-    await _tapVisible(tester, find.text('Письмо'));
-    await tester.tap(find.text('Только латиница'));
-    await tester.pumpAndSettle();
-    await _tapVisible(tester, find.text('Направление повторения'));
-    await tester.tap(find.text('Оба направления'));
-    await tester.pumpAndSettle();
     await _tapVisible(tester, find.text('Цель дня'));
     await tester.tap(find.text('15 новых слов'));
     await tester.pumpAndSettle();
-    await _tapVisible(tester, find.text('Порог освоения'));
-    await tester.tap(find.text('90 дней'));
+    expect(find.text('15 новых слов'), findsOneWidget);
+    await _tapVisible(tester, find.text('Письмо'));
+    await tester.tap(find.text('Только латиница'));
     await tester.pumpAndSettle();
 
     final saved = await _saved(store);
     expect(saved.script, ScriptMode.latinOnly);
-    expect(saved.reviewDirection, DirectionMode.both);
     expect(saved.dailyGoal, 15);
-    expect(saved.masteryThresholdDays, 90);
-    expect(find.text('15 новых слов'), findsOneWidget);
+    expect(find.text('Только латиница'), findsOneWidget);
   });
 
   testWidgets('a dismissed choice changes nothing', (tester) async {
@@ -149,14 +207,19 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Помеченные ошибки'), findsOneWidget);
   });
 
-  testWidgets('«Как читать» and the version are in «О приложении»', (
+  testWidgets('«Справка» opens «Как это работает» and «Как читать»', (
     tester,
   ) async {
     await pumpScreen(tester, await testStore(), const SettingsScreen());
 
     await tester.scrollUntilVisible(find.text('Версия'), 200);
-    await _tapVisible(tester, find.text('Как читать'));
+    expect(find.text('СПРАВКА'), findsOneWidget);
+    await _tapVisible(tester, find.text('Как это работает'));
+    expect(find.byType(HowItWorksScreen), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
+    await _tapVisible(tester, find.text('Как читать'));
     expect(find.byType(HowToReadScreen), findsOneWidget);
   });
 

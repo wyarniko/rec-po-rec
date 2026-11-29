@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
 import 'package:rec_po_rec/features/stats/learning_state_label.dart';
 import 'package:rec_po_rec/features/stats/stats_card_title.dart';
 import 'package:rec_po_rec/features/stats/word_state_color.dart';
 import 'package:rec_po_rec/features/stats/word_state_counts.dart';
+import 'package:rec_po_rec/features/stats/word_state_icon.dart';
 
 /// «Слова»: words by state as a stacked bar and a legend with numbers.
 class WordStatesCard extends StatelessWidget {
@@ -86,7 +88,7 @@ class _BarParts extends StatelessWidget {
   }
 }
 
-/// Two columns of «swatch, state, number».
+/// Two columns of «icon, state, number».
 class _Legend extends StatelessWidget {
   const new(this.counts);
 
@@ -118,6 +120,7 @@ class _Legend extends StatelessWidget {
   }
 }
 
+/// The state's icon on its container, its name and the number of words.
 class _LegendItem extends StatelessWidget {
   const new(this.state, this.count);
 
@@ -132,18 +135,36 @@ class _LegendItem extends StatelessWidget {
     return Row(
       spacing: 8,
       children: [
-        SizedBox.square(
-          dimension: 12,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: wordStateColor(context, state),
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-            ),
-          ),
-        ),
+        _StateIcon(state),
         Expanded(child: Text(state.label, style: style)),
         Text('$count', style: style?.copyWith(fontWeight: FontWeight.w700)),
       ],
+    );
+  }
+}
+
+class _StateIcon extends StatelessWidget {
+  const new(this.state);
+
+  final LearningState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = WordStateColors.of(context);
+
+    return SizedBox.square(
+      dimension: 24,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.containerOf(state),
+          borderRadius: const BorderRadius.all(Radius.circular(6)),
+        ),
+        child: Icon(
+          wordStateIcon(state),
+          size: 16,
+          color: colors.foregroundOf(state),
+        ),
+      ),
     );
   }
 }

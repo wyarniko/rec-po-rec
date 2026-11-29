@@ -8,8 +8,8 @@ import 'package:rec_po_rec/features/shell/russian_plural.dart';
 import 'package:rec_po_rec/features/stats/russian_dates.dart';
 import 'package:rec_po_rec/features/stats/stats_card_title.dart';
 
-/// «Повторения на неделю»: cards coming to review on each of the next
-/// days as columns; today, overdue cards included, comes first.
+/// «Повторения на неделю»: words coming to review on each of the next
+/// days as columns; today, overdue words included, comes first.
 class ForecastCard extends StatelessWidget {
   const new({required this.forecast, required this.now, super.key});
 
@@ -30,9 +30,7 @@ class ForecastCard extends StatelessWidget {
         children: [
           StatsCardTitle(
             'Повторения на неделю',
-            trailing: Text(
-              countText(total, 'карточка', 'карточки', 'карточек'),
-            ),
+            trailing: Text(wordsText(total)),
           ),
           Semantics(
             container: true,

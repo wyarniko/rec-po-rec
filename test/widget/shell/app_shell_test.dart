@@ -8,6 +8,7 @@ import 'package:rec_po_rec/features/dictionary/dictionary_screen.dart';
 import 'package:rec_po_rec/features/home/home_screen.dart';
 import 'package:rec_po_rec/features/onboarding/onboarding_screen.dart';
 import 'package:rec_po_rec/features/settings/settings_screen.dart';
+import 'package:rec_po_rec/features/shell/screen_title.dart';
 import 'package:rec_po_rec/features/stats/stats_screen.dart';
 
 import 'shell_test_support.dart';
@@ -72,15 +73,63 @@ void main() {
     expect(find.byType(DictionaryScreen), findsOneWidget);
   });
 
-  testWidgets('«Изменить» on the home screen opens «Словарь»', (tester) async {
+  testWidgets('the categories line on the home screen opens «Словарь»', (
+    tester,
+  ) async {
     await _pumpApp(tester, await testStore());
 
-    await tester.tap(find.text('Изменить'));
+    await tester.ensureVisible(find.text('Учу из категорий · 3 слова'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Учу из категорий · 3 слова'));
     await tester.pumpAndSettle();
 
     expect(find.byType(DictionaryScreen), findsOneWidget);
     final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
     expect(bar.selectedIndex, 1);
+  });
+
+  testWidgets('tab headings share one bar', (tester) async {
+    await _pumpApp(tester, await testStore());
+
+    for (final (tab, title) in [
+      ('Статистика', 'Статистика'),
+      ('Настройки', 'Настройки'),
+    ]) {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(tab),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final heading = find.widgetWithText(ScreenTitle, title);
+      expect(heading, findsOneWidget, reason: title);
+      expect(tester.getSize(heading).height, ScreenTitle.height);
+    }
+  });
+
+  testWidgets('a heading keeps room for its actions', (tester) async {
+    usePhoneScreen(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ScreenTitle(
+            'Словарь',
+            trailing: IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.more_vert),
+              tooltip: 'Ещё',
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('Ещё'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byTooltip('Ещё')).dx,
+      greaterThan(tester.getTopRight(find.text('Словарь')).dx),
+    );
   });
 
   testWidgets('system back on another tab returns to «Учить»', (tester) async {

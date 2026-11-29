@@ -122,10 +122,11 @@ Future<AppStore> testStore({
   List<CardProgress> progress = const [],
   List<AnswerLogEntry> log = const [],
   Clock? clock,
+  List<Category> categories = testCategories,
 }) async {
   final services = memoryAppServices(
     words: testWords,
-    categories: testCategories,
+    categories: categories,
     settings: settings,
     clock: clock ?? FixedClock(testNow),
   );
