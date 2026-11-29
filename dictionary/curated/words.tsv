@@ -1,0 +1,19 @@
+id	serbian	lexicon	categories	pair	false_friend	image	image_source	text_source	note
+voda	voda	voda	first-words			assets/images/words/voda.jpg	Wikimedia Commons, Glass of water ouside.jpg, Kurt Kaiser, CC0		
+ruka	ruka	ruka	first-words			assets/images/words/ruka.jpg	Wikimedia Commons, Left Hand of a Female Human.png, Lezlie Rewatch, CC0		
+injekcija	injekcija	injekcija	first-words			assets/images/words/injekcija.jpg	Wikimedia Commons, Syringe medicine.jpg, Pixabay, CC0		
+dobar-dan	Dobar dan	dobar-dan	greetings						
+pisati	pisati	pisati	basic-verbs	napisati		assets/images/words/pisati.jpg	Wikimedia Commons, Writing-1209121 1920.jpg, Free-Photos, CC0		
+napisati	napisati	napisati	basic-verbs	pisati		assets/images/words/napisati.jpg	Wikimedia Commons, Man writing on paper (Unsplash).jpg, Olu Eletu flenjoore, CC0		
+ponos	ponos	ponos	false-friends		yes				
+slovo	slovo	slovo	false-friends		yes	assets/images/words/slovo.jpg	Wikimedia Commons, Alphabet pasta.jpg, Popo le Chien, CC0		
+stolica	stolica	stolica	false-friends		yes				
+letter-c-caron	č		letters					project docs (demo set)	
+letter-c-acute	ć		letters					project docs (demo set)	
+letter-dz-caron	dž		letters					project docs (demo set)	
+letter-d-stroke	đ		letters					project docs (demo set)	
+letter-j	j		letters					project docs (demo set)	
+letter-lj	lj		letters					project docs (demo set)	
+letter-nj	nj		letters					project docs (demo set)	
+letter-s-caron	š		letters					project docs (demo set)	
+letter-z-caron	ž		letters					project docs (demo set)	
