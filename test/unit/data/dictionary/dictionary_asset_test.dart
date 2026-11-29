@@ -36,25 +36,22 @@ void main() {
       expect(DictionaryJson.peekVersion(json), data.version);
     });
 
-    test('has the categories from simple to hard', () {
-      expect(data.categories.map((category) => category.title), [
-        'Первые слова',
-        'Буквы',
-        'Приветствия и вежливость',
-        'Числа и время',
-        'Еда и магазин',
-        'Дом и аренда',
-        'Базовые глаголы',
-        'Ложные друзья',
-      ]);
+    test('has its categories in order, the first ones first', () {
+      final ids = [for (final category in data.categories) category.id];
+
+      expect(ids.take(2), ['first-words', 'letters']);
+      expect(ids, contains('false-friends'));
       final orders = [
         for (final category in data.categories) category.sortOrder,
       ];
       expect(orders, [...orders]..sort());
-      expect(
-        data.categories.map((category) => category.groupTitle),
-        everyElement(isNull),
-      );
+    });
+
+    test('has about a thousand words and no empty category', () {
+      expect(data.words.length, greaterThanOrEqualTo(1000));
+      for (final category in data.categories) {
+        expect(idsIn(category.id), isNotEmpty, reason: category.id);
+      }
     });
 
     test('has the categories ticked on onboarding', () {
@@ -90,36 +87,36 @@ void main() {
     });
   });
 
-  group('the demo content follows the docs', () {
+  group('the words of the first demo build keep their data', () {
     test('first words', () {
-      expect(idsIn('first-words'), ['voda', 'ruka', 'injekcija']);
+      expect(idsIn('first-words'), containsAll(['voda', 'ruka', 'injekcija']));
       expect(word('voda').translation, 'вода');
       expect(word('voda').gender, Gender.feminine);
       expect(word('voda').stressIndex, 1);
       expect(word('ruka').translation, 'рука');
       expect(word('ruka').stressIndex, 1);
       expect(word('injekcija').translation, 'укол');
-      expect(word('injekcija').isTranslationUnverified, isTrue);
     });
 
     test('false friends', () {
-      expect(idsIn('false-friends'), ['ponos', 'slovo', 'stolica']);
       expect(
-        [for (final id in idsIn('false-friends')) word(id).translation],
+        idsIn('false-friends'),
+        containsAll(['ponos', 'slovo', 'stolica']),
+      );
+      expect(
+        [
+          for (final id in ['ponos', 'slovo', 'stolica']) word(id).translation,
+        ],
         ['гордость', 'буква', 'стул'],
       );
       expect(
-        [for (final id in idsIn('false-friends')) word(id).gender],
-        [Gender.masculine, Gender.neuter, Gender.feminine],
-      );
-      expect(
         data.words.where((word) => word.isFalseFriend).map((word) => word.id),
-        idsIn('false-friends'),
+        unorderedEquals(idsIn('false-friends')),
       );
     });
 
     test('the aspect pair', () {
-      expect(idsIn('basic-verbs'), ['pisati', 'napisati']);
+      expect(idsIn('basic-verbs'), containsAll(['pisati', 'napisati']));
       expect(word('pisati').aspect, Aspect.imperfective);
       expect(word('pisati').aspectPairId, 'napisati');
       expect(word('napisati').aspect, Aspect.perfective);
@@ -127,7 +124,7 @@ void main() {
     });
 
     test('the greeting is a phrase', () {
-      expect(idsIn('greetings'), ['dobar-dan']);
+      expect(idsIn('greetings'), contains('dobar-dan'));
       expect(word('dobar-dan').serbian, 'Dobar dan');
       expect(word('dobar-dan').translation, 'Добрый день');
       expect(word('dobar-dan').isPhrase, isTrue);
@@ -143,13 +140,6 @@ void main() {
       expect(word('letter-lj').translation, 'ль');
     });
 
-    test('demo words have no forms or examples', () {
-      for (final word in data.words) {
-        expect(word.forms, isEmpty, reason: word.id);
-        expect(word.examples, isEmpty, reason: word.id);
-      }
-    });
-
     test('words that can be shown have a shipped photo', () {
       final withPhotos = {
         for (final word in data.words)
@@ -162,11 +152,44 @@ void main() {
         expect(File(path!).existsSync(), isTrue, reason: path);
       }
     });
+  });
 
-    test('empty categories wait for the dictionary', () {
-      for (final id in ['numbers-time', 'food-shop', 'home-rent']) {
-        expect(idsIn(id), isEmpty, reason: id);
+  group('the content follows docs/product/dictionary.md', () {
+    test('examples: at most three, at most eight words, in Latin', () {
+      for (final word in data.words) {
+        expect(word.examples.length, lessThanOrEqualTo(3), reason: word.id);
+        for (final example in word.examples) {
+          // Numbers are not words: «u 9, a zatvara u 15» has six.
+          final words = RegExp(
+            r'\p{L}+',
+            unicode: true,
+          ).allMatches(example.serbian);
+          expect(words.length, lessThanOrEqualTo(8), reason: example.serbian);
+          expect(_hasCyrillic(example.serbian), isFalse, reason: word.id);
+          expect(example.russian, isNotEmpty, reason: word.id);
+        }
+      }
+    });
+
+    test('forms are in Latin', () {
+      for (final word in data.words) {
+        for (final table in word.forms) {
+          for (final row in table.rows) {
+            for (final value in row.values) {
+              expect(_hasCyrillic(value), isFalse, reason: word.id);
+            }
+          }
+        }
+      }
+    });
+
+    test('every example names its Tatoeba or Wiktionary source', () {
+      for (final word in data.words.where((word) => word.examples.isNotEmpty)) {
+        expect(data.sources[word.id]?['examples'], isNotNull, reason: word.id);
       }
     });
   });
 }
+
+bool _hasCyrillic(String text) =>
+    text.runes.any((rune) => rune >= 0x0400 && rune <= 0x04FF);

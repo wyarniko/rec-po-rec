@@ -359,7 +359,7 @@ koliko-ovo-košta	Koliko ovo košta?		shop-money					Wikivoyage: Serbian phraseb
 sreća	sreća	sreća	common-nouns						субтитры #400
 gore-adverb	gore	gore-adverb	connectors,false-friends		yes				субтитры #9631
 veče	veče	veče	time						нет в частотах субтитров; место в порядке задано вручную; пометки Викисловаря: Bosnia, Serbia
-stajati-verb	stajati	stajati-verb	basic-verbs						субтитры #402
+stajati-verb	stajati	stajati-verb-2	basic-verbs						субтитры #402; лексикон: stàjati «стоять» (stajati-verb-2), не «остановиться»
 iza	iza	iza	connectors						субтитры #405
 poruka	poruka	poruka	work-study						субтитры #406
 lak-adjective	lak	lak-adjective	qualities,false-friends		yes				субтитры #408
@@ -450,7 +450,7 @@ gde-mogu-da-kupim-kartu	Gde mogu da kupim kartu?		city-transport					Wikivoyage:
 karta	karta	karta	city-transport						субтитры #583
 pismo	pismo	pismo	documents-bank						субтитры #588
 ključ	ključ	ključ	home-rent						субтитры #591
-ulaziti	ulaziti	ulaziti	common-verbs						субтитры #593
+ulaziti	ulaziti	ulaziti	common-verbs	ući					субтитры #593
 kući	kući	kući	connectors						субтитры #595
 visok	visok	visok	qualities						субтитры #596
 ispred	ispred	ispred	connectors						субтитры #598
