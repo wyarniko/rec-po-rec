@@ -3,17 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
+import 'package:rec_po_rec/core/widgets/speak_button.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/features/settings/change_settings.dart';
 import 'package:rec_po_rec/features/settings/choice_setting_tile.dart';
 import 'package:rec_po_rec/features/settings/setting_option.dart';
 import 'package:rec_po_rec/features/settings/setting_options.dart';
 import 'package:rec_po_rec/features/settings/settings_section.dart';
+import 'package:rec_po_rec/features/settings/speech_cache_tile.dart';
 import 'package:rec_po_rec/features/settings/speech_engine_tile.dart';
 
 /// «Озвучка»: the speech engine, the voice, the rate, speaking a word as
-/// soon as it is shown and a check. Without a Serbian voice in any engine
-/// the section explains how to install one and offers a Russian voice.
+/// soon as it is shown, a check and the synthesized speech kept on the
+/// device. Without a Serbian voice in any engine the section explains how
+/// to install one and offers a Russian voice.
 class SpeechSettings extends StatelessWidget {
   const new({super.key});
 
@@ -48,6 +51,7 @@ class SpeechSettings extends StatelessWidget {
         _RateTile(rate: settings.speechRate),
         _AutoSpeakSwitch(value: settings.autoSpeak),
         _CheckTile(speech: speech, settings: settings),
+        SpeechCacheTile(speech: speech),
       ],
     );
   }
@@ -159,7 +163,8 @@ class _AutoSpeakSwitch extends StatelessWidget {
   }
 }
 
-/// «Проверить озвучку»: speaks a phrase the way words are spoken.
+/// «Проверить озвучку»: speaks a phrase the way words are spoken. While
+/// its sound is being prepared a spinner shows, and a tap cancels it.
 class _CheckTile extends StatelessWidget {
   const new({required this.speech, required this.settings});
 
@@ -171,18 +176,51 @@ class _CheckTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      minTileHeight: 64,
-      enabled: speech.isAvailable,
-      title: const Text('Проверить озвучку'),
-      subtitle: const Text('Прозвучит «$_phrase»'),
-      trailing: const Icon(Icons.volume_up_outlined),
-      onTap: () => unawaited(
-        speech.speak(
-          _phrase,
-          rate: settings.speechRate,
-          voiceName: settings.voiceName,
-        ),
+    return ValueListenableBuilder<SpeechStatus>(
+      valueListenable: speech.status,
+      builder: (context, status, _) => _preparing(status)
+          ? ListTile(
+              minTileHeight: 64,
+              title: const Text('Проверить озвучку'),
+              subtitle: const Text(SpeakButton.preparingLabel),
+              trailing: const _Spinner(),
+              onTap: _cancel,
+            )
+          : ListTile(
+              minTileHeight: 64,
+              enabled: speech.isAvailable,
+              title: const Text('Проверить озвучку'),
+              subtitle: const Text('Прозвучит «$_phrase»'),
+              trailing: const Icon(Icons.volume_up_outlined),
+              onTap: _check,
+            ),
+    );
+  }
+
+  bool _preparing(SpeechStatus status) => status.preparing == _phrase;
+
+  void _check() => unawaited(
+    speech.speak(
+      _phrase,
+      rate: settings.speechRate,
+      voiceName: settings.voiceName,
+    ),
+  );
+
+  void _cancel() => unawaited(speech.stop());
+}
+
+/// A spinner the size of an icon.
+class _Spinner extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.square(
+      dimension: 24,
+      child: Padding(
+        padding: EdgeInsets.all(3),
+        child: CircularProgressIndicator(strokeWidth: 2.5),
       ),
     );
   }

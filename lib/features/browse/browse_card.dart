@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/app/speech_button.dart';
 import 'package:rec_po_rec/core/widgets/card_surface.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
-import 'package:rec_po_rec/core/widgets/speak_button.dart';
 import 'package:rec_po_rec/core/widgets/word_badges.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
@@ -51,7 +51,8 @@ class BrowseCard extends StatelessWidget {
               PositionedDirectional(
                 top: -8,
                 end: -8,
-                child: SpeakButton(
+                child: SpeechButton(
+                  text: word.serbian,
                   tooltip: 'Озвучить слово',
                   onPressed: speak == null ? null : () => speak(word),
                 ),

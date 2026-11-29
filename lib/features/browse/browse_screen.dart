@@ -109,13 +109,20 @@ class _BrowseScreenState extends State<BrowseScreen> {
     if (!_turned.remove(word.id)) _turned.add(word.id);
   });
 
+  /// Another card: the sound of the last one is cut short.
   void _onPage(int index) {
     setState(() => _index = index);
+    unawaited(_speech?.stop());
     if (widget.options.autoSpeak) _speakAt(index);
   }
 
+  /// Speaks the word of card [index] and synthesizes the next one ahead,
+  /// so that it sounds at once.
   void _speakAt(int index) {
-    if (index < widget.words.length && mounted) _speak(widget.words[index]);
+    final words = widget.words;
+    if (index >= words.length || !mounted) return;
+    _speak(words[index]);
+    if (index + 1 < words.length) _prepare(words[index + 1]);
   }
 
   void _speak(Word word) {
@@ -124,6 +131,19 @@ class _BrowseScreenState extends State<BrowseScreen> {
     final settings = AppStoreScope.read(context).settings;
     unawaited(
       speech.speak(
+        word.serbian,
+        rate: settings.speechRate,
+        voiceName: settings.voiceName,
+      ),
+    );
+  }
+
+  void _prepare(Word word) {
+    final speech = _speech;
+    if (speech == null || !speech.isAvailable) return;
+    final settings = AppStoreScope.read(context).settings;
+    unawaited(
+      speech.prepare(
         word.serbian,
         rate: settings.speechRate,
         voiceName: settings.voiceName,

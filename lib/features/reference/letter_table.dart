@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/app/speech_button.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
-import 'package:rec_po_rec/core/widgets/speak_button.dart';
 import 'package:rec_po_rec/features/reference/serbian_letter.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
 
@@ -119,7 +119,8 @@ class _SpeakLetter extends StatelessWidget {
   Widget build(BuildContext context) {
     final speech = SpeechScope.of(context);
 
-    return SpeakButton(
+    return SpeechButton(
+      text: letter.latin,
       onPressed: speech.isAvailable ? () => _speak(context, speech) : null,
       tooltip: 'Озвучить ${letter.latin}',
     );

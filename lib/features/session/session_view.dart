@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/session_top_bar.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
@@ -22,6 +23,7 @@ import 'package:rec_po_rec/features/session/script_text.dart';
 import 'package:rec_po_rec/features/session/session_card_view.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/session_empty_view.dart';
+import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/swipe_coach.dart';
 import 'package:rec_po_rec/features/session/swipe_labels.dart';
 
@@ -52,6 +54,9 @@ class _SessionViewState extends State<SessionView> {
   /// undo while the card flies away) answers nothing.
   int _swipeSerial = -1;
 
+  /// Speech of the screen, kept to stop it when the screen closes.
+  SpeechService? _speech;
+
   SessionController get _controller => widget.controller;
 
   @override
@@ -59,6 +64,13 @@ class _SessionViewState extends State<SessionView> {
     super.initState();
     _shownSerial = _controller.serial;
     _controller.addListener(_onChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prepareSpeech());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _speech = SpeechScope.of(context);
   }
 
   @override
@@ -73,6 +85,7 @@ class _SessionViewState extends State<SessionView> {
   void dispose() {
     _controller.removeListener(_onChanged);
     _input.dispose();
+    unawaited(_speech?.stop());
     super.dispose();
   }
 
@@ -96,8 +109,22 @@ class _SessionViewState extends State<SessionView> {
     if (_shownSerial != _controller.serial) {
       _shownSerial = _controller.serial;
       _input.clear();
+      SessionVoice.of(context).stop();
+      _prepareSpeech();
     }
     if (_controller.takeOverloadWarning()) unawaited(_warnOverload());
+  }
+
+  /// With «озвучивать сразу», the words of the card on screen and of the
+  /// next one are synthesized ahead, while the person answers.
+  void _prepareSpeech() {
+    if (!mounted) return;
+    final voice = SessionVoice.of(context);
+    if (!voice.speaksAtOnce) return;
+    voice.prepare([
+      ?_controller.card?.word.serbian,
+      ?_controller.upcomingCard()?.word.serbian,
+    ]);
   }
 
   Future<void> _warnOverload() async {

@@ -39,6 +39,26 @@ class SessionVoice {
   /// Speaks [latin]; `null` without a voice.
   VoidCallback? action(String latin) => isAvailable ? () => speak(latin) : null;
 
+  /// Cuts short the sound of the card that was on screen, and one that is
+  /// still being prepared for it.
+  void stop() => unawaited(_speech.stop());
+
+  /// Synthesizes [latin] texts ahead, in order, so that they sound at once
+  /// when spoken. Only with «озвучивать сразу»: the engine may cost the
+  /// person money.
+  void prepare(Iterable<String> latin) {
+    if (!speaksAtOnce) return;
+    for (final text in latin) {
+      unawaited(
+        _speech.prepare(
+          text,
+          rate: _settings.speechRate,
+          voiceName: _settings.voiceName,
+        ),
+      );
+    }
+  }
+
   /// Speaks an example; `null` without a voice.
   ValueChanged<Example>? get exampleAction =>
       isAvailable ? (example) => speak(example.serbian) : null;

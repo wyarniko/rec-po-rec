@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/app/speech_button.dart';
 import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
-import 'package:rec_po_rec/core/widgets/speak_button.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
 import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
@@ -168,7 +168,10 @@ class _SerbianPrompt extends StatelessWidget {
             aspectPair: store.catalog.aspectPair(word.id),
             script: settings.script,
           ),
-          SpeakButton(onPressed: SessionVoice.of(context).action(word.serbian)),
+          SpeechButton(
+            text: word.serbian,
+            onPressed: SessionVoice.of(context).action(word.serbian),
+          ),
         ],
       ),
     );

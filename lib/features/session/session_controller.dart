@@ -164,6 +164,19 @@ class SessionController extends ChangeNotifier {
 
   int countOf(SessionTab of) => _engine.countOf(of);
 
+  /// The card shown after the one on screen if it is answered «знаю», for
+  /// speech prepared ahead; `null` when there is none. The answer is tried
+  /// on the engine and taken back.
+  SessionCard? upcomingCard() {
+    if (card == null) return null;
+    _engine.answer(knew: true, now: store.now());
+    final upcoming = _engine.current;
+    final undone = _engine.undo();
+    assert(undone != null, 'The tried answer is taken back');
+
+    return upcoming;
+  }
+
   /// When the next card outside this session comes to review.
   DateTime? nextDueAt() => _engine.nextDueAt(store.now());
 
