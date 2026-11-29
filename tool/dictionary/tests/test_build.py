@@ -61,7 +61,7 @@ class BuildTest(unittest.TestCase):
     def tearDown(self):
         self.directory.cleanup()
 
-    def run_build(self, current=None, allow_removed=False):
+    def run_build(self, current=None, allow_removed=False, selection_only=False):
         curated = self.root / "curated"
         curated.mkdir(exist_ok=True)
         for name, text in self.files.items():
@@ -71,7 +71,7 @@ class BuildTest(unittest.TestCase):
             "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in self.lexicon),
             encoding="utf-8",
         )
-        return build(curated, lexicon, current, allow_removed)
+        return build(curated, lexicon, current, allow_removed, selection_only=selection_only)
 
     def problems(self, **kwargs):
         with self.assertRaises(BuildError) as raised:
@@ -104,6 +104,9 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(napisati["pair"], "pisati")
         self.assertEqual((phrase["serbian"], phrase["pos"]), ("Dobar dan", None))
         self.assertFalse(phrase["unverified"], "set explicitly")
+        self.assertEqual(phrase["sources"], {
+            "translation": "en.wiktionary: good day", "text": "Wikivoyage: Serbian phrasebook",
+        })  # fmt: skip
 
     def test_version_goes_up_only_when_the_content_changes(self):
         first = json.loads(encode(self.run_build()))
@@ -134,9 +137,20 @@ class BuildTest(unittest.TestCase):
         self.assertIn("unknown category 'none'", problems)
         self.assertIn("repeated word ids: voda", problems)
 
+    def test_a_pair_named_on_one_verb_is_completed_on_the_other(self):
+        self.files["words.tsv"] = WORDS.replace("pisati\tbasic-verbs\tnapisati", "pisati\tbasic-verbs\t")
+        _, pisati, napisati, _ = self.run_build()["words"]
+        self.assertEqual((pisati["pair"], napisati["pair"]), ("napisati", "pisati"))
+
     def test_pairs_point_at_each_other(self):
-        self.files["words.tsv"] = WORDS.replace("napisati\tbasic-verbs\tpisati", "napisati\tbasic-verbs\t")
-        self.assertIn("word pisati: pair napisati does not point back", self.problems())
+        self.files["words.tsv"] = WORDS.replace("napisati\tbasic-verbs\tpisati", "napisati\tbasic-verbs\tvoda")
+        problems = self.problems()
+        self.assertIn("word pisati: pair napisati does not point back", problems)
+        self.assertIn("word napisati: an aspect pair links two verbs", problems)
+
+    def test_pairs_link_verbs_of_different_aspects(self):
+        self.lexicon = LEXICON[:2] + [dict(LEXICON[2], aspect="imperfective")]
+        self.assertIn("word pisati: pair napisati has the same aspect", self.problems())
 
     def test_examples(self):
         long_example = "voda\t" + " ".join(["voda"] * 9) + "\tАбв\tTatoeba #3 (someone)\tTatoeba #4 (x)\t\n"
@@ -148,6 +162,54 @@ class BuildTest(unittest.TestCase):
         self.assertIn("serbian_source must be", problems)
         self.assertIn("has no form of the word", problems)
 
+    def test_a_form_of_several_words_stands_in_the_sentence_in_order(self):
+        self.files["words.tsv"] = WORDS.replace(
+            "dobar-dan\tDobar dan\t\tfirst-words\t\t\t\t\tWikivoyage: Serbian phrasebook",
+            "dobar-dan\tDobar dan\tdobar-dan\tfirst-words\t\t\t\t\t",
+        )
+        self.lexicon = LEXICON + [{
+            "key": "dobar-dan", "lemma": "Dobar dan", "pos": None, "gender": None, "aspect": None,
+            "firstPerson": None, "stress": None, "accented": None, "forms": [],
+            "inflections": ["dobar dan"], "sources": {},
+        }]  # fmt: skip
+        self.files["examples.tsv"] = EXAMPLES + (
+            "dobar-dan\tDobar dan, abc.\tДобрый день, абв.\tTatoeba #6 (x)\tTatoeba #7 (y)\t\n"
+        )
+        self.assertEqual(len(self.run_build()["words"][3]["examples"]), 1)
+        self.files["examples.tsv"] = EXAMPLES + (
+            "dobar-dan\tDan, dobar abc.\tДень, добрый абв.\tTatoeba #6 (x)\tTatoeba #7 (y)\t\n"
+        )
+        self.assertIn("has no form of the word", self.problems())
+
+    def test_overrides_correct_the_grammar_of_the_lexicon(self):
+        self.files["overrides.tsv"] = (
+            "# a comment\n"
+            "id\tfield\tvalue\treason\n"
+            "napisati\taspect\timperfective\tthe source is wrong\n"
+            "voda\tgender\t\tthe source is wrong\n"
+        )
+        problems = self.problems()
+        self.assertIn("word pisati: pair napisati has the same aspect", problems)
+        self.files["overrides.tsv"] = self.files["overrides.tsv"].replace(
+            "napisati\taspect\timperfective", "napisati\taspect\tperfective"
+        )
+        voda, _, napisati, _ = self.run_build()["words"]
+        self.assertEqual((voda["gender"], napisati["aspect"]), (None, "perfective"))
+
+    def test_overrides_are_checked(self):
+        self.files["overrides.tsv"] = (
+            "id\tfield\tvalue\treason\n"
+            "ruka\taspect\tperfective\tx\n"
+            "voda\tserbian\tabc\tx\n"
+            "voda\tgender\tabc\tx\n"
+            "pisati\taspect\tperfective\t\n"
+        )
+        problems = self.problems()
+        self.assertIn("overrides.tsv: word 'ruka' is not on the word list", problems)
+        self.assertIn("overrides.tsv: word 'voda': field must be one of", problems)
+        self.assertIn("'abc' is not a value of gender", problems)
+        self.assertIn("overrides.tsv: word 'pisati': an override needs a reason", problems)
+
     def test_stress_must_point_at_a_vowel(self):
         self.lexicon = [dict(LEXICON[0], stress=0)] + LEXICON[1:]
         self.assertIn("stress 0 is not a vowel", self.problems())
@@ -157,6 +219,57 @@ class BuildTest(unittest.TestCase):
                   "rows": [{"label": "винительный", "values": ["вода"]}]}]  # fmt: skip
         self.lexicon = [dict(LEXICON[0], forms=table)] + LEXICON[1:]
         self.assertIn("is not Serbian Latin", self.problems())
+
+    def test_translations_and_examples_come_in_parts(self):
+        rows = TRANSLATIONS.splitlines(keepends=True)
+        self.files["translations.tsv"] = "".join(rows[:2])
+        self.files["translations-part1.tsv"] = "".join(rows[:1] + rows[2:4])
+        self.files["translations-part2.tsv"] = "".join(rows[:1] + rows[4:])
+        self.files["examples.tsv"] = "id\tserbian\trussian\tserbian_source\trussian_source\tnote\n"
+        self.files["examples-part2.tsv"] = EXAMPLES
+        dictionary = self.run_build()
+        self.assertEqual([w["translation"] for w in dictionary["words"]],
+                         ["вода", "писать", "написать", "Добрый день"])  # fmt: skip
+        self.assertEqual(len(dictionary["words"][0]["examples"]), 1)
+
+    def test_a_word_is_translated_in_one_part(self):
+        self.files["translations-part1.tsv"] = TRANSLATIONS.splitlines(keepends=True)[0] + (
+            "voda\tводичка\tru.wiktionary: вода\t\t\n"
+        )
+        self.files["examples-part1.tsv"] = EXAMPLES
+        problems = self.problems()
+        self.assertIn(
+            "word voda: more than one translation row (translations-part1.tsv, translations.tsv)",
+            problems,
+        )
+        self.assertIn(
+            "word voda: examples in more than one file (examples-part1.tsv, examples.tsv)",
+            problems,
+        )
+
+    def test_verified_column(self):
+        self.files["translations.tsv"] = (
+            "id\ttranslation\tevidence\tverified\tnote\n"
+            "voda\tвода\tru.wiktionary: вода; en.wiktionary: water\t0\t\n"
+            "pisati\tписать\tru.wiktionary: писати\t1\t\n"
+            "napisati\tнаписать\tru.wiktionary: написати; en.wiktionary: to write\t\t\n"
+            "dobar-dan\tДобрый день\ten.wiktionary: good day\t2\t\n"
+        )
+        self.assertIn("word dobar-dan: verified must be empty, 1 or 0", self.problems())
+        self.files["translations.tsv"] = self.files["translations.tsv"].replace("\t2\t", "\t\t")
+        voda, pisati, napisati, phrase = self.run_build()["words"]
+        self.assertEqual(
+            [voda["unverified"], pisati["unverified"], napisati["unverified"], phrase["unverified"]],
+            [True, False, False, True],
+        )
+
+    def test_check_selection_needs_no_translations(self):
+        self.files["translations.tsv"] = "id\ttranslation\tevidence\tunverified\tnote\n"
+        self.files["examples.tsv"] = EXAMPLES + "voda\tAbc.\t\tsomewhere\t\t\n"
+        self.assertIn("word voda: no translation", self.problems())
+        self.assertEqual(len(self.run_build(selection_only=True)["words"]), 4)
+        self.files["words.tsv"] = WORDS.replace("voda\tfirst-words", "voda\tnone")
+        self.assertIn("unknown category 'none'", self.problems(selection_only=True))
 
     def test_shipped_ids_stay(self):
         current = {"version": 2, "categories": [], "words": [{"id": "ruka"}]}

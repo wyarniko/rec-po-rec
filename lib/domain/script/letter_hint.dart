@@ -25,10 +25,11 @@ class LetterHint {
   ///
   /// The input matches letter by letter, ignoring case; for a Serbian answer
   /// in Latin, letters typed without diacritics match unless the check is
-  /// strict. Whatever follows the first mismatch is dropped. A Serbian hint
-  /// comes in the script of the input, or in [fallback] while no letter is
-  /// typed. For a translation, the meaning that the input matches furthest is
-  /// used.
+  /// strict. Whatever follows the first mismatch is dropped. Punctuation of
+  /// the answer is left out, as the check ignores it. A Serbian hint comes in
+  /// the script of the input, or in [fallback] while no letter is typed. For
+  /// a translation, the meaning that the input matches furthest is used; a
+  /// [AnswerAttempt.wholeTranslation] is one meaning.
   static LetterHint? next(
     AnswerAttempt attempt, {
     InputScript fallback = InputScript.latin,
@@ -37,7 +38,7 @@ class LetterHint {
 
     return switch (attempt.target) {
       AnswerTarget.serbian => _serbianHint(attempt, input, fallback),
-      AnswerTarget.translation => _translationHint(attempt.expected, input),
+      AnswerTarget.translation => _translationHint(attempt, input),
     };
   }
 
@@ -49,7 +50,7 @@ class LetterHint {
     final detected = detectInputScript(input);
     final script = detected == InputScript.unknown ? fallback : detected;
     final latin = Transliterator.letters(
-      TextNormalizer.squeeze(attempt.expected),
+      TextNormalizer.withoutPunctuation(attempt.expected),
     );
     final typed = input.toLowerCase();
     if (script == InputScript.cyrillic) {
@@ -64,11 +65,15 @@ class LetterHint {
     );
   }
 
-  static LetterHint? _translationHint(String expected, String input) {
+  static LetterHint? _translationHint(AnswerAttempt attempt, String input) {
     final typed = _russian(input);
+    final expected = attempt.expected;
+    final meanings = attempt.wholeTranslation
+        ? [expected]
+        : TextNormalizer.meanings(expected);
     var best = (letters: const <String>[], matched: -1);
-    for (final meaning in TextNormalizer.meanings(expected)) {
-      final letters = meaning.split('');
+    for (final meaning in meanings) {
+      final letters = TextNormalizer.withoutPunctuation(meaning).split('');
       final matched = _matched(letters, typed, _russianSpelling);
       if (matched > best.matched) best = (letters: letters, matched: matched);
     }

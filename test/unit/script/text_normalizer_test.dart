@@ -7,6 +7,23 @@ void main() {
     expect(TextNormalizer.squeeze('   '), '');
   });
 
+  group('withoutPunctuation', () {
+    const cases = [
+      ('Dobar dan!', 'Dobar dan'),
+      ('  Dobar,dan. ', 'Dobar dan'),
+      ('voda?! … «voda» "voda" „voda“ ‘voda’', 'voda voda voda voda voda'),
+      ('a;b:c', 'a b c'),
+      ('Счёт, пожалуйста.', 'Счёт пожалуйста'),
+      ('!?', ''),
+      ('voda-abc', 'voda-abc'),
+    ];
+    for (final (text, plain) in cases) {
+      test('"$text"', () {
+        expect(TextNormalizer.withoutPunctuation(text), plain);
+      });
+    }
+  });
+
   test('comparable also lower-cases', () {
     expect(TextNormalizer.comparable('  DOBAR   Dan '), 'dobar dan');
     expect(TextNormalizer.comparable('ČĆĐŠŽ'), 'čćđšž');

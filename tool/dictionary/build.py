@@ -1,21 +1,33 @@
 #!/usr/bin/env python3
 """Step 5: build assets/dictionary/dictionary.json from the curated files.
 
-    python3 tool/dictionary/build.py                 # check and write the asset
-    python3 tool/dictionary/build.py --check         # check only
-    python3 tool/dictionary/build.py --out FILE      # write somewhere else
+    python3 tool/dictionary/build.py                    # check and write the asset
+    python3 tool/dictionary/build.py --check            # check only
+    python3 tool/dictionary/build.py --check-selection  # check the word list only
+    python3 tool/dictionary/build.py --out FILE         # write somewhere else
 
-Reads dictionary/curated/{categories,words,translations,examples}.tsv (formats
-in dictionary/curated/README.md) and, for words with a `lexicon` key,
-build/dictionary-work/lexicon.jsonl. Writes the asset in the format of
+Reads dictionary/curated/{categories,words}.tsv, every translations*.tsv and
+examples*.tsv (parts written by different people; formats in
+dictionary/curated/README.md), the grammar corrections of overrides.tsv
+and, for words with a `lexicon` key, build/dictionary-work/lexicon.jsonl. Writes the asset in the format of
 lib/data/dictionary/dictionary_json.dart. The version goes up by one when the
 content differs from the current asset.
 
-The build refuses to write when a check fails: every word has a translation,
-ids are unique and none of the shipped ids disappears, Serbian text is Latin
-and comes from the lexicon or a named source, stress points at a vowel (or
-syllabic r) of the word, categories exist, aspect pairs point at each other,
-examples are at most three per word and eight words long.
+The build refuses to write when a check fails: every word has one
+translation, ids are unique and none of the shipped ids disappears, Serbian
+text is Latin and comes from the lexicon or a named source, stress points at
+a vowel (or syllabic r) of the word, categories exist, aspect pairs link two
+verbs of different aspects (a pair named on one of them is completed on the
+other), examples are at most three per word and eight words long and come
+from one file per word.
+
+`--check-selection` checks the word list without translations and examples:
+categories, ids, lexicon keys, Serbian text, stress, pairs and photos.
+
+Where the Serbian text came from goes to the word's `sources`: `text`
+(`text_source` of words.tsv, e.g. a Tatoeba sentence with its author) and
+`examples` (Tatoeba ids and authors of the example sentences and of their
+translations), next to `translation`, `forms`, `stress` and `image`.
 """
 
 from __future__ import annotations
@@ -58,6 +70,10 @@ class BuildError(Exception):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="check, do not write")
+    parser.add_argument(
+        "--check-selection", action="store_true",
+        help="check the word list only: no translations or examples needed",
+    )  # fmt: skip
     parser.add_argument("--out", type=Path, default=ASSET, help="output file")
     parser.add_argument("--curated", type=Path, default=CURATED, help="curated directory")
     parser.add_argument("--lexicon", type=Path, default=LEXICON, help="lexicon.jsonl")
@@ -69,13 +85,19 @@ def main() -> None:
 
     current = _read_json(ASSET)
     try:
-        dictionary = build(args.curated, args.lexicon, current, args.allow_removed)
+        dictionary = build(
+            args.curated, args.lexicon, current, args.allow_removed,
+            selection_only=args.check_selection,
+        )  # fmt: skip
     except BuildError as error:
         print(f"{len(error.problems)} problem(s):", file=sys.stderr)
         for problem in error.problems:
             print(f"  - {problem}", file=sys.stderr)
         sys.exit(1)
     summary = f"{len(dictionary['words'])} words, version {dictionary['version']}"
+    if args.check_selection:
+        print(f"ok: selection of {len(dictionary['words'])} words")
+        return
     if args.check:
         print(f"ok: {summary}")
         return
@@ -85,8 +107,12 @@ def main() -> None:
 
 
 def build(curated: Path, lexicon_path: Path, current: dict | None,
-          allow_removed: bool = False) -> dict:  # fmt: skip
-    """The dictionary built from [curated]; raises BuildError."""
+          allow_removed: bool = False, selection_only: bool = False) -> dict:  # fmt: skip
+    """The dictionary built from [curated]; raises BuildError.
+
+    With [selection_only] translations and examples are neither read nor
+    required: only the word list is checked.
+    """
     categories = read_tsv(curated / "categories.tsv")
     words = read_tsv(curated / "words.tsv")
     if not words:
@@ -94,8 +120,6 @@ def build(curated: Path, lexicon_path: Path, current: dict | None,
             f"{_display(curated / 'words.tsv')} has no words: nothing is selected yet, "
             "the current asset stays as it is"
         ])  # fmt: skip
-    translations = read_tsv(curated / "translations.tsv")
-    examples = read_tsv(curated / "examples.tsv")
     lexicon = _read_lexicon(lexicon_path, words)
 
     problems: list[str] = []
@@ -105,9 +129,12 @@ def build(curated: Path, lexicon_path: Path, current: dict | None,
         _word(position, row, lexicon, known_categories, problems)
         for position, row in enumerate(words, start=1)
     ]
-    _add_translations(built_words, translations, problems)
-    _add_examples(built_words, examples, lexicon, words, problems)
+    if not selection_only:
+        _add_translations(built_words, read_parts(curated, "translations"), problems)
+        _add_examples(built_words, read_parts(curated, "examples"), lexicon, words, problems)
+    _apply_overrides(built_words, read_tsv_if_exists(curated / "overrides.tsv"), problems)
     _check_ids(built_words, current, allow_removed, problems)
+    _complete_pairs(built_words)
     _check_pairs(built_words, problems)
     for word in built_words:
         word["sources"] = _ordered_sources(word["sources"])
@@ -118,6 +145,21 @@ def build(curated: Path, lexicon_path: Path, current: dict | None,
     dictionary = {"version": 1, "categories": built_categories, "words": built_words}
     dictionary["version"] = _version(dictionary, current)
     return dictionary
+
+
+def read_tsv_if_exists(path: Path) -> list[dict]:
+    return read_tsv(path) if path.exists() else []
+
+
+def read_parts(curated: Path, stem: str) -> list[dict]:
+    """Rows of `<stem>.tsv` and of every `<stem>-*.tsv` (parts written by
+    different people), in file name order; each row keeps its file name
+    under `_file`."""
+    rows = []
+    for path in sorted(curated.glob(f"{stem}*.tsv")):
+        if path.stem == stem or path.stem.startswith(f"{stem}-"):
+            rows += [{**row, "_file": path.name} for row in read_tsv(path)]
+    return rows
 
 
 # --- Categories ---------------------------------------------------------------------
@@ -170,6 +212,8 @@ def _word(position: int, row: dict, lexicon: dict, categories: set[str],
         problems.append(f"word {word_id}: false_friend must be empty or 'yes'")
     image = row.get("image") or None
     sources = {}
+    if row.get("text_source"):
+        sources["text"] = row["text_source"]
     if record:
         sources.update(_record_sources(record))
     if image:
@@ -244,28 +288,44 @@ def _record_sources(record: dict) -> dict[str, str]:
 
 def _add_translations(words: list[dict], rows: list[dict], problems: list[str]) -> None:
     by_id = {word["id"]: word for word in words}
-    seen: set[str] = set()
+    files: dict[str, list[str]] = {}
     for row in rows:
         word_id = row.get("id", "")
         word = by_id.get(word_id)
         if word is None:
-            problems.append(f"translation for unknown word {word_id!r}")
+            problems.append(f"{row.get('_file')}: translation for unknown word {word_id!r}")
             continue
-        if word_id in seen:
-            problems.append(f"word {word_id}: more than one translation row")
-        seen.add(word_id)
+        files.setdefault(word_id, []).append(row.get("_file", ""))
+        if len(files[word_id]) == 2:
+            problems.append(
+                f"word {word_id}: more than one translation row ({', '.join(files[word_id])})"
+            )
         evidence = [item.strip() for item in row.get("evidence", "").split(";") if item.strip()]
-        flag = row.get("unverified", "")
-        if flag not in ("", "yes", "no"):
-            problems.append(f"word {word_id}: unverified must be empty, 'yes' or 'no'")
         word["translation"] = row.get("translation", "")
-        word["unverified"] = flag == "yes" if flag else len(evidence) < 2
+        word["unverified"] = _unverified(word_id, row, evidence, problems)
         word["sources"] = {"translation": "; ".join(evidence), **word["sources"]}
         if not evidence:
             problems.append(f"word {word_id}: translation without evidence")
     for word in words:
         if not word["translation"]:
             problems.append(f"word {word['id']}: no translation")
+
+
+def _unverified(word_id: str, row: dict, evidence: list[str], problems: list[str]) -> bool:
+    """«перевод не проверен»: `unverified` (yes/no) or `verified` (1/0) when
+    the row decides, otherwise fewer than two pieces of evidence."""
+    flag, verified = row.get("unverified", ""), row.get("verified", "")
+    if flag not in ("", "yes", "no"):
+        problems.append(f"word {word_id}: unverified must be empty, 'yes' or 'no'")
+    if verified not in ("", "1", "0"):
+        problems.append(f"word {word_id}: verified must be empty, 1 or 0")
+    if flag and verified and (flag == "yes") != (verified == "0"):
+        problems.append(f"word {word_id}: unverified and verified disagree")
+    if flag:
+        return flag == "yes"
+    if verified:
+        return verified == "0"
+    return len(evidence) < 2
 
 
 def _add_examples(words: list[dict], rows: list[dict], lexicon: dict,
@@ -277,11 +337,17 @@ def _add_examples(words: list[dict], rows: list[dict], lexicon: dict,
         if row.get("lexicon") in lexicon
     }
     attributions: dict[str, list[str]] = {}
+    files: dict[str, str] = {}
     for row in rows:
         word = by_id.get(row.get("id", ""))
         if word is None:
-            problems.append(f"example for unknown word {row.get('id')!r}")
+            problems.append(f"{row.get('_file')}: example for unknown word {row.get('id')!r}")
             continue
+        first = files.setdefault(word["id"], row.get("_file", ""))
+        if first != row.get("_file", ""):
+            problems.append(
+                f"word {word['id']}: examples in more than one file ({first}, {row.get('_file')})"
+            )
         serbian, russian = row.get("serbian", ""), row.get("russian", "")
         word["examples"].append({"serbian": serbian, "russian": russian})
         _check_example(word["id"], row, forms_of.get(word["id"]), problems)
@@ -308,13 +374,52 @@ def _check_example(word_id: str, row: dict, forms: set[str] | None,
                         "or 'en.wiktionary: …' / 'ru.wiktionary: …'")  # fmt: skip
     if not row.get("russian_source"):
         problems.append(f"{where}: no russian_source")
-    if forms is not None and not set(words) & forms:
+    if forms is not None and not has_form(words, forms):
         problems.append(f"{where} has no form of the word")
 
 
+def has_form(words: list[str], forms: set[str]) -> bool:
+    """Whether a sentence of [words] holds one of [forms]; a form of several
+    words (`koliko dugo`) has to stand in the sentence in that order."""
+    if set(words) & forms:
+        return True
+    text = f" {' '.join(words)} "
+    return any(f" {form} " in text for form in forms if " " in form)
+
+
 def _ordered_sources(sources: dict[str, str]) -> dict[str, str]:
-    order = ["translation", "forms", "stress", "examples", "image"]
+    order = ["translation", "text", "forms", "stress", "examples", "image"]
     return {key: sources[key] for key in order if key in sources}
+
+
+# --- Grammar overrides -------------------------------------------------------------
+
+# Fields overrides.tsv may correct, with their allowed values ("" = none).
+OVERRIDABLE = {
+    "pos": {"noun", "verb", "adjective", "pronoun", "numeral", "adverb", "preposition",
+            "conjunction", "particle", "interjection", ""},
+    "gender": {"masculine", "feminine", "neuter", ""},
+    "aspect": {"imperfective", "perfective", ""},
+}  # fmt: skip
+
+
+def _apply_overrides(words: list[dict], rows: list[dict], problems: list[str]) -> None:
+    """Corrections of grammar the lexicon took over from an error of its
+    source: `id`, `field`, `value` (empty for none), `reason`."""
+    by_id = {word["id"]: word for word in words}
+    for row in rows:
+        word_id, field, value = row.get("id", ""), row.get("field", ""), row.get("value", "")
+        where = f"overrides.tsv: word {word_id!r}"
+        if word_id not in by_id:
+            problems.append(f"{where} is not on the word list")
+        elif field not in OVERRIDABLE:
+            problems.append(f"{where}: field must be one of {', '.join(sorted(OVERRIDABLE))}")
+        elif value not in OVERRIDABLE[field]:
+            problems.append(f"{where}: {value!r} is not a value of {field}")
+        elif not row.get("reason"):
+            problems.append(f"{where}: an override needs a reason")
+        else:
+            by_id[word_id][field] = value or None
 
 
 # --- Checks ----------------------------------------------------------------------
@@ -336,6 +441,17 @@ def _check_ids(words: list[dict], current: dict | None, allow_removed: bool,
                 "ids of the current asset are missing (progress is bound to them; "
                 f"--allow-removed to accept): {', '.join(removed)}"
             )
+
+
+def _complete_pairs(words: list[dict]) -> None:
+    """A pair named on one verb only is completed on the other one, so that
+    a new row pairs with a verb already on the list without editing its row.
+    A verb that names another pair keeps it, and _check_pairs reports it."""
+    by_id = {word["id"]: word for word in words}
+    for word in words:
+        other = by_id.get(word["pair"] or "")
+        if other is not None and other is not word and other["pair"] is None:
+            other["pair"] = word["id"]
 
 
 def _check_pairs(words: list[dict], problems: list[str]) -> None:

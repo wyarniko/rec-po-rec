@@ -373,14 +373,16 @@ class SessionController extends ChangeNotifier {
   AnswerAttempt _attempt(SessionCard current, String input) {
     final word = current.word;
     final serbian = target == AnswerTarget.serbian;
+    final letter = word.categoryIds.contains(lettersCategoryId);
 
     return AnswerAttempt(
       input: input,
       expected: serbian ? word.serbian : word.translation,
       target: target,
-      strict:
-          store.settings.strictCheck ||
-          word.categoryIds.contains(lettersCategoryId),
+      strict: store.settings.strictCheck || letter,
+      // Letters and the user's own words have no part of speech either, but
+      // list meanings through commas like other words.
+      wholeTranslation: word.isPhrase && !word.isCustom && !letter,
     );
   }
 

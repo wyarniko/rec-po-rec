@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Step 4: find example sentence candidates for each lemma.
 
-    python3 tool/dictionary/examples.py           # lemmas with a frequency rank
+    python3 tool/dictionary/examples.py           # ranked lemmas and those of words.tsv
     python3 tool/dictionary/examples.py --words   # lemmas of dictionary/curated/words.tsv
     python3 tool/dictionary/examples.py --all     # every lexicon lemma
 
 Writes build/dictionary-work/examples.jsonl: per lemma, up to 10 Tatoeba
-sentences that contain one of its forms (the form tables of lexicon.jsonl),
-have at most 8 words and a direct translation — Russian first, then
-English. Sentences keep their Tatoeba ids and authors (CC BY 2.0 FR asks
+sentences that contain one of its forms (the form tables of lexicon.jsonl;
+the words of a phrase in their order), have at most 8 words and a direct
+translation — Russian first, then English. Sentences keep their Tatoeba ids and authors (CC BY 2.0 FR asks
 for attribution); Cyrillic sentences are transliterated to Latin. Example
 sentences of the Wiktionary entries follow under `wiktionary`.
 
@@ -93,10 +93,16 @@ def select_records(records: list[dict], args) -> list[dict]:
     if args.all:
         return records
     if args.words:
-        words = read_tsv(require(CURATED / "words.tsv", "the selection step"))
-        keys = {row["lexicon"] for row in words if row.get("lexicon")}
+        keys = _selected_keys(require(CURATED / "words.tsv", "the selection step"))
         return [record for record in records if record["key"] in keys]
-    return [record for record in records if record["freq"]]
+    keys = _selected_keys(CURATED / "words.tsv")
+    return [record for record in records if record["freq"] or record["key"] in keys]
+
+
+def _selected_keys(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    return {row["lexicon"] for row in read_tsv(path) if row.get("lexicon")}
 
 
 # --- Tatoeba ---------------------------------------------------------------------
@@ -172,8 +178,9 @@ def lemma_examples(record: dict, index, wiktionary) -> dict:
     forms = set(record["inflections"])
     found: dict[int, Sentence] = {}
     for form in forms:
-        for sentence in index.get(form, []):
-            found[sentence.id] = sentence
+        for sentence in index.get(form.split()[0], []):
+            if matches(sentence.words, form):
+                found[sentence.id] = sentence
     ranked = sorted(found.values(), key=_preference)[:MAX_EXAMPLES]
     return {
         "key": record["key"],
@@ -196,11 +203,19 @@ def _tatoeba_json(sentence: Sentence, forms: set[str]) -> dict:
         "author": sentence.author,
         "script": sentence.script,
         "copies": [other for other in sentence.ids if other != sentence.id],
-        "match": sorted({word for word in sentence.words if word in forms}),
+        "match": sorted(form for form in forms if matches(sentence.words, form)),
         "words": len(sentence.words),
         "ru": sentence.ru[:3],
         "en": sentence.en[:3],
     }
+
+
+def matches(words: list[str], form: str) -> bool:
+    """Whether a sentence of [words] holds [form]; the words of a phrase
+    (`koliko dugo`) in their order."""
+    if " " not in form:
+        return form in words
+    return f" {form} " in f" {' '.join(words)} "
 
 
 def wiktionary_examples(ijekavian: set[str]) -> dict[tuple[str, str], list[dict]]:
