@@ -40,6 +40,12 @@ class FakeSpeechPlatform implements SpeechPlatform {
     return installed.keys.toList();
   }
 
+  /// What [engineLabels] returns.
+  Map<String, String> labels = const {};
+
+  @override
+  Future<Map<String, String>> engineLabels() async => labels;
+
   @override
   Future<String?> defaultEngine() async => defaultName;
 

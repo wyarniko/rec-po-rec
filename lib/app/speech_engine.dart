@@ -9,13 +9,15 @@ class SpeechEngine {
     this.serbianLanguage,
     this.voices = const [],
     this.russianLanguage,
+    this.displayName,
   });
 
-  /// Names of well-known engines; the plugin gives only package names.
+  /// Names of well-known engines, for when Android does not give one.
   static const _labels = {
     'com.google.android.tts': 'Google',
     'com.samsung.SMT': 'Samsung',
     'com.github.olga_yakovleva.rhvoice.android': 'RHVoice',
+    'com.kursx.tts': 'Tetsy',
   };
 
   /// Android package of the engine.
@@ -30,10 +32,13 @@ class SpeechEngine {
   /// The first Russian language tag the engine speaks, `null` if none.
   final String? russianLanguage;
 
+  /// The name Android shows for the engine in its speech settings.
+  final String? displayName;
+
   bool get hasSerbian => serbianLanguage != null || voices.isNotEmpty;
 
   bool get hasRussian => russianLanguage != null;
 
-  /// A human-readable name where known, otherwise the package name.
-  String get label => _labels[name] ?? name;
+  /// The name Android shows, a known name, or else the package name.
+  String get label => displayName ?? _labels[name] ?? name;
 }

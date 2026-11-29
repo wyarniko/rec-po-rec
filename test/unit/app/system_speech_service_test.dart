@@ -88,6 +88,25 @@ void main() {
       expect(speech.engine?.serbianLanguage, 'sr-Latn-RS');
     });
 
+    test('names engines as Android shows them', () async {
+      final platform = FakeSpeechPlatform(
+        {
+          'com.kursx.tts': FakeEngine(languages: {'sr-RS'}),
+          google: FakeEngine(languages: {'sr-RS'}),
+          other: FakeEngine(),
+        },
+        defaultName: 'com.kursx.tts',
+      )..labels = const {other: 'Мой синтезатор'};
+
+      final speech = await _started(platform);
+
+      expect(
+        [for (final engine in speech.engines) engine.label],
+        ['Tetsy', 'Google', 'Мой синтезатор'],
+      );
+      expect(speech.engine?.name, 'com.kursx.tts');
+    });
+
     test('by a voice with a Serbian locale', () async {
       const voice = SpeechVoice(name: 'srp-voice', locale: 'srp');
       final platform = FakeSpeechPlatform({

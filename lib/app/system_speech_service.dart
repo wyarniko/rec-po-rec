@@ -39,6 +39,9 @@ class SystemSpeechService extends ChangeNotifier
   /// The engine [_platform] speaks with now, `null` when unknown.
   String? _bound;
 
+  /// Names of the engines as Android shows them, by package.
+  var _labels = const <String, String>{};
+
   String? _preferred;
   var _russianVoiceFallback = false;
 
@@ -149,6 +152,7 @@ class SystemSpeechService extends ChangeNotifier
   Future<void> _scan() async {
     final first = await _platform.defaultEngine();
     final names = await _platform.engines();
+    _labels = await _platform.engineLabels();
     _bound ??= first;
     final ordered = [?first, ...names.where((name) => name != first)];
     final found = {
@@ -171,6 +175,7 @@ class SystemSpeechService extends ChangeNotifier
 
       return SpeechEngine(
         name,
+        displayName: _labels[name],
         serbianLanguage: await _firstAvailable(_serbianLanguages),
         voices: [
           for (final voice in await _platform.voices())
@@ -181,7 +186,7 @@ class SystemSpeechService extends ChangeNotifier
     } on Object catch (error) {
       debugPrint('Speech engine $name failed: $error');
 
-      return SpeechEngine(name);
+      return SpeechEngine(name, displayName: _labels[name]);
     }
   }
 

@@ -8,6 +8,10 @@ abstract interface class SpeechPlatform {
   /// Android packages of the installed engines.
   Future<List<String>> engines();
 
+  /// Names of the installed engines as Android shows them in its speech
+  /// settings, by package; empty when the system does not tell.
+  Future<Map<String, String>> engineLabels();
+
   /// Package of the engine the system uses by default, `null` if unknown.
   Future<String?> defaultEngine();
 

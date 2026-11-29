@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:rec_po_rec/app/speech_platform.dart';
 import 'package:rec_po_rec/app/speech_voice.dart';
@@ -14,6 +16,9 @@ class FlutterTtsPlatform implements SpeechPlatform {
   /// An engine that does not start in this time is taken as broken.
   static const _engineStart = Duration(seconds: 10);
 
+  /// Channel to `MainActivity`, which reads engine names from Android.
+  static const _engineChannel = MethodChannel('rec_po_rec/speech_engines');
+
   final FlutterTts _tts;
 
   @override
@@ -25,6 +30,21 @@ class FlutterTtsPlatform implements SpeechPlatform {
       for (final name in raw)
         if (name is String) name,
     ];
+  }
+
+  @override
+  Future<Map<String, String>> engineLabels() async {
+    try {
+      final raw = await _engineChannel.invokeMapMethod<String, String>(
+        'labels',
+      );
+
+      return raw ?? const {};
+    } on Object catch (error) {
+      debugPrint('Speech engine names are not available: $error');
+
+      return const {};
+    }
   }
 
   @override
