@@ -1,9 +1,28 @@
 id	title	sort_order	group
 first-words	Первые слова	10	
 letters	Буквы	20	
-greetings	Приветствия и вежливость	30	
-numbers-time	Числа и время	40	
-food-shop	Еда и магазин	50	
-home-rent	Дом и аренда	60	
-basic-verbs	Базовые глаголы	70	
-false-friends	Ложные друзья	80	
+greetings	Приветствия и вежливость	30	Общение
+conversation	Знакомство и разговор	35	Общение
+pronouns	Местоимения	40	
+numbers-time	Числа	50	Числа и время
+time	Время, дни и месяцы	55	Числа и время
+basic-verbs	Базовые глаголы	60	Глаголы
+common-verbs	Частые глаголы	65	Глаголы
+qualities	Качества	70	Описание
+colors	Цвета	72	Описание
+people-family	Люди и семья	80	
+food-shop	Еда и напитки	90	Еда и покупки
+cafe	В кафе	92	Еда и покупки
+shop-money	Магазин и деньги	94	Еда и покупки
+home-rent	Дом и аренда	100	Быт
+clothes	Одежда	105	Быт
+city-transport	Город и транспорт	110	Город и документы
+documents-bank	Документы и банк	115	Город и документы
+body-health	Тело	120	Здоровье и помощь
+doctor	Врач и аптека	125	Здоровье и помощь
+help	Помощь и экстренные случаи	128	Здоровье и помощь
+work-study	Работа и учёба	130	
+weather-nature	Погода и природа	140	
+common-nouns	Общие понятия и чувства	150	
+connectors	Связки: предлоги, союзы, наречия	155	
+false-friends	Ложные друзья	160	
