@@ -5,10 +5,10 @@ on:
     branches: [main, 'claude/**']
   pull_request:
 
-# A newer push cancels the run of an older one, except runs that publish a
-# release: they get a group of their own and always finish.
+# A newer push cancels the run of an older one, except runs that may publish
+# a release (main, or a commit marked [release]): they always finish.
 concurrency:
-  group: android-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[release]') && github.sha || 'latest' }}
+  group: android-${{ github.ref }}-${{ (contains(github.event.head_commit.message, '[release]') || github.ref == 'refs/heads/main') && github.sha || 'latest' }}
   cancel-in-progress: true
 
 env:
@@ -95,26 +95,43 @@ jobs:
   release:
     name: Publish pre-release
     needs: [check, integration]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')
+    # A push to main publishes the version from pubspec.yaml once; a commit
+    # marked [release] publishes from any branch.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
 
+      - name: Decide whether to publish
+        id: plan
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          version=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          publish=false
+          if [[ "$MESSAGE" == *"[release]"* ]]; then
+            publish=true
+          elif [[ "$GITHUB_REF" == "refs/heads/main" ]] && \
+               ! git ls-remote --tags origin | grep -qF "refs/tags/v${version}-build."; then
+            publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Version $version, publish: $publish"
+
       - uses: actions/download-artifact@v4
+        if: steps.plan.outputs.publish == 'true'
         with:
           name: rec-po-rec-apk
 
-      - name: Read version
-        id: version
-        run: echo "version=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
-
       - uses: softprops/action-gh-release@v2
+        if: steps.plan.outputs.publish == 'true'
         with:
-          tag_name: v${{ steps.version.outputs.version }}-build.${{ github.run_number }}
+          tag_name: v${{ steps.plan.outputs.version }}-build.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Reč po reč ${{ steps.version.outputs.version }} (сборка ${{ github.run_number }})
+          name: Reč po reč ${{ steps.plan.outputs.version }} (сборка ${{ github.run_number }})
           prerelease: true
           files: rec-po-rec-*.apk
           body: |
