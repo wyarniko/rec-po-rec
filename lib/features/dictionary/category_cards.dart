@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
-import 'package:rec_po_rec/features/dictionary/category_actions.dart';
 import 'package:rec_po_rec/features/dictionary/category_section.dart';
 import 'package:rec_po_rec/features/dictionary/category_tile.dart';
-import 'package:rec_po_rec/features/dictionary/dashed_outline.dart';
 import 'package:rec_po_rec/features/dictionary/muted_text.dart';
 import 'package:rec_po_rec/features/dictionary/russian_plural.dart';
 
 /// The categories of the dictionary from simple to hard, as cards: runs of
 /// categories, collapsible groups and, at the bottom, own categories with
-/// «Свои слова» and «Новая категория».
+/// «Свои слова». A new category is made under «Добавить».
 class CategoryCards extends StatelessWidget {
   const new({super.key});
 
@@ -39,15 +37,12 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (section.isGroup) return _GroupCard(section: section);
-    final tiles = [
-      for (final category in section.categories)
-        CategoryTile(category: category),
-    ];
-    if (!section.isOwn) return _Card(child: _Divided(tiles));
 
-    return DashedOutline(
-      color: AppPalette.of(context).outline,
-      child: _Card(child: _Divided([...tiles, const _NewCategoryRow()])),
+    return _Card(
+      child: _Divided([
+        for (final category in section.categories)
+          CategoryTile(category: category),
+      ]),
     );
   }
 }
@@ -143,7 +138,7 @@ class _GroupHeader extends StatelessWidget {
   });
 
   static const _titleStyle = TextStyle(
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
   );
 
@@ -198,39 +193,5 @@ class _GroupHeader extends StatelessWidget {
         : categories.map((category) => category.title).join(', ');
 
     return '$head · ${RussianPlural.words(words.length)}';
-  }
-}
-
-/// «Новая категория» at the bottom of the own categories.
-class _NewCategoryRow extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-
-    return InkWell(
-      onTap: () => CategoryActions.create(context),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            spacing: 12,
-            children: [
-              Icon(Icons.add, color: primary),
-              Text(
-                'Новая категория',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: primary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

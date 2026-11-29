@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/app_store_user_content.dart';
+import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/empty_state.dart';
 import 'package:rec_po_rec/core/widgets/examples_list.dart';
 import 'package:rec_po_rec/core/widgets/forms_block.dart';
@@ -19,13 +20,14 @@ import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 import 'package:rec_po_rec/features/dictionary/settings_speech.dart';
 import 'package:rec_po_rec/features/dictionary/word_action.dart';
 import 'package:rec_po_rec/features/dictionary/word_actions.dart';
+import 'package:rec_po_rec/features/dictionary/word_card_buttons.dart';
 import 'package:rec_po_rec/features/dictionary/word_state_card.dart';
 
-/// The card of a word: Serbian large, the translation, the grammar line
-/// with a link to the aspect pair, the marks, the state and the next
-/// review, the photo, the forms (open) and the examples. The top bar has
-/// speech and the menu: «Пометить ошибку», «Править», «Удалить» or
-/// «Скрыть», «Вернуть исходное».
+/// The card of a word under the title of its category: Serbian large, the
+/// signed translation, the grammar line with a link to the aspect pair, the
+/// marks, the state and the next review, «Править» and «Пометить ошибку»,
+/// the photo, the forms (open) and the examples. The top bar has speech
+/// and the menu: «Удалить» or «Скрыть», «Вернуть исходное».
 class WordDetailsScreen extends StatelessWidget {
   const new({required this.wordId, super.key});
 
@@ -41,23 +43,40 @@ class WordDetailsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const ScreenBackButton(),
+        titleSpacing: 0,
+        title: _CategoryTitle(word: word),
         actions: [
           _SpeakWordButton(word: word, settings: settings),
           _WordMenuButton(word: word),
           const SizedBox(width: 4),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-        children: [
-          _Header(word: word, settings: settings),
-          const SizedBox(height: 16),
-          WordStateCard(wordId: word.id),
-          _Photo(word: word, timing: settings.imageTiming),
-          _FormsCard(word: word, script: settings.script),
-          _Examples(word: word, settings: settings),
-        ],
-      ),
+      body: _WordBody(word: word, settings: settings),
+    );
+  }
+}
+
+class _WordBody extends StatelessWidget {
+  const new({required this.word, required this.settings});
+
+  final Word word;
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+      children: [
+        _Header(word: word, settings: settings),
+        const SizedBox(height: 16),
+        WordStateCard(wordId: word.id),
+        const SizedBox(height: 12),
+        WordCardButtons(word: word),
+        _Photo(word: word, timing: settings.imageTiming),
+        _FormsCard(word: word, script: settings.script),
+        _Examples(word: word, settings: settings),
+      ],
     );
   }
 }
@@ -104,12 +123,8 @@ class _Header extends StatelessWidget {
           showStress: settings.showStress,
           textAlign: TextAlign.start,
         ),
-        const SizedBox(height: 2),
-        Text(
-          word.translation,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontSize: 20),
-        ),
+        const SizedBox(height: 6),
+        _Translation(word: word),
         GrammarLine(
           word: word,
           aspectPair: catalog.aspectPair(word.id),
@@ -117,6 +132,52 @@ class _Header extends StatelessWidget {
           script: settings.script,
         ),
         _Marks(word: word),
+      ],
+    );
+  }
+}
+
+/// The title of the first category of the word, or nothing.
+class _CategoryTitle extends StatelessWidget {
+  const new({required this.word});
+
+  final Word word;
+
+  @override
+  Widget build(BuildContext context) {
+    final catalog = AppStoreScope.of(context).catalog;
+    final categories = word.categoryIds.map(catalog.categoryById).nonNulls;
+
+    return Text(
+      categories.firstOrNull?.title ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+/// «Перевод» over the translation, in the interface font: Lora is only for
+/// Serbian text.
+class _Translation extends StatelessWidget {
+  const new({required this.word});
+
+  final Word word;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        const MutedText('Перевод'),
+        Text(
+          word.translation,
+          style: const TextStyle(
+            fontFamily: AppTheme.uiFontFamily,
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
@@ -265,7 +326,7 @@ class _WordMenuButton extends StatelessWidget {
       icon: const Icon(Icons.more_vert),
       onSelected: (action) => WordActions.run(context, word, action),
       itemBuilder: (context) => [
-        for (final action in WordAction.of(word))
+        for (final action in WordAction.menuOf(word))
           PopupMenuItem(
             value: action,
             child: MenuRow(icon: action.icon, label: action.label),

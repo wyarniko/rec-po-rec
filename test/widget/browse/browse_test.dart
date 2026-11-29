@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/browse/browse_card.dart';
 import 'package:rec_po_rec/features/browse/browse_setup_screen.dart';
 
 import '../dictionary/dictionary_test_app.dart';
+
+Future<void> _tap(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   group('BrowseSetupScreen', () {
@@ -41,6 +47,20 @@ void main() {
         find.text('Под условия не подходит ни одно слово'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a chosen state is a tonal chip with a check', (tester) async {
+      final store = await loadStore();
+      await pumpScreen(tester, store, const BrowseSetupScreen());
+
+      final chip = tester.widget<FilterChip>(
+        find.widgetWithText(FilterChip, 'Новое'),
+      );
+      final scheme = AppTheme.light.colorScheme;
+      expect(chip.selected, isTrue);
+      expect(chip.showCheckmark, isTrue);
+      expect(chip.selectedColor, scheme.secondaryContainer);
+      expect(chip.checkmarkColor, scheme.onSecondaryContainer);
     });
 
     testWidgets('takes other categories from the picker', (tester) async {
@@ -86,6 +106,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2 из 2'), findsOneWidget);
       expect(find.text('ruka'), findsOneWidget);
+    });
+
+    testWidgets('«Дальше» and «Назад» turn the cards, «Готово» closes', (
+      tester,
+    ) async {
+      final store = await loadStore();
+      await pumpScreen(tester, store, const BrowseSetupScreen());
+      await tester.tap(find.text('Листать · 2 слова'));
+      await tester.pumpAndSettle();
+
+      final back = find.widgetWithText(OutlinedButton, 'Назад');
+      expect(tester.widget<OutlinedButton>(back).onPressed, isNull);
+      await _tap(tester, 'Дальше');
+      expect(find.text('2 из 2'), findsOneWidget);
+      expect(find.text('ruka'), findsOneWidget);
+      expect(find.text('Дальше'), findsNothing);
+
+      await _tap(tester, 'Назад');
+      expect(find.text('1 из 2'), findsOneWidget);
+      expect(find.text('voda'), findsOneWidget);
+
+      await _tap(tester, 'Дальше');
+      await _tap(tester, 'Готово');
+      expect(find.byType(BrowseCard), findsNothing);
+      expect(find.text('Листать · 2 слова'), findsOneWidget);
+      expect(store.progress, isEmpty);
     });
 
     testWidgets('can start from the Russian side, open at once', (

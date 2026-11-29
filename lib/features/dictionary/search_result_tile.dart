@@ -8,7 +8,7 @@ import 'package:rec_po_rec/domain/script/transliterator.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/dictionary/highlighted_text.dart';
 import 'package:rec_po_rec/features/dictionary/rounded_panel.dart';
-import 'package:rec_po_rec/features/dictionary/word_state_chip.dart';
+import 'package:rec_po_rec/features/dictionary/word_state_text.dart';
 
 /// A word found by the search, with the matched part highlighted, the
 /// «Ложный друг» mark and the state. A tap opens the card.
@@ -58,7 +58,7 @@ class _MatchText extends StatelessWidget {
           runSpacing: 8,
           children: [
             if (word.isFalseFriend) const WordBadges(falseFriend: true),
-            WordStateChip(store.stateOf(word.id)),
+            WordStateText(store.stateOf(word.id)),
           ],
         ),
       ],

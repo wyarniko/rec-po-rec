@@ -8,11 +8,13 @@ import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/features/browse/browse_card.dart';
 import 'package:rec_po_rec/features/browse/browse_card_view.dart';
 import 'package:rec_po_rec/features/browse/browse_options.dart';
+import 'package:rec_po_rec/features/browse/browse_step_bar.dart';
 import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 
-/// «Пролистать»: the cards one by one, swiped sideways; a tap opens the
-/// other side, the counter shows «N из M». Nothing is written to progress
-/// or the answer log.
+/// «Пролистать»: the cards one by one, with «Назад» and «Дальше» under
+/// them and a swipe sideways as a shortcut; a tap opens the other side, the
+/// counter shows «N из M». Nothing is written to progress or the answer
+/// log.
 class BrowseScreen extends StatefulWidget {
   const new({required this.words, required this.options, super.key});
 
@@ -25,6 +27,10 @@ class BrowseScreen extends StatefulWidget {
 }
 
 class _BrowseScreenState extends State<BrowseScreen> {
+  static const _turnTime = Duration(milliseconds: 250);
+
+  static const Cubic _turnCurve = Curves.easeOut;
+
   final _pages = PageController();
 
   /// Words whose card the person turned, against [BrowseOptions.revealImmediately].
@@ -58,13 +64,6 @@ class _BrowseScreenState extends State<BrowseScreen> {
   @override
   Widget build(BuildContext context) {
     final words = widget.words;
-    final settings = AppStoreScope.of(context).settings;
-    final speech = SpeechScope.of(context);
-    final view = BrowseCardView(
-      firstSide: widget.options.firstSide,
-      settings: settings,
-      onSpeak: speech.isAvailable ? _speak : null,
-    );
 
     return Scaffold(
       appBar: AppBar(
@@ -76,14 +75,31 @@ class _BrowseScreenState extends State<BrowseScreen> {
       ),
       body: words.isEmpty
           ? const EmptyState(title: 'Под условия не подходит ни одно слово')
-          : PageView.builder(
-              controller: _pages,
-              itemCount: words.length,
-              onPageChanged: _onPage,
-              itemBuilder: (context, index) =>
-                  _Page(word: words[index], view: view, state: this),
+          : _Pages(state: this),
+      bottomNavigationBar: words.isEmpty
+          ? null
+          : BrowseStepBar(
+              index: _index,
+              count: words.length,
+              onBack: _back,
+              onNext: _next,
             ),
     );
+  }
+
+  /// The previous card; nothing on the first one.
+  void _back() {
+    if (_index == 0) return;
+    _pages.previousPage(duration: _turnTime, curve: _turnCurve);
+  }
+
+  /// The next card; after the last one the screen closes.
+  void _next() {
+    if (_index < widget.words.length - 1) {
+      _pages.nextPage(duration: _turnTime, curve: _turnCurve);
+    } else {
+      Navigator.of(context).maybePop();
+    }
   }
 
   bool _isRevealed(Word word) =>
@@ -112,6 +128,32 @@ class _BrowseScreenState extends State<BrowseScreen> {
         rate: settings.speechRate,
         voiceName: settings.voiceName,
       ),
+    );
+  }
+}
+
+/// The cards, swiped sideways.
+class _Pages extends StatelessWidget {
+  const new({required this.state});
+
+  final _BrowseScreenState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = state.widget.words;
+    final speech = SpeechScope.of(context);
+    final view = BrowseCardView(
+      firstSide: state.widget.options.firstSide,
+      settings: AppStoreScope.of(context).settings,
+      onSpeak: speech.isAvailable ? state._speak : null,
+    );
+
+    return PageView.builder(
+      controller: state._pages,
+      itemCount: words.length,
+      onPageChanged: state._onPage,
+      itemBuilder: (context, index) =>
+          _Page(word: words[index], view: view, state: state),
     );
   }
 }

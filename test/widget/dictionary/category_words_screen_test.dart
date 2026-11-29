@@ -39,6 +39,13 @@ void main() {
       expect(find.text('2 СЛОВА · ЗАПОМНЕНО 0'), findsOneWidget);
       expect(_inTileOf('voda', find.text('Знакомое')), findsOneWidget);
       expect(_inTileOf('ruka', find.text('Новое')), findsOneWidget);
+      // Each state has its icon: a check for a familiar word, an empty
+      // circle for a new one.
+      expect(_inTileOf('voda', find.byIcon(Icons.check)), findsOneWidget);
+      expect(
+        _inTileOf('ruka', find.byIcon(Icons.circle_outlined)),
+        findsOneWidget,
+      );
       // The Cyrillic spelling and the translation.
       expect(_inTileOf('voda', find.text('вода')), findsNWidgets(2));
     });
@@ -64,6 +71,7 @@ void main() {
 
       expect(store.stateOf('voda'), LearningState.learning);
       expect(_inTileOf('voda', find.text('Заучивается')), findsOneWidget);
+      expect(_inTileOf('voda', find.byIcon(Icons.contrast)), findsOneWidget);
       expect(_inTileOf('voda', find.text('Начать учить')), findsNothing);
     });
 

@@ -2,16 +2,21 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/domain/import/word_import_parser.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
+import 'package:rec_po_rec/features/dictionary/error_reports_export.dart';
 import 'package:rec_po_rec/features/dictionary/import_file.dart';
+import 'package:rec_po_rec/features/dictionary/import_format_card.dart';
 import 'package:rec_po_rec/features/dictionary/import_screen.dart';
 
 import 'dictionary_test_app.dart';
 
-ImportScreen _screenWith(String content) => ImportScreen(
-  pickFile: () async =>
-      ImportFile(name: 'words.csv', bytes: utf8.encode(content)),
-);
+ImportScreen _screenWith(String content, {TextFileSaver? saveFile}) =>
+    ImportScreen(
+      pickFile: () async =>
+          ImportFile(name: 'words.csv', bytes: utf8.encode(content)),
+      saveFile: saveFile ?? (_, _) async => true,
+    );
 
 Future<void> _pick(WidgetTester tester) async {
   await tester.tap(find.text('Выбрать файл'));
@@ -29,6 +34,57 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Выбрать файл'), findsOneWidget);
+      expect(find.text(ImportFormatCard.sample.trimRight()), findsOneWidget);
+    });
+
+    testWidgets('saves the example file as the marked errors are saved', (
+      tester,
+    ) async {
+      final saved = <String, String>{};
+      final store = await loadStore();
+      await pumpScreen(
+        tester,
+        store,
+        _screenWith(
+          '',
+          saveFile: (name, content) async {
+            saved[name] = content;
+
+            return true;
+          },
+        ),
+      );
+
+      await tester.ensureVisible(find.text('Сохранить пример файла'));
+      await tester.tap(find.text('Сохранить пример файла'));
+      await tester.pumpAndSettle();
+
+      expect(saved, {ImportFormatCard.sampleFileName: ImportFormatCard.sample});
+      expect(find.text('Пример файла сохранён'), findsOneWidget);
+      // The example is a file the import reads without errors.
+      final example = WordImportParser.parse(ImportFormatCard.sample);
+      expect(example.words, hasLength(5));
+      expect(example.errors, isEmpty);
+    });
+
+    testWidgets('shows the first lines of the file as read', (tester) async {
+      final store = await loadStore();
+      await pumpScreen(
+        tester,
+        store,
+        _screenWith('slovo;буква\nvoda;вода\nponos;гордость\n'),
+      );
+
+      await _pick(tester);
+
+      expect(find.text('ПЕРВЫЕ СТРОКИ'), findsOneWidget);
+      final lines = [
+        for (final line in ['slovo — буква', 'voda — вода', 'ponos — гордость'])
+          tester.getTopLeft(find.text(line, findRichText: true)).dy,
+      ];
+      expect(lines, orderedEquals([...lines]..sort()));
+      // «voda» is already in the dictionary.
+      expect(find.text('уже есть'), findsOneWidget);
     });
 
     testWidgets('previews new words, words already there and bad lines', (
