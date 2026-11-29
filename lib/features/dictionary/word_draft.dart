@@ -1,19 +1,21 @@
 import 'package:flutter/foundation.dart';
+import 'package:rec_po_rec/app/photo_storage.dart';
 import 'package:rec_po_rec/domain/model/example.dart';
 import 'package:rec_po_rec/domain/model/user_content.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/domain/script/text_normalizer.dart';
 import 'package:rec_po_rec/domain/script/transliterator.dart';
 
-/// What the person typed in the word editor, before it becomes an own word
-/// or an edit of a built-in word. Serbian text may be in either script; it
-/// is kept in Latin script.
+/// What the person typed and chose in the word editor, before it becomes
+/// an own word or an edit of a built-in word. Serbian text may be in either
+/// script; it is kept in Latin script.
 @immutable
 class WordDraft {
   const new({
     required this.serbian,
     required this.translation,
     this.examples = const [],
+    this.imagePath,
   });
 
   /// Sort position of own words: after every built-in word.
@@ -27,6 +29,10 @@ class WordDraft {
   /// Example sentences and their translations as typed; pairs left empty
   /// are dropped.
   final List<Example> examples;
+
+  /// The photo: the person's own photo, the shipped asset of a built-in
+  /// word or `null`.
+  final String? imagePath;
 
   /// The Serbian text in Latin script, without extra spaces.
   String get latin => toLatin(serbian);
@@ -84,8 +90,8 @@ class WordDraft {
       ? 'Добавьте перевод примера'
       : null;
 
-  /// The own word [id] in [categoryIds]; [previous] is the word being
-  /// edited.
+  /// The own word [id] in [categoryIds] with [imagePath]; [previous] is the
+  /// word being edited.
   Word toCustomWord({
     required String id,
     required List<String> categoryIds,
@@ -96,23 +102,27 @@ class WordDraft {
     translation: cleanTranslation,
     frequencyRank: previous?.frequencyRank ?? customRank,
     examples: cleanExamples,
-    imageAsset: previous?.imageAsset,
+    imageAsset: imagePath,
     categoryIds: categoryIds,
     isCustom: true,
   );
 
-  /// The edit of the built-in word [wordId]: its translation and examples.
+  /// The edit of the built-in word [wordId]: its translation, examples and
+  /// the person's own photo. A shipped photo is not stored, so a newer
+  /// dictionary can change it.
   WordEdit toEdit(String wordId) => WordEdit(
     wordId: wordId,
     translation: cleanTranslation,
     examples: cleanExamples,
+    imagePath: PhotoStorage.isOwn(imagePath) ? imagePath : null,
   );
 
   /// Whether the draft changes nothing in [word].
   bool sameAs(Word word) =>
       latin == word.serbian &&
       cleanTranslation == word.translation &&
-      listEquals(cleanExamples, word.examples);
+      listEquals(cleanExamples, word.examples) &&
+      imagePath == word.imageAsset;
 
   static bool _isEmpty(Example example) =>
       example.serbian.trim().isEmpty && example.russian.trim().isEmpty;

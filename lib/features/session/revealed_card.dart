@@ -17,6 +17,7 @@ import 'package:rec_po_rec/features/session/answer_banner.dart';
 import 'package:rec_po_rec/features/session/auto_speak.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/card_menu_button.dart';
+import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
@@ -145,7 +146,7 @@ class _Marks extends StatelessWidget {
         if (word.imageAsset != null && showsImageOpen(timing))
           Padding(
             padding: RevealedCard.gap,
-            child: WordImage(path: word.imageAsset, height: 112),
+            child: WordImage(path: word.imageAsset, height: CardPhotoSize.open),
           ),
       ],
     );

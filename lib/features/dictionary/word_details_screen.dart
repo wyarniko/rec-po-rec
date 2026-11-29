@@ -143,8 +143,12 @@ class _Marks extends StatelessWidget {
   }
 }
 
+/// The photo, shipped or the person's own, unless «когда показывать
+/// картинку» is «никогда».
 class _Photo extends StatelessWidget {
   const new({required this.word, required this.timing});
+
+  static const double height = 200;
 
   final Word word;
 
@@ -158,7 +162,11 @@ class _Photo extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: WordImage(path: word.imageAsset, semanticLabel: word.translation),
+      child: WordImage(
+        path: word.imageAsset,
+        height: height,
+        semanticLabel: word.translation,
+      ),
     );
   }
 }

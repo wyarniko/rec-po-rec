@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/app_store_user_content.dart';
+import 'package:rec_po_rec/app/photo_storage_scope.dart';
 import 'package:rec_po_rec/domain/model/user_content.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/features/dictionary/confirm_dialog.dart';
@@ -47,22 +48,28 @@ abstract final class WordActions {
   static Future<void> _edit(BuildContext context, Word word) =>
       openWordEditor(context, wordId: word.id);
 
+  /// «Вернуть исходное»; the person's own photo of the word is deleted.
   static Future<void> _revert(BuildContext context, Word word) async {
     final store = AppStoreScope.read(context);
+    final photos = PhotoStorageScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
     await store.revertEdit(word.id);
+    await photos.delete(word.imageAsset);
     messenger.showSnackBar(
       const SnackBar(content: Text('Вернули исходный вариант слова')),
     );
   }
 
-  /// Deletes an own word or hides a built-in one, then leaves its card.
+  /// Deletes an own word with its photo or hides a built-in one, then
+  /// leaves its card. A hidden word keeps its photo: it can come back.
   static Future<void> _delete(BuildContext context, Word word) async {
     final store = AppStoreScope.read(context);
+    final photos = PhotoStorageScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     if (!await _confirmDelete(context, word)) return;
     await store.deleteWord(word.id);
+    if (word.isCustom) await photos.delete(word.imageAsset);
     navigator.pop();
     messenger.showSnackBar(_deleted(store, word));
   }
