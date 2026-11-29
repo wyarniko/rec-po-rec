@@ -13,14 +13,18 @@ AnswerVerdict _serbian(String input, String expected, {bool strict = false}) =>
       ),
     ).verdict;
 
-AnswerVerdict _translation(String input, String expected) =>
-    AnswerChecker.check(
-      AnswerAttempt(
-        input: input,
-        expected: expected,
-        target: AnswerTarget.translation,
-      ),
-    ).verdict;
+AnswerVerdict _translation(
+  String input,
+  String expected, {
+  bool whole = false,
+}) => AnswerChecker.check(
+  AnswerAttempt(
+    input: input,
+    expected: expected,
+    target: AnswerTarget.translation,
+    wholeTranslation: whole,
+  ),
+).verdict;
 
 void main() {
   const correct = AnswerVerdict.correct;
@@ -83,6 +87,18 @@ void main() {
       ('čabc', 'cabc', wrong),
       ('lj', 'lj', correct),
       ('l', 'lj', wrong),
+      // Punctuation does not count, a mark reads as a space.
+      ('dobar dan', 'Dobar dan!', correct),
+      ('Dobar dan.', 'Dobar dan', correct),
+      ('dobar, dan', 'Dobar dan', correct),
+      ('dobar,dan', 'Dobar, dan.', correct),
+      ('«voda»', 'voda', correct),
+      ('"voda"…', 'voda', correct),
+      ('voda?', 'voda', correct),
+      ('Добар дан!', 'Dobar dan.', correct),
+      ('cabc!', 'čabc', plain),
+      ('dobardan', 'Dobar dan!', wrong),
+      ('!', 'voda', wrong),
     ];
     for (final (input, expected, verdict) in cases) {
       test('"$input" for $expected → ${verdict.name}', () {
@@ -124,12 +140,48 @@ void main() {
       ('еж', 'ёж', correct),
       ('ёж', 'еж', correct),
       ('добрый  день', 'Добрый день', correct),
+      // Punctuation does not count; commas still part meanings.
+      ('добрый день', 'Добрый день!', correct),
+      ('Добрый день!', 'добрый день', correct),
+      ('вода.', 'вода', correct),
+      ('«буква»', 'буква, письмо', correct),
+      ('!', 'вода', wrong),
+      ('пожалуйста', 'Счёт, пожалуйста', correct),
     ];
     for (final (input, expected, verdict) in cases) {
       test('"$input" for $expected → ${verdict.name}', () {
         expect(_translation(input, expected), verdict);
       });
     }
+
+    group('whole translation', () {
+      const cases = [
+        ('Счёт, пожалуйста', 'Счёт, пожалуйста', correct),
+        ('счет пожалуйста', 'Счёт, пожалуйста.', correct),
+        ('  Счёт,пожалуйста! ', 'Счёт, пожалуйста', correct),
+        ('пожалуйста', 'Счёт, пожалуйста', wrong),
+        ('счёт', 'Счёт, пожалуйста', wrong),
+        ('пожалуйста, счёт', 'Счёт, пожалуйста', wrong),
+        ('', 'Счёт, пожалуйста', wrong),
+        ('вода', 'вода', correct),
+      ];
+      for (final (input, expected, verdict) in cases) {
+        test('"$input" for $expected → ${verdict.name}', () {
+          expect(_translation(input, expected, whole: true), verdict);
+        });
+      }
+    });
+
+    test('meanings', () {
+      expect(AnswerChecker.meanings(' Буква, «письмо»! ', whole: false), [
+        'буква',
+        'письмо',
+      ]);
+      expect(AnswerChecker.meanings('Счёт, пожалуйста.', whole: true), [
+        'счет пожалуйста',
+      ]);
+      expect(AnswerChecker.meanings(' , !', whole: false), isEmpty);
+    });
 
     test('ignores the strict check', () {
       final check = AnswerChecker.check(

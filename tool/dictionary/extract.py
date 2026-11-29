@@ -54,6 +54,7 @@ from shared import (  # noqa: E402
     require,
     stress_index,
     write_jsonl,
+    write_text,
 )
 
 EN_WIKTIONARY = SOURCES / "kaikki" / "en-wiktionary-sh.jsonl"
@@ -115,9 +116,10 @@ def main() -> None:
         if (record["lemma"], record["pos"]) not in seen:
             attach_forms(record, srlex)
         seen.add((record["lemma"], record["pos"]))
-    records += russian_only_records(records, russian, srlex, english.non_ekavian)
+    records += russian_only_records(records, russian, srlex, english)
     attach_russian(records, russian, reverse)
     link_pairs(records)
+    borrow_partner_glosses(records)
     rank(records, frequency, srlex, english.form_links)
     assign_keys(records)
     records.sort(key=lambda record: (record["freq"] or 10**9, -record["count"]))
@@ -126,7 +128,7 @@ def main() -> None:
     write_jsonl(WIKTIONARY_EXAMPLES, english.examples + russian.examples)
     ekavian = {form for record in records for form in record["inflections"]}
     ijekavian = (english.non_ekavian_forms | srlex.yat_variants) - ekavian
-    IJEKAVIAN_FORMS.write_text("\n".join(sorted(ijekavian)) + "\n", encoding="utf-8")
+    write_text(IJEKAVIAN_FORMS, "\n".join(sorted(ijekavian)) + "\n")
     write_coverage(records, english, russian)
 
 
@@ -148,11 +150,38 @@ def read_frequency() -> Counter:
 # --- English Wiktionary ----------------------------------------------------------
 
 
+_ASPECT_FORM = re.compile(r"^(?:im)?perfective (?:form )?of ")
+
+
+def is_aspect_sense(sense: dict) -> bool:
+    """`imperfective form of dati`: Wiktionary defines an aspect partner
+    through the other verb, but it is a verb of its own, not an inflected
+    form."""
+    tags = set(sense.get("tags", []))
+    glosses = sense.get("glosses") or [""]
+    return bool(tags & {"imperfective", "perfective"}) and bool(_ASPECT_FORM.match(glosses[0]))
+
+
 def _is_form_sense(sense: dict) -> bool:
+    if is_aspect_sense(sense):
+        return False
     tags = set(sense.get("tags", []))
     return bool(
         sense.get("form_of") or sense.get("alt_of") or tags & {"form-of", "alt-of"}
     )
+
+
+def aspect_partners(senses: list[dict]) -> list[str]:
+    """Verbs an aspect sense points at (`imperfective form of dȁti` → dati)."""
+    partners: list[str] = []
+    for sense in senses:
+        if not is_aspect_sense(sense):
+            continue
+        for target in sense.get("form_of", []):
+            plain = latin_plain(target.get("word", ""))
+            if is_serbian_latin(plain) and plain not in partners:
+                partners.append(plain)
+    return partners
 
 
 def _content_senses(entry: dict) -> list[dict]:
@@ -168,18 +197,35 @@ def _content_senses(entry: dict) -> list[dict]:
 def is_ekavian(entry: dict, senses: list[dict]) -> bool:
     """Whether an entry is standard Ekavian or neutral (has no yat reflex).
 
-    Not Ekavian: the head says Ijekavian/Ikavian/..., the entry lists an
-    Ekavian alternative (so it is the other variant), or every sense carries
-    a dialect tag.
+    Not Ekavian: the head says Ijekavian/Ikavian/..., the entry lists a
+    standard Ekavian alternative (so it is the other variant), or every sense
+    carries a dialect tag.
+
+    A head marked "(Ekavian)" that names the Ijekavian alternative is the
+    Ekavian variant even when it also lists another Ekavian spelling
+    (`deda` lists `ded`). Dialectal Ekavian alternatives and spellings
+    outside the Serbian alphabet (`śever`) do not make an entry the other
+    variant.
     """
     heads = " ".join(head.get("expansion", "") for head in entry.get("head_templates", []))
     if _NOT_EKAVIAN_HEAD.search(heads):
         return False
-    for form in entry.get("forms", []):
-        if "source" not in form and {"Ekavian", "alternative"} <= set(form.get("tags", [])):
-            return False
+    alternatives = [
+        (form.get("form", ""), set(form.get("tags", [])))
+        for form in entry.get("forms", [])
+        if "source" not in form and "alternative" in form.get("tags", [])
+    ]
+    names_ijekavian = any("Ijekavian" in tags for _, tags in alternatives)
+    if not ("(Ekavian)" in heads and names_ijekavian):
+        for form, tags in alternatives:
+            if "Ekavian" in tags and _is_standard_alternative(form, tags):
+                return False
     tags = [set(sense.get("tags", [])) for sense in senses]
     return not all(t & NON_EKAVIAN and "Ekavian" not in t for t in tags)
+
+
+def _is_standard_alternative(form: str, tags: set[str]) -> bool:
+    return "dialectal" not in tags and is_serbian_latin(latin_plain(form), extra=" -'")
 
 
 class EnglishWiktionary:
@@ -192,6 +238,9 @@ class EnglishWiktionary:
         """Inflected form -> lemmas, from "inflection of" entries."""
         self.non_ekavian: set[str] = set()
         self.non_ekavian_forms: set[str] = set()
+        self.ekavian_alternatives: set[str] = set()
+        """Standard Ekavian spellings the entries name as alternatives
+        (`dvesto` names `dvesta`)."""
         self.entries = 0
 
     def read(self) -> None:
@@ -211,6 +260,7 @@ class EnglishWiktionary:
         pos = EN_POS.get(entry.get("pos"))
         if not pos or not is_serbian_latin(word, extra=" -'"):
             return
+        self.ekavian_alternatives.update(ekavian_alternatives(entry))
         if not is_ekavian(entry, senses):
             self.non_ekavian.add(word.lower())
             forms = {word.lower()} | {cell.form.lower() for cell in wiktionary_cells(entry)}
@@ -229,6 +279,16 @@ class EnglishWiktionary:
                     self.form_links[word.lower()].add(lemma)
 
 
+def ekavian_alternatives(entry: dict) -> list[str]:
+    return [
+        latin_plain(form["form"])
+        for form in entry.get("forms", [])
+        if "source" not in form
+        and {"alternative", "Ekavian"} <= set(form.get("tags", []))
+        and _is_standard_alternative(form["form"], set(form["tags"]))
+    ]
+
+
 def english_record(entry: dict, word: str, pos: str, senses: list[dict]) -> dict:
     canonical = [f for f in entry.get("forms", []) if "canonical" in f.get("tags", [])]
     tags = {tag for form in canonical for tag in form.get("tags", [])}
@@ -240,7 +300,8 @@ def english_record(entry: dict, word: str, pos: str, senses: list[dict]) -> dict
     record.update(
         gender=_first(tags, ["masculine", "feminine", "neuter"]) if pos == "noun" else None,
         aspect=_aspect(tags) if pos == "verb" else None,
-        pairs=_pairs(entry, tags) if pos == "verb" else [],
+        pairs=_pairs(entry, tags, senses) if pos == "verb" else [],
+        aspectOf=aspect_partners(senses) if pos == "verb" else [],
         firstPerson=first_person(cells) if pos == "verb" else None,
         tables=tables,
         inflections=_inflections(word, cells),
@@ -263,7 +324,7 @@ def new_record(lemma: str, pos: str) -> dict:
         "firstPerson": None, "stress": None, "accented": None, "tables": [],
         "inflections": [lemma.lower()], "en": [], "ru": [], "ruTranslations": [],
         "labels": [], "homonym": 1, "formsCheck": None, "count": 0, "lemmaCount": 0,
-        "freq": None,
+        "freq": None, "aspectOf": [],
         "sources": {},
     }  # fmt: skip
 
@@ -278,13 +339,14 @@ def _aspect(tags: set[str]) -> str | None:
     return _first(tags, ["imperfective", "perfective"])
 
 
-def _pairs(entry: dict, tags: set[str]) -> list[str]:
-    """Lemmas of the other aspect named by the entry."""
+def _pairs(entry: dict, tags: set[str], senses: list[dict]) -> list[str]:
+    """Lemmas of the other aspect named by the entry, including the verb an
+    aspect sense is defined through."""
     other = "perfective" if "imperfective" in tags else "imperfective"
     if {"imperfective", "perfective"} <= tags:
         return []
     short = "pf" if other == "perfective" else "impf"
-    found: list[str] = []
+    found: list[str] = list(aspect_partners(senses))
     for head in entry.get("head_templates", []):
         for key, value in head.get("args", {}).items():
             if re.fullmatch(rf"{short}\d*", key):
@@ -325,6 +387,10 @@ def _english_glosses(senses: list[dict]) -> list[str]:
     glosses: list[str] = []
     for sense in senses:
         gloss = re.sub(r"\s+", " ", sense["glosses"][-1]).strip()
+        partners = aspect_partners([sense])
+        if partners:
+            # `imperfective form of dȁti` → `imperfective form of dati`
+            gloss = _ASPECT_FORM.match(sense["glosses"][0]).group(0) + ", ".join(partners)
         if gloss and gloss not in glosses:
             glosses.append(gloss)
     return glosses[:_MAX_GLOSSES]
@@ -502,13 +568,15 @@ def attach_forms(record: dict, srlex: SrLex) -> None:
 
 
 def russian_only_records(records: list[dict], russian: RussianWiktionary,
-                         srlex: SrLex, non_ekavian: set[str]) -> list[dict]:  # fmt: skip
+                         srlex: SrLex, english: EnglishWiktionary) -> list[dict]:  # fmt: skip
     """Lemmas with a Russian but no English Wiktionary entry. Only lemmas
-    that srLex (an Ekavian lexicon) also knows are taken."""
+    that srLex (an Ekavian lexicon) also knows, or that an English entry
+    names as the Ekavian spelling (`dvesta` of `dvesto`), are taken."""
     have = {record["lemma"].lower() for record in records}
+    ekavian = srlex.known | english.ekavian_alternatives
     added = []
     for lemma, entries in russian.titles.items():
-        if lemma.lower() in have or lemma.lower() in non_ekavian or lemma not in srlex.known:
+        if lemma.lower() in have or lemma.lower() in english.non_ekavian or lemma not in ekavian:
             continue
         record = new_record(lemma, entries[0]["pos"])
         record["sources"]["entry"] = f"ru.wiktionary: {entries[0]['title']}"
@@ -568,6 +636,21 @@ def link_pairs(records: list[dict]) -> None:
             record["sources"].setdefault("pair", "en.wiktionary")
 
 
+def borrow_partner_glosses(records: list[dict]) -> None:
+    """A verb Wiktionary defines only as `imperfective form of dati` gets
+    the glosses of that partner after its own, so that its meaning is
+    readable on the candidate list."""
+    verbs = {record["lemma"]: record for record in records if record["pos"] == "verb"}
+    for record in verbs.values():
+        for lemma in record["aspectOf"]:
+            partner = verbs.get(lemma)
+            if partner is None:
+                continue
+            own = [gloss for gloss in partner["en"] if not _ASPECT_FORM.match(gloss)]
+            _extend(record["en"], own, limit=_MAX_GLOSSES)
+            record["sources"].setdefault("en", f"en.wiktionary: {lemma} (aspect partner)")
+
+
 # --- Ranking and keys ----------------------------------------------------------
 
 
@@ -577,7 +660,10 @@ def rank(records: list[dict], frequency: Counter, srlex: SrLex,
 
     A form shared by several lemmas is split by the srLex corpus frequency of
     each (form, lemma, part of speech); a form srLex does not know goes to the
-    lexicon lemmas that have it in their tables, in equal shares.
+    lexicon lemmas that have it in their tables, in equal shares. When srLex
+    names the lemma differently from Wiktionary (`voliti` for `voleti`, `cel`
+    for `ceo`), its share goes to the lexicon lemmas of the same part of
+    speech that have the form.
 
     - `count`: occurrences of the lemma as this part of speech (the first of
       several homonyms with one part of speech gets them all);
@@ -590,10 +676,11 @@ def rank(records: list[dict], frequency: Counter, srlex: SrLex,
         by_lemma[record["lemma"]].append(record)
         for form in record["inflections"]:
             by_form[form].append(record)
+    known = {(record["lemma"], record["pos"]) for record in records}
     pair_counts: Counter = Counter()
     lemma_counts: Counter = Counter()
     for form, count in frequency.items():
-        for (lemma, pos), share in _shares(form, srlex, by_form, form_links):
+        for (lemma, pos), share in _shares(form, srlex, by_form, form_links, known):
             pair_counts[(lemma, pos)] += count * share
             lemma_counts[lemma] += count * share
     seen: set[tuple[str, str]] = set()
@@ -612,18 +699,30 @@ def rank(records: list[dict], frequency: Counter, srlex: SrLex,
             record["sources"]["freq"] = "OpenSubtitles 2018 (FrequencyWords sr_50k)"
 
 
-def _shares(form, srlex, by_form, form_links):
+def _shares(form, srlex, by_form, form_links, known):
     """(lemma, part of speech) pairs a subtitle form belongs to, with shares."""
     weights = srlex.by_form.get(form)
     if weights:
         total = sum(weights.values())
         for pair, weight in weights.items():
-            yield pair, weight / total
+            for lexicon_pair, share in _lexicon_pairs(pair, form, by_form, known):
+                yield lexicon_pair, weight / total * share
         return
     pairs = [(record["lemma"], record["pos"]) for record in by_form.get(form, [])]
     pairs = pairs or [(lemma, None) for lemma in form_links.get(form, ())]
     for pair in pairs:
         yield pair, 1 / len(pairs)
+
+
+def _lexicon_pairs(pair, form, by_form, known):
+    """The lexicon lemmas an srLex (lemma, part of speech) stands for: itself,
+    or the lexicon lemmas of the same part of speech that have the form."""
+    if pair in known:
+        return [(pair, 1.0)]
+    same = {(r["lemma"], r["pos"]) for r in by_form.get(form, []) if r["pos"] == pair[1]}
+    if not same:
+        return [(pair, 1.0)]
+    return [(other, 1 / len(same)) for other in sorted(same)]
 
 
 def assign_keys(records: list[dict]) -> None:
@@ -710,7 +809,7 @@ def write_coverage(records: list[dict], english: EnglishWiktionary,
     coverage["wiktionaryExamples"] = {
         "en": len(english.examples), "ru": len(russian.examples),
     }  # fmt: skip
-    COVERAGE.write_text(json.dumps(coverage, indent=2) + "\n", encoding="utf-8")
+    write_text(COVERAGE, json.dumps(coverage, indent=2) + "\n")
     log(json.dumps(coverage, indent=2))
 
 

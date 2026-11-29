@@ -1,0 +1,4 @@
+# Поправки грамматики, которую лексикон взял из ошибки источника (build.py применяет их к словам words.tsv).
+# field: pos, gender или aspect; value: новое значение, пусто — «нет»; reason обязателен. Сербский текст здесь не правится.
+id	field	value	reason
+nositi	aspect	imperfective	en.wiktionary, статья nositi: заголовок «nòsiti pf» — ошибка источника; по значениям (to carry, to wear) глагол несовершенного вида

@@ -8,6 +8,7 @@ class AnswerAttempt {
     required this.expected,
     required this.target,
     this.strict = false,
+    this.wholeTranslation = false,
   });
 
   /// The text in the input field.
@@ -22,6 +23,10 @@ class AnswerAttempt {
 
   /// "Строгая проверка": Latin without diacritics is not accepted.
   final bool strict;
+
+  /// The translation is one answer, commas included («Счёт, пожалуйста»),
+  /// not meanings separated by commas: a phrase of the dictionary.
+  final bool wholeTranslation;
 }
 
 /// What the person types in answer.

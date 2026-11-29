@@ -18,13 +18,15 @@ LetterHint? _serbian(
   fallback: fallback,
 );
 
-LetterHint? _translation(String input, String expected) => LetterHint.next(
-  AnswerAttempt(
-    input: input,
-    expected: expected,
-    target: AnswerTarget.translation,
-  ),
-);
+LetterHint? _translation(String input, String expected, {bool whole = false}) =>
+    LetterHint.next(
+      AnswerAttempt(
+        input: input,
+        expected: expected,
+        target: AnswerTarget.translation,
+        wholeTranslation: whole,
+      ),
+    );
 
 void main() {
   group('Serbian answer in Latin', () {
@@ -106,6 +108,23 @@ void main() {
     });
   });
 
+  group('punctuation', () {
+    test('is left out of the hint', () {
+      expect(_serbian('dobar dan', 'Dobar dan!'), isNull);
+      expect(_serbian('добар дан', 'Dobar dan.'), isNull);
+      expect(
+        _serbian('dobar,', 'Dobar, dan.'),
+        const LetterHint(text: 'Dobar ', letter: ' '),
+      );
+      expect(_serbian('', '«voda»'), const LetterHint(text: 'v', letter: 'v'));
+      expect(_translation('добрый день', 'Добрый день!'), isNull);
+      expect(
+        _translation('добрый', 'Добрый день!'),
+        const LetterHint(text: 'Добрый ', letter: ' '),
+      );
+    });
+  });
+
   group('empty input', () {
     test('uses the fallback script', () {
       expect(
@@ -152,6 +171,24 @@ void main() {
 
     test('nothing to hint without a translation', () {
       expect(_translation('', ' , '), isNull);
+    });
+  });
+
+  group('whole translation', () {
+    test('is one meaning, commas and all', () {
+      expect(_translation('пожалуйста', 'Счёт, пожалуйста'), isNull);
+      expect(
+        _translation('пожалуйста', 'Счёт, пожалуйста', whole: true),
+        const LetterHint(text: 'С', letter: 'С'),
+      );
+      expect(
+        _translation('счет,', 'Счёт, пожалуйста', whole: true),
+        const LetterHint(text: 'Счёт ', letter: ' '),
+      );
+      expect(
+        _translation('счёт пожалуйста', 'Счёт, пожалуйста.', whole: true),
+        isNull,
+      );
     });
   });
 }

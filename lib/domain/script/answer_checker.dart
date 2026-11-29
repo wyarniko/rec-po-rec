@@ -5,14 +5,18 @@ import 'package:rec_po_rec/domain/script/transliterator.dart';
 
 /// Checks a typed answer. See `docs/product/dictionary.md#ввод-ответа`.
 ///
-/// Case, spaces at the ends and repeated spaces inside never matter.
+/// Case, spaces at the ends, repeated spaces inside and punctuation
+/// (`. , ! ? ; : …` and quotes) never matter: `hvala lepo` is
+/// `Hvala lepo!`.
 ///
 /// - A Serbian answer is accepted in either script. Latin without diacritics
 ///   counts unless the check is strict: `c` for `č` or `ć`, `s` for `š`,
 ///   `z` for `ž`, `dj` or `d` for `đ`, and so `dz` for `dž`. Cyrillic has no
 ///   such leniency: `й` is not `ј`, `нь` is not `њ`.
 /// - A translation is accepted when it names one of the meanings listed
-///   through commas, or several of them; `ё` is read as `е`.
+///   through commas, or several of them; `ё` is read as `е`. The translation
+///   of a phrase ([AnswerAttempt.wholeTranslation]) is one meaning, commas
+///   and all.
 abstract final class AnswerChecker {
   static const _withoutDiacritics = {
     'č': ['c'], 'ć': ['c'], 'š': ['s'], 'ž': ['z'], //
@@ -37,9 +41,22 @@ abstract final class AnswerChecker {
   static List<String> spellingsWithoutDiacritics(String letter) =>
       _withoutDiacritics[letter] ?? const [];
 
+  /// The meanings of a translation a typed one is compared with: the parts
+  /// between commas, or the whole of it when [whole]; without punctuation,
+  /// as [TextNormalizer.russian].
+  static List<String> meanings(String translation, {required bool whole}) => [
+    for (final meaning
+        in whole ? [translation] : TextNormalizer.meanings(translation))
+      if (TextNormalizer.withoutPunctuation(meaning).isNotEmpty)
+        TextNormalizer.russian(TextNormalizer.withoutPunctuation(meaning)),
+  ];
+
+  static String _comparable(String text) =>
+      TextNormalizer.comparable(TextNormalizer.withoutPunctuation(text));
+
   static AnswerVerdict _serbianVerdict(AnswerAttempt attempt) {
-    final input = TextNormalizer.comparable(attempt.input);
-    final expected = TextNormalizer.comparable(attempt.expected);
+    final input = _comparable(attempt.input);
+    final expected = _comparable(attempt.expected);
     if (input.isEmpty) return AnswerVerdict.wrong;
 
     return Transliterator.isCyrillic(input)
@@ -79,12 +96,10 @@ abstract final class AnswerChecker {
   }
 
   static AnswerVerdict _translationVerdict(AnswerAttempt attempt) {
-    final meanings = TextNormalizer.meanings(attempt.expected)
-        .map(TextNormalizer.russian)
-        .toSet();
-    final named = TextNormalizer.meanings(attempt.input)
-        .map(TextNormalizer.russian);
-    final accepted = named.isNotEmpty && named.every(meanings.contains);
+    final whole = attempt.wholeTranslation;
+    final expected = meanings(attempt.expected, whole: whole).toSet();
+    final named = meanings(attempt.input, whole: whole);
+    final accepted = named.isNotEmpty && named.every(expected.contains);
 
     return accepted ? AnswerVerdict.correct : AnswerVerdict.wrong;
   }

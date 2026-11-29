@@ -11,10 +11,12 @@ import bz2
 import csv
 import gzip
 import json
+import os
 import sys
 import unicodedata
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterable, Iterator
+from typing import IO, Iterable, Iterator
 
 REPO = Path(__file__).resolve().parents[2]
 SOURCES = REPO / "build" / "dictionary-sources"
@@ -183,10 +185,28 @@ def read_jsonl(path: Path) -> Iterator[dict]:
             yield json.loads(line)
 
 
-def write_jsonl(path: Path, records: Iterable[dict]) -> int:
+@contextmanager
+def replacing(path: Path) -> Iterator[IO[str]]:
+    """Writes [path] through a `.part` file that replaces it at the end, so
+    that a reader never sees a half-written file."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    try:
+        with open(part, "w", encoding="utf-8", newline="") as out:
+            yield out
+        os.replace(part, path)
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def write_text(path: Path, text: str) -> None:
+    with replacing(path) as out:
+        out.write(text)
+
+
+def write_jsonl(path: Path, records: Iterable[dict]) -> int:
     count = 0
-    with open(path, "w", encoding="utf-8") as out:
+    with replacing(path) as out:
         for record in records:
             out.write(json.dumps(record, ensure_ascii=False) + "\n")
             count += 1
@@ -210,9 +230,8 @@ def read_tsv(path: Path) -> list[dict[str, str]]:
 
 
 def write_tsv(path: Path, header: list[str], rows: Iterable[list]) -> int:
-    path.parent.mkdir(parents=True, exist_ok=True)
     count = 0
-    with open(path, "w", encoding="utf-8", newline="") as out:
+    with replacing(path) as out:
         out.write("\t".join(header) + "\n")
         for row in rows:
             cells = ["" if cell is None else str(cell) for cell in row]

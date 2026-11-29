@@ -4,6 +4,8 @@ import 'package:rec_po_rec/domain/script/transliterator.dart';
 abstract final class TextNormalizer {
   static final _whitespace = RegExp(r'\s+');
 
+  static final _punctuation = RegExp('''[.,!?;:…"'«»„“”‘’‚]''');
+
   static final _decomposed = RegExp('[cszCSZ][\u030C\u0301]');
 
   static const _composed = {
@@ -18,6 +20,11 @@ abstract final class TextNormalizer {
 
   /// [squeeze]d and lower-case: compares text regardless of case and spacing.
   static String comparable(String text) => squeeze(text).toLowerCase();
+
+  /// [text] without punctuation (`. , ! ? ; : …` and quotes), each mark read
+  /// as a space, [squeeze]d: `Hvala lepo!` → `Hvala lepo`.
+  static String withoutPunctuation(String text) =>
+      squeeze(text.replaceAll(_punctuation, ' '));
 
   /// Serbian text in either script as lower-case Latin with squeezed spaces.
   /// Diacritics are kept: two texts with the same key are the same word.
