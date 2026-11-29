@@ -15,6 +15,7 @@ import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/session/auto_speak.dart';
 import 'package:rec_po_rec/features/session/card_label.dart';
 import 'package:rec_po_rec/features/session/card_menu_button.dart';
+import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
 import 'package:rec_po_rec/features/session/card_word_text.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
@@ -67,6 +68,9 @@ class _ClosedSelection extends StatelessWidget {
     return CardScrollBody(
       children: [
         _Header(word: word),
+        if (word.imageAsset != null &&
+            showsImageFirst(settings.imageTiming, serbianShown: serbian))
+          WordImage(path: word.imageAsset, height: CardPhotoSize.face),
         if (serbian)
           AutoSpeak(
             latin: word.serbian,
@@ -74,9 +78,6 @@ class _ClosedSelection extends StatelessWidget {
           )
         else
           _TranslationFace(word: word),
-        if (word.imageAsset != null &&
-            showsImageFirst(settings.imageTiming, serbianShown: serbian))
-          WordImage(path: word.imageAsset, height: 136),
         _RevealPanel(serbianShown: serbian, onTap: onReveal),
       ],
     );
@@ -107,7 +108,7 @@ class _OpenSelection extends StatelessWidget {
         if (word.isFalseFriend)
           _FalseFriendNote(word: word, settings: settings),
         if (word.imageAsset != null && showsImageOpen(settings.imageTiming))
-          WordImage(path: word.imageAsset, height: 112),
+          WordImage(path: word.imageAsset, height: CardPhotoSize.open),
         if (word.examples.isNotEmpty)
           ExamplesList(
             examples: word.examples,

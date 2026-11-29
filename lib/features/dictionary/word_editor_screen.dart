@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/app_store_user_content.dart';
+import 'package:rec_po_rec/app/photo_storage_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -10,19 +13,22 @@ import 'package:rec_po_rec/features/dictionary/example_controllers.dart';
 import 'package:rec_po_rec/features/dictionary/example_fields.dart';
 import 'package:rec_po_rec/features/dictionary/field_decoration.dart';
 import 'package:rec_po_rec/features/dictionary/muted_text.dart';
+import 'package:rec_po_rec/features/dictionary/photo_draft.dart';
 import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 import 'package:rec_po_rec/features/dictionary/serbian_label.dart';
 import 'package:rec_po_rec/features/dictionary/serbian_word_field.dart';
 import 'package:rec_po_rec/features/dictionary/word_draft.dart';
+import 'package:rec_po_rec/features/dictionary/word_photo_field.dart';
 
 /// «Своё слово» and «Править слово» (`docs/product/dictionary.md`, «Свои
 /// слова и правки»).
 ///
 /// An own word takes the Serbian text (Cyrillic is shown under the field),
-/// the translation, up to three examples and a category, «Свои слова» by
-/// default; the editor warns when the word is already in the dictionary.
-/// A built-in word keeps its Serbian text: only the translation and the
-/// examples change, and the change is stored as an edit.
+/// the translation, up to three examples, a photo from the gallery and a
+/// category, «Свои слова» by default; the editor warns when the word is
+/// already in the dictionary. A built-in word keeps its Serbian text: the
+/// translation, the examples and the photo change, and the change is stored
+/// as an edit.
 class WordEditorScreen extends StatefulWidget {
   const new({this.word, this.initialSerbian = '', this.categoryId, super.key});
 
@@ -50,7 +56,15 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
 
   String _categoryId = Category.customWordsId;
 
+  PhotoDraft? _photoDraft;
+
+  /// Id of the word; a new word gets one with its first photo or on save.
+  String? _wordId;
+
   var _saving = false;
+
+  /// The gallery is open.
+  var _picking = false;
 
   /// A save failed: fields check themselves as they change.
   var _checking = false;
@@ -58,6 +72,10 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
   @override
   void initState() {
     super.initState();
+    _photoDraft = PhotoDraft(
+      storage: PhotoStorageScope.of(context),
+      initial: widget.word?.imageAsset,
+    );
     final word = widget.word;
     if (word == null) {
       _serbian.text = widget.initialSerbian;
@@ -70,6 +88,7 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
 
   @override
   void dispose() {
+    unawaited(_photoDraft?.discard());
     _serbian.dispose();
     _translation.dispose();
     for (final pair in _examples) {
@@ -109,6 +128,8 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
 
   bool get _isBuiltIn => widget.word?.isCustom == false;
 
+  PhotoDraft get _photo => _photoDraft!;
+
   /// Puts the text of [word] in the fields.
   void _fill(Word word) {
     _serbian.text = word.serbian;
@@ -122,7 +143,11 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
     serbian: _serbian.text,
     translation: _translation.text,
     examples: [for (final pair in _examples) pair.example],
+    imagePath: _photo.path,
   );
+
+  String _idOf(AppStore store) =>
+      _wordId ??= widget.word?.id ?? store.newCustomId('custom');
 
   void _addExample() => setState(() => _examples.add(ExampleControllers()));
 
@@ -132,6 +157,47 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
   }
 
   void _selectCategory(String id) => setState(() => _categoryId = id);
+
+  void _pickPhoto() => unawaited(_choosePhoto());
+
+  void _removePhoto() => unawaited(_takePhotoAway());
+
+  /// «Выбрать из галереи»; the photo is copied at once.
+  Future<void> _choosePhoto() async {
+    final id = _idOf(AppStoreScope.read(context));
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _picking = true);
+    try {
+      await _photo.pick(id);
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Не удалось открыть картинку')),
+      );
+    }
+    if (mounted) {
+      setState(() => _picking = false);
+    } else {
+      // Closed while the gallery was open: the copy is not needed.
+      unawaited(_photo.discard());
+    }
+  }
+
+  /// «Убрать»: a built-in word gets its shipped photo back.
+  Future<void> _takePhotoAway() async {
+    final word = widget.word;
+    final shipped = word != null && _isBuiltIn
+        ? await _shippedPhoto(word.id)
+        : null;
+    if (!mounted) return;
+    setState(() => _photo.remove(fallback: shipped));
+  }
+
+  /// The photo of the built-in word [wordId] in the dictionary.
+  Future<String?> _shippedPhoto(String wordId) async {
+    final words = await AppStoreScope.read(context).services.dictionary.words();
+
+    return words.where((word) => word.id == wordId).firstOrNull?.imageAsset;
+  }
 
   Future<void> _save() async {
     if (!(_form.currentState?.validate() ?? false)) {
@@ -144,6 +210,7 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
     final message = await _store(store, _draft);
+    unawaited(_photo.commit());
     navigator.pop();
     if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -172,7 +239,7 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
   Future<String?> _storeOwn(AppStore store, WordDraft draft, Word? word) async {
     await store.saveCustomWord(
       draft.toCustomWord(
-        id: word?.id ?? store.newCustomId('custom'),
+        id: _idOf(store),
         categoryIds: _categoryIds(word),
         previous: word,
       ),
@@ -209,6 +276,7 @@ class _Fields extends StatelessWidget {
             autofocus: state.widget.word == null && fromQuery,
           ),
           _ExampleList(state: state),
+          _PhotoPart(state: state),
           if (!state._isBuiltIn)
             CategoryChooser(
               selectedId: state._categoryId,
@@ -216,6 +284,24 @@ class _Fields extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// «Картинка»: only the person's own photo can be taken away.
+class _PhotoPart extends StatelessWidget {
+  const new({required this.state});
+
+  final _WordEditorScreenState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = state._photo;
+
+    return WordPhotoField(
+      path: photo.path,
+      onPick: state._picking ? null : state._pickPhoto,
+      onRemove: photo.isOwn ? state._removePhoto : null,
     );
   }
 }
@@ -305,8 +391,8 @@ class _BuiltInSerbian extends StatelessWidget {
       children: [
         SerbianLabel(word.serbian, fontSize: 28),
         const MutedText(
-          'Сербский текст встроенного слова не меняется; правятся перевод '
-          'и примеры.',
+          'Сербский текст встроенного слова не меняется; правятся перевод, '
+          'примеры и картинка.',
         ),
       ],
     );

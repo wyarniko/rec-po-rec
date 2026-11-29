@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/app/photo_storage.dart';
+import 'package:rec_po_rec/app/photo_storage_scope.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/time/clock.dart';
@@ -135,17 +139,18 @@ const List<Category> testCategories = [
   falseFriends,
 ];
 
-/// A loaded store over the test dictionary; «Первые слова» is chosen for
-/// study.
+/// A loaded store over the test dictionary, or over [words]; «Первые
+/// слова» is chosen for study.
 Future<AppStore> loadStore({
   AppSettings settings = const AppSettings(
     selectedCategoryIds: {'first-words'},
   ),
   Clock clock = const SystemClock(),
+  List<Word> words = testWords,
 }) async {
   final store = AppStore(
     memoryAppServices(
-      words: testWords,
+      words: words,
       categories: testCategories,
       settings: settings,
       clock: clock,
@@ -157,28 +162,61 @@ Future<AppStore> loadStore({
 }
 
 /// Shows [screen] pushed over an empty page of the app, so that it can be
-/// closed.
+/// closed. Own photos go to [photos].
 Future<void> pumpScreen(
   WidgetTester tester,
   AppStore store,
-  Widget screen,
-) async {
+  Widget screen, {
+  PhotoStorage? photos,
+}) async {
   final navigator = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
     AppStoreScope(
       store: store,
-      child: SpeechScope(
-        speech: SilentSpeechService(),
-        child: MaterialApp(
-          theme: AppTheme.light,
-          navigatorKey: navigator,
-          home: const Scaffold(),
+      child: PhotoStorageScope(
+        storage: photos ?? FakePhotoStorage(),
+        child: SpeechScope(
+          speech: SilentSpeechService(),
+          child: MaterialApp(
+            theme: AppTheme.light,
+            navigatorKey: navigator,
+            home: const Scaffold(),
+          ),
         ),
       ),
     ),
   );
   navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => screen));
   await tester.pumpAndSettle();
+}
+
+/// Photos without a gallery or files: a pick returns the next of [picks],
+/// deletions are recorded.
+class FakePhotoStorage extends PhotoStorage {
+  new() : super(directory: () async => Directory.systemTemp);
+
+  /// Paths the next picks return; `null` is a pick the person cancelled.
+  final picks = <String?>[];
+
+  /// Words the gallery was opened for.
+  final pickedFor = <String>[];
+
+  /// Own photos deleted, in order.
+  final deleted = <String>[];
+
+  @override
+  Future<String?> pick(String wordId) {
+    pickedFor.add(wordId);
+
+    return Future.value(picks.isEmpty ? null : picks.removeAt(0));
+  }
+
+  @override
+  Future<void> delete(String? path) {
+    if (path != null && PhotoStorage.isOwn(path)) deleted.add(path);
+
+    return Future.value();
+  }
 }
 
 /// The text field with [label].

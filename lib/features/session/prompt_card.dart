@@ -11,6 +11,7 @@ import 'package:rec_po_rec/features/session/answer_input.dart';
 import 'package:rec_po_rec/features/session/auto_speak.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/card_label.dart';
+import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
 import 'package:rec_po_rec/features/session/card_word_text.dart';
 import 'package:rec_po_rec/features/session/choice_list.dart';
@@ -46,21 +47,21 @@ class PromptCard extends StatelessWidget {
     return CardScrollBody(
       children: [
         _PromptHeader(card: card),
-        _PromptFace(card: card, compact: answer.mode != null),
+        _PromptFace(card: card, photoHeight: CardPhotoSize.closed(answer)),
         _AnswerArea(owner: this, answer: answer),
       ],
     );
   }
 }
 
-/// The photo, by the settings, and the side shown.
+/// The photo, by «когда показывать картинку», and the side shown.
 class _PromptFace extends StatelessWidget {
-  const new({required this.card, required this.compact});
+  const new({required this.card, required this.photoHeight});
 
   final SessionCard card;
 
-  /// A way to answer is open: the photo gets smaller.
-  final bool compact;
+  /// Smaller once a way to answer is open.
+  final double photoHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +74,7 @@ class _PromptFace extends StatelessWidget {
     return Column(
       spacing: 12,
       children: [
-        if (image)
-          WordImage(path: card.word.imageAsset, height: compact ? 80 : 136),
+        if (image) WordImage(path: card.word.imageAsset, height: photoHeight),
         if (serbian) _SerbianPrompt(card: card) else _Translation(card),
       ],
     );
