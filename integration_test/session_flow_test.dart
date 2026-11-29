@@ -38,20 +38,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Отбор: выберите'), findsOneWidget);
 
-    // «Начать учить» for the whole portion, by swipe and by button.
-    for (final (index, _) in candidates.indexed) {
-      if (index.isEven) {
+    // «Начать учить» for one portion, by swipe and by button, until
+    // learning starts.
+    var selected = 0;
+    while (_selecting() && selected < 10) {
+      if (selected.isEven) {
         await _swipe(tester, SwipeSide.right);
       } else {
         await tester.tap(find.widgetWithText(FilledButton, 'Начать учить'));
         await tester.pumpAndSettle();
       }
+      selected += 1;
     }
+    expect(selected, greaterThan(0));
     expect(find.textContaining('Заучивание: запомнено 0'), findsOneWidget);
 
-    // «Показать ответ» when the card is closed, then «Запомнил». The answer
-    // mode is remembered, so later cards may open already revealed.
-    for (var step = 0; step < 20 && !_portionDone(); step++) {
+    // «Показать ответ» when the card is closed, then «Запомнил», until the
+    // next portion's selection. The answer mode is remembered, so later
+    // cards may open already revealed.
+    for (var step = 0; step < 30 && !_portionDone(); step++) {
       final reveal = find.text('Показать ответ').hitTestable();
       if (reveal.evaluate().isNotEmpty) {
         await tester.tap(reveal.first);
@@ -60,14 +65,20 @@ void main() {
       await _swipe(tester, SwipeSide.left);
     }
 
-    expect(find.text('Новых слов нет'), findsOneWidget);
-    for (final id in candidates) {
-      expect(store.stateOf(id), LearningState.reviewing);
+    expect(_portionDone(), isTrue);
+    for (final id in candidates.take(selected)) {
+      expect(store.stateOf(id), LearningState.reviewing, reason: id);
     }
   });
 }
 
-bool _portionDone() => find.text('Новых слов нет').evaluate().isNotEmpty;
+bool _selecting() =>
+    find.textContaining('Отбор: выберите').evaluate().isNotEmpty;
+
+/// The portion is memorized: the next portion's selection or the end of the
+/// new words is on screen.
+bool _portionDone() =>
+    _selecting() || find.text('Новых слов нет').evaluate().isNotEmpty;
 
 const _settings = AppSettings(
   selectedCategoryIds: {'first-words'},
