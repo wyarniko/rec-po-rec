@@ -5,7 +5,7 @@
 
 Прочитай `.scratch/dictionary-1000/spec.md`, ADR 0001 (решения 1, 7), ADR 0003, `docs/product/dictionary.md` («Категории», «Ложные друзья»), `docs/product/overview.md` («Для кого»), `dictionary/curated/README.md` (форматы), `tool/dictionary/README.md` (покрытие источников).
 
-Вход: `build/dictionary-work/candidates.tsv`, `phrases.tsv`, `lexicon.jsonl` (пути — в отчёте задачи 13; если в твоём worktree их нет — запусти скрипты `tool/dictionary/` по README, данные кэшируются в `build/`).
+Вход (готов, не перекачивай): `/home/user/rec-po-rec/build/dictionary-work/candidates.tsv` (10 169 кандидатов по частоте; колонка `region` помечает слова, которые Викисловарь считает хорватскими — `tko`, `tjedan`, `obitelj` — их не брать, берётся сербский вариант), `phrases.tsv` (493 фразы; колонка `check` — расхождения и иекавица, `unknown_words`), `lexicon.jsonl` (омонимы — отдельные записи `biti-verb-2`), `examples.jsonl`. Источники — `/home/user/rec-po-rec/build/dictionary-sources/`. Скрипты принимают пути ключами (см. `tool/dictionary/README.md`); при необходимости сделай в своём worktree ссылку `build/dictionary-work -> /home/user/rec-po-rec/build/dictionary-work` (не коммить).
 
 ## Твои файлы
 
