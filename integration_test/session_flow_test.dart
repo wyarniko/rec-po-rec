@@ -49,10 +49,14 @@ void main() {
     }
     expect(find.textContaining('Заучивание: запомнено 0'), findsOneWidget);
 
-    // «Показать ответ», then «Запомнил» for every card.
-    while (find.text('Показать ответ').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Показать ответ'));
-      await tester.pumpAndSettle();
+    // «Показать ответ» when the card is closed, then «Запомнил». The answer
+    // mode is remembered, so later cards may open already revealed.
+    for (var step = 0; step < 20 && !_portionDone(); step++) {
+      final reveal = find.text('Показать ответ').hitTestable();
+      if (reveal.evaluate().isNotEmpty) {
+        await tester.tap(reveal.first);
+        await tester.pumpAndSettle();
+      }
       await _swipe(tester, SwipeSide.left);
     }
 
@@ -62,6 +66,8 @@ void main() {
     }
   });
 }
+
+bool _portionDone() => find.text('Новых слов нет').evaluate().isNotEmpty;
 
 const _settings = AppSettings(
   selectedCategoryIds: {'first-words'},
