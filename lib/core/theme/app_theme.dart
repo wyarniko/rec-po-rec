@@ -34,7 +34,11 @@ abstract final class AppTheme {
         style: ButtonStyle(
           minimumSize: WidgetStatePropertyAll(Size(64, 56)),
           textStyle: WidgetStatePropertyAll(
-            TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            TextStyle(
+              fontFamily: uiFontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

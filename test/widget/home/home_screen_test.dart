@@ -93,7 +93,7 @@ void main() {
       await _tapVisible(tester, find.text(label));
       final screen = tester.widget<SessionScreen>(find.byType(SessionScreen));
       expect(screen.mode, mode);
-      await tester.pageBack();
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
     }
   });
