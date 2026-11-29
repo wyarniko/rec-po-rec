@@ -230,14 +230,15 @@
       "stress": null,
       "forms": [],
       "examples": [],
-      "image": null,
+      "image": "assets/images/words/slovo.jpg",
       "falseFriend": true,
       "unverified": false,
       "categories": [
         "false-friends"
       ],
       "sources": {
-        "translation": "project docs (demo set)"
+        "translation": "project docs (demo set)",
+        "image": "Wikimedia Commons, Alphabet pasta.jpg, Popo le Chien, CC0"
       }
     },
     {

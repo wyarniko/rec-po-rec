@@ -35,5 +35,11 @@ abstract final class PhotoCredits {
       'CC0',
       'commons.wikimedia.org',
     ),
+    (
+      'slovo — буква',
+      'Popo le Chien, Alphabet pasta.jpg',
+      'CC0',
+      'commons.wikimedia.org',
+    ),
   ];
 }
