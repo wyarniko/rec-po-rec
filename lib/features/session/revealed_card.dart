@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/app/speech_button.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/examples_list.dart';
 import 'package:rec_po_rec/core/widgets/forms_block.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
-import 'package:rec_po_rec/core/widgets/speak_button.dart';
 import 'package:rec_po_rec/core/widgets/word_badges.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
 import 'package:rec_po_rec/domain/learning/session_card.dart';
@@ -220,7 +220,10 @@ class _TopRow extends StatelessWidget {
             style: style,
           ),
         ),
-        SpeakButton(onPressed: SessionVoice.of(context).action(word.serbian)),
+        SpeechButton(
+          text: word.serbian,
+          onPressed: SessionVoice.of(context).action(word.serbian),
+        ),
         CardMenuButton(word: word),
       ],
     );

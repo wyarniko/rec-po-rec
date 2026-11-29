@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:rec_po_rec/app/flutter_tts_platform.dart';
 import 'package:rec_po_rec/app/russian_voice_text.dart';
+import 'package:rec_po_rec/app/speech_cache.dart';
 import 'package:rec_po_rec/app/speech_choice.dart';
 import 'package:rec_po_rec/app/speech_platform.dart';
+import 'package:rec_po_rec/app/speech_queue.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
+import 'package:rec_po_rec/app/speech_utterance.dart';
 import 'package:rec_po_rec/domain/script/transliterator.dart';
 
 /// Speech through the text-to-speech engines installed on the device.
@@ -16,11 +21,24 @@ import 'package:rec_po_rec/domain/script/transliterator.dart';
 /// ([configure]). The engines are looked through again when the app comes
 /// back from the background, since a voice may have been installed
 /// meanwhile. Engine errors are logged and leave [isAvailable] `false`.
+///
+/// An engine may take seconds, going to the network: a text is synthesized
+/// into a file once ([SpeechCache]) and later plays from it without the
+/// engine. An engine that writes no file, fails, or takes longer than
+/// [synthesisLimit] speaks the text by itself, as without the cache; one
+/// that wrote no file or ran out of time speaks by itself until the engines
+/// are looked through again. Each request to speak gets a number: a sound
+/// ready only after a later request or [stop] is not played, but stays in
+/// the cache.
 class SystemSpeechService extends ChangeNotifier
     with WidgetsBindingObserver
     implements SpeechService {
-  new({SpeechPlatform? platform})
-    : _platform = platform ?? FlutterTtsPlatform();
+  new({
+    SpeechPlatform? platform,
+    SpeechCache? cache,
+    this.synthesisLimit = const Duration(seconds: 20),
+  }) : _platform = platform ?? FlutterTtsPlatform(),
+       _cache = cache ?? SpeechCache();
 
   static const _serbianLanguages = ['sr-RS', 'sr-Latn-RS', 'sr-Cyrl-RS', 'sr'];
 
@@ -31,7 +49,22 @@ class SystemSpeechService extends ChangeNotifier
     AppLifecycleState.paused,
   };
 
+  /// A file not written in this time is given up: the engine speaks the
+  /// text by itself.
+  final Duration synthesisLimit;
+
   final SpeechPlatform _platform;
+
+  final SpeechCache _cache;
+
+  /// Engine calls run one after another: a scan switches engines, and an
+  /// engine writes one file at a time.
+  final _queue = SpeechQueue();
+
+  final _status = ValueNotifier<SpeechStatus>(SpeechStatus.idle);
+
+  /// Engines that wrote no file or ran out of time.
+  final _speakingItself = <String>{};
 
   var _engines = const <SpeechEngine>[];
   SpeechChoice? _choice;
@@ -45,8 +78,14 @@ class SystemSpeechService extends ChangeNotifier
   String? _preferred;
   var _russianVoiceFallback = false;
 
-  /// Platform calls run one after another, since a scan switches engines.
-  Future<void> _queue = Future.value();
+  /// Number of the latest request to speak; [stop] moves it on too.
+  var _request = 0;
+
+  /// Moves on with [stop]: preparation asked for before does not start.
+  var _preparation = 0;
+
+  /// The engine may be speaking by itself: stopping has to stop it.
+  var _engineSpeaks = false;
 
   var _watching = false;
   var _inBackground = false;
@@ -72,6 +111,9 @@ class SystemSpeechService extends ChangeNotifier
 
   @override
   bool get readsWithRussianVoice => _choice?.russianVoice ?? false;
+
+  @override
+  ValueListenable<SpeechStatus> get status => _status;
 
   /// Looks through the engines now and whenever the app comes back from the
   /// background; call once after the first frame.
@@ -99,11 +141,57 @@ class SystemSpeechService extends ChangeNotifier
   Future<void> rescan() => _serial(_scan);
 
   @override
-  Future<void> speak(String latin, {double rate = 0.5, String? voiceName}) =>
-      _serial(() => _speak(latin, rate, voiceName));
+  Future<void> speak(
+    String latin, {
+    double rate = 0.5,
+    String? voiceName,
+  }) async {
+    final number = ++_request;
+    final utterance = _utterance(latin, rate, voiceName);
+    if (utterance == null) return;
+    final request = (number: number, latin: latin, utterance: utterance);
+    final file = await _held(() => _soundOf(request));
+    if (!_isCurrent(request)) return;
+    await (file == null ? _engineSpeak(request) : _play(request, file));
+  }
 
   @override
-  Future<void> stop() => _guard(_platform.stop);
+  Future<void> prepare(
+    String latin, {
+    double rate = 0.5,
+    String? voiceName,
+  }) async {
+    final utterance = _utterance(latin, rate, voiceName);
+    if (utterance == null || _speakingItself.contains(utterance.engine)) return;
+    final batch = _preparation;
+    await _queue.runLater(
+      () => batch == _preparation && !_disposed
+          ? _synthesize(utterance)
+          : Future<File?>.value(),
+    );
+  }
+
+  @override
+  Future<void> stop() async {
+    final number = ++_request;
+    _preparation += 1;
+    await _silence();
+    _show(SpeechStatus.idle, number);
+  }
+
+  @override
+  Future<SpeechCacheUsage> cacheUsage() async {
+    try {
+      return await _cache.usage();
+    } on Object catch (error) {
+      debugPrint('Speech cache is not readable: $error');
+
+      return SpeechCacheUsage.empty;
+    }
+  }
+
+  @override
+  Future<void> clearCache() => _quietly(_cache.clear);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -119,23 +207,12 @@ class SystemSpeechService extends ChangeNotifier
   void dispose() {
     _disposed = true;
     if (_watching) WidgetsBinding.instance.removeObserver(this);
+    _status.dispose();
     super.dispose();
   }
 
-  Future<void> _serial(Future<void> Function() action) {
-    final next = _after(_queue, action);
-    _queue = next;
-
-    return next;
-  }
-
-  Future<void> _after(
-    Future<void> previous,
-    Future<void> Function() action,
-  ) async {
-    await previous;
-    await _guard(action);
-  }
+  Future<void> _serial(Future<void> Function() action) =>
+      _queue.run(() => _guard(action));
 
   /// Runs [action]; an engine error is logged and leaves no voice.
   Future<void> _guard(Future<void> Function() action) async {
@@ -150,6 +227,7 @@ class SystemSpeechService extends ChangeNotifier
 
   /// Asks every engine what it speaks, then picks one.
   Future<void> _scan() async {
+    _speakingItself.clear();
     final first = await _platform.defaultEngine();
     final names = await _platform.engines();
     _labels = await _platform.engineLabels();
@@ -216,37 +294,185 @@ class SystemSpeechService extends ChangeNotifier
     _notify();
   }
 
-  Future<void> _speak(String latin, double rate, String? voiceName) async {
+  /// What the engine in use is asked to say for [latin]; `null` without a
+  /// voice. Serbian engines read Cyrillic most reliably, a Russian voice
+  /// only it.
+  SpeechUtterance? _utterance(String latin, double rate, String? voiceName) {
     final choice = _choice;
-    if (choice == null) return;
-    await _platform.stop();
-    await _platform.setRate(rate);
-    // Serbian engines read Cyrillic most reliably, a Russian voice only it.
+    if (choice == null) return null;
+    final engine = choice.engine;
     final cyrillic = Transliterator.toCyrillic(latin);
     if (choice.russianVoice) {
-      await _platform.setLanguage(choice.engine.russianLanguage ?? 'ru');
-      await _platform.speak(RussianVoiceText.fromCyrillic(cyrillic));
-    } else {
-      await _useSerbianVoice(choice.engine, voiceName);
-      await _platform.speak(cyrillic);
+      return SpeechUtterance(
+        engine: engine.name,
+        text: RussianVoiceText.fromCyrillic(cyrillic),
+        rate: rate,
+        language: engine.russianLanguage ?? 'ru',
+        russianVoice: true,
+      );
+    }
+    final voice = _serbianVoice(engine, voiceName);
+
+    return SpeechUtterance(
+      engine: engine.name,
+      text: cyrillic,
+      rate: rate,
+      voice: voice,
+      language: voice == null ? engine.serbianLanguage : null,
+    );
+  }
+
+  /// The sound of [request]: kept in the cache, or synthesized now while
+  /// [status] says it is being prepared; `null` when the engine is to speak
+  /// by itself.
+  Future<File?> _soundOf(_Request request) async {
+    await _silence();
+    final utterance = request.utterance;
+    final kept = await _find(utterance);
+    if (kept != null || _speakingItself.contains(utterance.engine)) {
+      return kept;
+    }
+    _show(SpeechStatus(preparing: request.latin), request.number);
+
+    return await _queue.run(
+      () =>
+          _isCurrent(request) ? _synthesize(utterance) : Future<File?>.value(),
+    );
+  }
+
+  /// Writes the sound of [utterance] to the cache unless it is there
+  /// already; `null` when the engine wrote none.
+  Future<File?> _synthesize(SpeechUtterance utterance) async {
+    final kept = await _find(utterance);
+    if (kept != null || utterance.engine != _bound) return kept;
+
+    return await _store(utterance);
+  }
+
+  /// Has the engine write the sound of [utterance] to the cache; an engine
+  /// that wrote no speech or ran out of time speaks by itself from now on.
+  Future<File?> _store(SpeechUtterance utterance) async {
+    try {
+      await _use(utterance);
+      final file = await _cache.store(
+        utterance,
+        (path) => _write(utterance, path),
+      );
+      if (file == null) _speakingItself.add(utterance.engine);
+
+      return file;
+    } on TimeoutException {
+      _speakingItself.add(utterance.engine);
+      // Frees the engine, which writes one file at a time.
+      await _quietly(_platform.stop);
+    } on Object catch (error) {
+      debugPrint('Speech synthesis failed: $error');
+    }
+
+    return null;
+  }
+
+  Future<void> _write(SpeechUtterance utterance, String path) =>
+      _platform.synthesizeToFile(utterance.text, path).timeout(synthesisLimit);
+
+  /// Plays [file] for [request]; a file that does not play is deleted and
+  /// the engine speaks instead.
+  Future<void> _play(_Request request, File file) async {
+    _show(SpeechStatus(sounding: request.latin), request.number);
+    try {
+      await _cache.touch(file);
+      await _platform.playFile(file.path);
+    } on Object catch (error) {
+      debugPrint('Speech file did not play: $error');
+      await _quietly(() => _cache.remove(file));
+      await _engineSpeak(request);
+    }
+    _show(SpeechStatus.idle, request.number);
+  }
+
+  /// The engine speaks [request] by itself, without a file.
+  Future<void> _engineSpeak(_Request request) => _serial(() async {
+    if (!_isCurrent(request)) return;
+    _show(SpeechStatus.idle, request.number);
+    await _use(request.utterance);
+    _engineSpeaks = true;
+    await _platform.speak(request.utterance.text);
+  });
+
+  Future<void> _use(SpeechUtterance utterance) async {
+    await _platform.setRate(utterance.rate);
+    final voice = utterance.voice;
+    final language = utterance.language;
+    if (voice != null) {
+      await _platform.setVoice(voice);
+    } else if (language != null) {
+      await _platform.setLanguage(language);
     }
   }
 
-  /// The voice chosen in the settings, else the engine's Serbian default,
-  /// else its first Serbian voice.
-  Future<void> _useSerbianVoice(SpeechEngine engine, String? voiceName) async {
-    final chosen = engine.voices
-        .where((voice) => voice.name == voiceName)
-        .firstOrNull;
-    final language = engine.serbianLanguage;
-    if (chosen == null && language != null) {
-      await _platform.setLanguage(language);
-    } else {
-      await _platform.setVoice(chosen ?? engine.voices.first);
+  /// Cuts short what sounds: a file at once, the engine's own speech once
+  /// the engine is free, since it may be writing a file meanwhile.
+  Future<void> _silence() async {
+    if (_engineSpeaks) {
+      _engineSpeaks = false;
+      unawaited(_queue.run(() => _quietly(_platform.stop)));
     }
+    await _quietly(_platform.stopFile);
+  }
+
+  Future<File?> _find(SpeechUtterance utterance) async {
+    try {
+      return await _cache.find(utterance);
+    } on Object catch (error) {
+      debugPrint('Speech cache is not readable: $error');
+
+      return null;
+    }
+  }
+
+  /// Runs [action] with preparation held back, so that a request to speak
+  /// goes before preparation asked for at the same time.
+  Future<T> _held<T>(Future<T> Function() action) async {
+    _queue.hold();
+    try {
+      return await action();
+    } finally {
+      _queue.release();
+    }
+  }
+
+  bool _isCurrent(_Request request) => request.number == _request && !_disposed;
+
+  /// Shows [next] unless a later request or [stop] came after [number].
+  void _show(SpeechStatus next, int number) {
+    if (number == _request && !_disposed) _status.value = next;
   }
 
   void _notify() {
     if (!_disposed) notifyListeners();
   }
+
+  /// The voice chosen in the settings, else none when the engine has a
+  /// Serbian default, else its first Serbian voice.
+  static SpeechVoice? _serbianVoice(SpeechEngine engine, String? voiceName) {
+    final chosen = engine.voices
+        .where((voice) => voice.name == voiceName)
+        .firstOrNull;
+    if (chosen != null || engine.serbianLanguage != null) return chosen;
+
+    return engine.voices.firstOrNull;
+  }
+
+  /// Runs [action]; an error is logged and changes nothing.
+  static Future<void> _quietly(Future<void> Function() action) async {
+    try {
+      await action();
+    } on Object catch (error) {
+      debugPrint('Speech: $error');
+    }
+  }
 }
+
+/// A request to speak: its number, the text as asked and what the engine is
+/// asked to say.
+typedef _Request = ({int number, String latin, SpeechUtterance utterance});

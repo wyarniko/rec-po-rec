@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/app/flutter_tts_platform.dart';
@@ -6,6 +8,8 @@ import 'package:rec_po_rec/app/speech_voice.dart';
 import 'fake_speech_platform.dart';
 
 const _channel = MethodChannel('flutter_tts');
+
+const _player = MethodChannel('rec_po_rec/speech_player');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -97,6 +101,84 @@ void main() {
     expect(calls.first.arguments, rhVoice);
     expect(calls[1].arguments, {'name': 'sr-test-voice', 'locale': 'sr-RS'});
     expect(calls[3].arguments, 0.65);
+  });
+
+  group('writes a file', () {
+    test('at the full path and waits for the engine', () async {
+      answers['awaitSynthCompletion'] = 1;
+      answers['synthesizeToFile'] = 1;
+      final platform = FlutterTtsPlatform();
+
+      await platform.synthesizeToFile('вода', '/cache/a.wav.part');
+      await platform.synthesizeToFile('рука', '/cache/b.wav.part');
+
+      expect(
+        [for (final call in calls) call.method],
+        ['awaitSynthCompletion', 'synthesizeToFile', 'synthesizeToFile'],
+      );
+      expect(calls.first.arguments, true);
+      expect(calls[1].arguments, {
+        'text': 'вода',
+        'fileName': '/cache/a.wav.part',
+        'isFullPath': true,
+      });
+    });
+
+    test('fails when the engine is busy', () async {
+      answers['synthesizeToFile'] = 0;
+
+      await expectLater(
+        FlutterTtsPlatform().synthesizeToFile('вода', '/cache/a.wav.part'),
+        throwsA(isA<PlatformException>()),
+      );
+    });
+
+    test(
+      'fails on an engine error, which the plugin does not answer',
+      () async {
+        final unanswered = Completer<Object?>();
+        messenger.setMockMethodCallHandler(_channel, (call) {
+          calls.add(call);
+
+          return call.method == 'synthesizeToFile'
+              ? unanswered.future
+              : Future.value(1);
+        });
+        final writing = FlutterTtsPlatform().synthesizeToFile('вода', '/a');
+        final failed = expectLater(writing, throwsA(isA<PlatformException>()));
+        await pumpEventQueue();
+
+        await messenger.handlePlatformMessage(
+          _channel.name,
+          _channel.codec.encodeMethodCall(
+            const MethodCall(
+              'synth.onError',
+              'Error from TextToSpeech (synth) - -4',
+            ),
+          ),
+          (_) {},
+        );
+
+        await failed;
+      },
+    );
+  });
+
+  test('plays and stops sound files through the player channel', () async {
+    final played = <MethodCall>[];
+    messenger.setMockMethodCallHandler(_player, (call) async {
+      played.add(call);
+
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(_player, null));
+    final platform = FlutterTtsPlatform();
+
+    await platform.playFile('/cache/a.wav');
+    await platform.stopFile();
+
+    expect([for (final call in played) call.method], ['play', 'stop']);
+    expect(played.first.arguments, {'path': '/cache/a.wav'});
   });
 
   test('a Serbian voice is told by its language', () {

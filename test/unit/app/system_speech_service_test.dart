@@ -1,17 +1,33 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/app/speech_cache.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/app/system_speech_service.dart';
 
 import 'fake_speech_platform.dart';
+
+/// A cache in a temporary directory, deleted after the test.
+SpeechCache _cache() {
+  final root = Directory.systemTemp.createTempSync('speech_service');
+  addTearDown(() => root.deleteSync(recursive: true));
+
+  return SpeechCache(directory: () async => root);
+}
 
 /// A started service over [platform] with the given speech settings.
 Future<SystemSpeechService> _started(
   FakeSpeechPlatform platform, {
   String? engine,
   bool russianVoiceFallback = false,
+  Duration synthesisLimit = const Duration(seconds: 20),
 }) async {
-  final speech = SystemSpeechService(platform: platform);
+  final speech = SystemSpeechService(
+    platform: platform,
+    cache: _cache(),
+    synthesisLimit: synthesisLimit,
+  );
   addTearDown(speech.dispose);
   await speech.configure(
     engine: engine,
@@ -163,7 +179,10 @@ void main() {
     });
 
     test('notifies listeners when voices are found', () async {
-      final speech = SystemSpeechService(platform: _serbianInRhVoice());
+      final speech = SystemSpeechService(
+        platform: _serbianInRhVoice(),
+        cache: _cache(),
+      );
       addTearDown(speech.dispose);
       var notified = 0;
       speech.addListener(() => notified++);
@@ -185,11 +204,35 @@ void main() {
       await speech.speak('Dobar dan', rate: 0.65);
 
       expect(platform.calls, [
-        'stop',
+        'stop file',
+        'rate 0.65',
+        'language sr-RS',
+        'synthesize Добар дан on $google',
+        'play',
+      ]);
+      expect(platform.played, ['Добар дан']);
+    });
+
+    test('by the engine itself when it does not write files', () async {
+      final platform = FakeSpeechPlatform({
+        google: FakeEngine(languages: {'sr-RS'}),
+      }, defaultName: google);
+      final speech = await _started(platform);
+      platform.failSynthesis = true;
+
+      await speech.speak('Dobar dan', rate: 0.65);
+
+      expect(platform.calls, [
+        'stop file',
+        'rate 0.65',
+        'language sr-RS',
+        'synthesize Добар дан on $google',
         'rate 0.65',
         'language sr-RS',
         'speak Добар дан on $google',
       ]);
+      expect(platform.played, isEmpty);
+      expect(speech.isAvailable, isTrue);
     });
 
     test('with the engine that has a Serbian voice', () async {
@@ -198,7 +241,8 @@ void main() {
 
       await speech.speak('voda');
 
-      expect(platform.calls.last, 'speak вода on $rhVoice');
+      expect(platform.calls, contains('synthesize вода on $rhVoice'));
+      expect(platform.played, ['вода']);
     });
 
     test('with the voice chosen in the settings', () async {
@@ -214,7 +258,8 @@ void main() {
       await speech.speak('ruka', voiceName: 'voice-of-another-engine');
 
       expect(platform.calls, contains('voice ${latinVoice.name}'));
-      expect(platform.calls.reversed.skip(1).first, 'language sr-RS');
+      expect(platform.calls.reversed.skip(2).first, 'language sr-RS');
+      expect(platform.played, ['вода', 'рука']);
     });
 
     test('nothing without a Serbian voice', () async {
@@ -239,7 +284,8 @@ void main() {
       expect(speech.readsWithRussianVoice, isTrue);
       expect(speech.voices, isEmpty);
       expect(platform.calls, contains('language ru-RU'));
-      expect(platform.calls.last, 'speak инйекцийа on $google');
+      expect(platform.calls, contains('synthesize инйекцийа on $google'));
+      expect(platform.played, ['инйекцийа']);
     });
 
     test('is turned on and off by the settings', () async {
@@ -277,7 +323,9 @@ void main() {
     test('a failed speak leaves no voice and does not throw', () async {
       final platform = _serbianInRhVoice();
       final speech = await _started(platform);
-      platform.failSpeaking = true;
+      platform
+        ..failSynthesis = true
+        ..failSpeaking = true;
 
       await speech.speak('voda');
 

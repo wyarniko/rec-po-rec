@@ -32,9 +32,14 @@ class FixedClock implements Clock {
   DateTime now() => time;
 }
 
-/// Speech with a Serbian voice that records what it says.
+/// Speech with a Serbian voice that records what it says, what it prepares
+/// ahead and how often it is stopped.
 class RecordingSpeech extends SilentSpeechService {
   final spoken = <String>[];
+
+  final prepared = <String>[];
+
+  int stops = 0;
 
   @override
   bool get isAvailable => true;
@@ -50,7 +55,18 @@ class RecordingSpeech extends SilentSpeechService {
   }
 
   @override
-  Future<void> stop() => Future.value();
+  Future<void> prepare(String latin, {double rate = 0.5, String? voiceName}) {
+    prepared.add(latin);
+
+    return Future.value();
+  }
+
+  @override
+  Future<void> stop() {
+    stops += 1;
+
+    return Future.value();
+  }
 }
 
 const firstWords = Category(

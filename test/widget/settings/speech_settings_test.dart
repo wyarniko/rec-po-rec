@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/app/app_store.dart';
+import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
+import 'package:rec_po_rec/features/settings/speech_cache_tile.dart';
 import 'package:rec_po_rec/features/settings/speech_engine_tile.dart';
 import 'package:rec_po_rec/features/settings/speech_settings.dart';
 
@@ -145,5 +147,62 @@ void main() {
 
     await _tap(tester, find.text(_check));
     expect(speech.spoken, ['Dobar dan']);
+  });
+
+  testWidgets('the check shows a spinner while its sound is prepared', (
+    tester,
+  ) async {
+    final store = await testStore();
+    final speech = FakeSpeech(engines: [googleSerbian], engine: googleSerbian);
+    await _pump(tester, store, speech);
+
+    speech.status.value = const SpeechStatus(preparing: 'Dobar dan');
+    await tester.pump();
+
+    expect(find.text('Готовим озвучку…'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.tap(find.text(_check));
+    expect(speech.stops, 1);
+    expect(speech.spoken, isEmpty);
+
+    speech.status.value = SpeechStatus.idle;
+    await tester.pump();
+    expect(find.text('Прозвучит «Dobar dan»'), findsOneWidget);
+  });
+
+  testWidgets('shows the speech cache and clears it', (tester) async {
+    final store = await testStore();
+    final speech = FakeSpeech(engines: [googleSerbian], engine: googleSerbian)
+      ..usage = const SpeechCacheUsage(bytes: 12 * 1024 * 1024, entries: 240);
+    await _pump(tester, store, speech);
+    // The size is counted after the first frame.
+    await tester.pump();
+
+    expect(find.text('Кэш озвучки: 12 МБ, 240 записей'), findsOneWidget);
+
+    await _tap(tester, find.text('Очистить'));
+
+    expect(find.text('Кэш озвучки пуст'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Очистить'))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  test('the speech cache size reads in kilobytes or megabytes', () {
+    String describe(int bytes, int entries) => SpeechCacheTile.describe(
+      SpeechCacheUsage(bytes: bytes, entries: entries),
+    );
+
+    expect(describe(40 * 1024, 1), 'Кэш озвучки: 40 КБ, 1 запись');
+    expect(describe(1536 * 1024, 3), 'Кэш озвучки: 1,5 МБ, 3 записи');
+    expect(describe(100 * 1024 * 1024, 21), 'Кэш озвучки: 100 МБ, 21 запись');
+    expect(
+      SpeechCacheTile.describe(SpeechCacheUsage.empty),
+      'Кэш озвучки пуст',
+    );
   });
 }

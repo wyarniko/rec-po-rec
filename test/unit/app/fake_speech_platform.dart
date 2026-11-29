@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:rec_po_rec/app/speech_platform.dart';
 import 'package:rec_po_rec/app/speech_voice.dart';
@@ -30,6 +34,21 @@ class FakeSpeechPlatform implements SpeechPlatform {
   bool failSpeaking = false;
 
   bool failListing = false;
+
+  /// [synthesizeToFile] throws.
+  bool failSynthesis = false;
+
+  /// [synthesizeToFile] writes a file with no speech in it.
+  bool emptySynthesis = false;
+
+  /// When set, [synthesizeToFile] waits for it before writing.
+  Completer<void>? synthesisGate;
+
+  /// [playFile] throws.
+  bool failPlaying = false;
+
+  /// Texts of the files played, in order.
+  final played = <String>[];
 
   FakeEngine get _engine => installed[current] ?? FakeEngine();
 
@@ -85,6 +104,37 @@ class FakeSpeechPlatform implements SpeechPlatform {
 
   @override
   Future<void> stop() async => calls.add('stop');
+
+  /// Writes the [text] into the file, padded to look like speech.
+  @override
+  Future<void> synthesizeToFile(String text, String path) async {
+    calls.add('synthesize $text on $current');
+    if (failSynthesis) throw PlatformException(code: 'synthesizeToFile');
+    await synthesisGate?.future;
+    // A WAV header alone is 44 bytes.
+    await File(path).writeAsBytes(
+      emptySynthesis
+          ? List.filled(44, 0)
+          : [...utf8.encode(text), ...List.filled(2000, 0)],
+    );
+  }
+
+  @override
+  Future<void> playFile(String path) async {
+    calls.add('play');
+    if (failPlaying) throw PlatformException(code: 'play');
+    played.add(textOf(path));
+  }
+
+  @override
+  Future<void> stopFile() async => calls.add('stop file');
+
+  /// The text written into the sound file at [path].
+  static String textOf(String path) {
+    final bytes = File(path).readAsBytesSync();
+
+    return utf8.decode(bytes.takeWhile((byte) => byte != 0).toList());
+  }
 }
 
 /// What one fake engine speaks.

@@ -34,6 +34,11 @@ class FakeSpeech extends SilentSpeechService {
 
   final spoken = <String>[];
 
+  int stops = 0;
+
+  /// What [cacheUsage] tells; [clearCache] empties it.
+  SpeechCacheUsage usage = SpeechCacheUsage.empty;
+
   @override
   bool get isAvailable => engine != null;
 
@@ -44,6 +49,23 @@ class FakeSpeech extends SilentSpeechService {
   @override
   Future<void> speak(String latin, {double rate = 0.5, String? voiceName}) {
     spoken.add(latin);
+
+    return Future.value();
+  }
+
+  @override
+  Future<void> stop() {
+    stops += 1;
+
+    return Future.value();
+  }
+
+  @override
+  Future<SpeechCacheUsage> cacheUsage() => Future.value(usage);
+
+  @override
+  Future<void> clearCache() {
+    usage = SpeechCacheUsage.empty;
 
     return Future.value();
   }

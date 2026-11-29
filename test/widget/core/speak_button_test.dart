@@ -19,6 +19,24 @@ void main() {
       await tester.tap(find.byTooltip('Озвучить'));
 
       expect(taps, 1);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('shows a spinner while the sound is prepared', (tester) async {
+      var taps = 0;
+      await pumpThemed(
+        tester,
+        SpeakButton(onPressed: () => taps += 1, preparing: true),
+      );
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byIcon(Icons.volume_up), findsNothing);
+      expect(find.byTooltip('Озвучить'), findsNothing);
+
+      // The tooltip is what TalkBack reads for the button.
+      await tester.tap(find.byTooltip('Готовим озвучку…'));
+
+      expect(taps, 1);
     });
   });
 }

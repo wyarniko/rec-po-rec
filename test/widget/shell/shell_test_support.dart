@@ -23,9 +23,14 @@ class FixedClock implements Clock {
   DateTime now() => time;
 }
 
-/// Speech with one Serbian voice that remembers what it was asked to say.
+/// Speech with one Serbian voice that remembers what it was asked to say
+/// and to prepare, and how often it was stopped.
 class RecordingSpeech extends SilentSpeechService {
   final spoken = <String>[];
+
+  final prepared = <String>[];
+
+  int stops = 0;
 
   @override
   bool get isAvailable => true;
@@ -43,7 +48,18 @@ class RecordingSpeech extends SilentSpeechService {
   }
 
   @override
-  Future<void> stop() => Future.value();
+  Future<void> prepare(String latin, {double rate = 0.5, String? voiceName}) {
+    prepared.add(latin);
+
+    return Future.value();
+  }
+
+  @override
+  Future<void> stop() {
+    stops += 1;
+
+    return Future.value();
+  }
 }
 
 /// Saturday, 28 November 2026, 10:00.

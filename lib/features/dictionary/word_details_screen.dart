@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/app_store_user_content.dart';
+import 'package:rec_po_rec/app/speech_button.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/empty_state.dart';
 import 'package:rec_po_rec/core/widgets/examples_list.dart';
 import 'package:rec_po_rec/core/widgets/forms_block.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
-import 'package:rec_po_rec/core/widgets/speak_button.dart';
 import 'package:rec_po_rec/core/widgets/word_badges.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
@@ -92,7 +92,8 @@ class _SpeakWordButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final speech = SpeechScope.of(context);
 
-    return SpeakButton(
+    return SpeechButton(
+      text: word.serbian,
       tooltip: 'Озвучить слово',
       onPressed: speech.isAvailable
           ? () => speech.say(word.serbian, settings)
