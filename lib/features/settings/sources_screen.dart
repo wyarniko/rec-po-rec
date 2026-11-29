@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/rec_po_rec_app.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/features/settings/about_settings.dart';
+import 'package:rec_po_rec/features/settings/photo_credits.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
 
 /// Opens «Источники».
@@ -53,10 +54,10 @@ class SourcesScreen extends StatelessWidget {
       'en.wikivoyage.org',
     ),
     (
-      'Pixabay и Pexels',
-      'Фотографии к словам',
-      'Лицензии Pixabay и Pexels',
-      'pixabay.com, pexels.com',
+      'Wikimedia Commons',
+      'Фотографии к словам; авторы перечислены ниже',
+      'Общественное достояние и CC0',
+      'commons.wikimedia.org',
     ),
   ];
 
@@ -79,6 +80,10 @@ class SourcesScreen extends StatelessWidget {
             'Собранная словарная база распространяется на условиях '
             'CC BY-SA 4.0, как требуют лицензии источников.',
           ),
+          if (PhotoCredits.all.isNotEmpty) ...[
+            const _Heading('Фотографии'),
+            const _SourceList(PhotoCredits.all),
+          ],
           const _Heading('Шрифты'),
           const _SourceList(fonts),
           const SizedBox(height: 20),
