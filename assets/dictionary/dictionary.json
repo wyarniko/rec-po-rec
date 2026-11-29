@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "categories": [
     {
       "id": "first-words",
@@ -64,14 +64,15 @@
       "stress": 1,
       "forms": [],
       "examples": [],
-      "image": null,
+      "image": "assets/images/words/voda.jpg",
       "falseFriend": false,
       "unverified": false,
       "categories": [
         "first-words"
       ],
       "sources": {
-        "translation": "project docs (demo set)"
+        "translation": "project docs (demo set)",
+        "image": "Wikimedia Commons, Glass of water ouside.jpg, Kurt Kaiser, CC0"
       }
     },
     {
@@ -87,14 +88,15 @@
       "stress": 1,
       "forms": [],
       "examples": [],
-      "image": null,
+      "image": "assets/images/words/ruka.jpg",
       "falseFriend": false,
       "unverified": false,
       "categories": [
         "first-words"
       ],
       "sources": {
-        "translation": "project docs (demo set)"
+        "translation": "project docs (demo set)",
+        "image": "Wikimedia Commons, Left Hand of a Female Human.png, Lezlie Rewatch, CC0"
       }
     },
     {
@@ -110,14 +112,15 @@
       "stress": null,
       "forms": [],
       "examples": [],
-      "image": null,
+      "image": "assets/images/words/injekcija.jpg",
       "falseFriend": false,
       "unverified": true,
       "categories": [
         "first-words"
       ],
       "sources": {
-        "translation": "project docs (demo set)"
+        "translation": "project docs (demo set)",
+        "image": "Wikimedia Commons, Syringe medicine.jpg, Pixabay, CC0"
       }
     },
     {
@@ -156,14 +159,15 @@
       "stress": null,
       "forms": [],
       "examples": [],
-      "image": null,
+      "image": "assets/images/words/pisati.jpg",
       "falseFriend": false,
       "unverified": false,
       "categories": [
         "basic-verbs"
       ],
       "sources": {
-        "translation": "project docs (demo set)"
+        "translation": "project docs (demo set)",
+        "image": "Wikimedia Commons, Writing-1209121 1920.jpg, Free-Photos, CC0"
       }
     },
     {
@@ -179,14 +183,15 @@
       "stress": null,
       "forms": [],
       "examples": [],
-      "image": null,
+      "image": "assets/images/words/napisati.jpg",
       "falseFriend": false,
       "unverified": false,
       "categories": [
         "basic-verbs"
       ],
       "sources": {
-        "translation": "project docs (demo set)"
+        "translation": "project docs (demo set)",
+        "image": "Wikimedia Commons, Man writing on paper (Unsplash).jpg, Olu Eletu flenjoore, CC0"
       }
     },
     {

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/data/dictionary/dictionary_asset.dart';
@@ -142,11 +143,23 @@ void main() {
       expect(word('letter-lj').translation, 'ль');
     });
 
-    test('demo words have no forms, examples or photos', () {
+    test('demo words have no forms or examples', () {
       for (final word in data.words) {
         expect(word.forms, isEmpty, reason: word.id);
         expect(word.examples, isEmpty, reason: word.id);
-        expect(word.imageAsset, isNull, reason: word.id);
+      }
+    });
+
+    test('words that can be shown have a shipped photo', () {
+      final withPhotos = {
+        for (final word in data.words)
+          if (word.imageAsset != null) word.id: word.imageAsset,
+      };
+
+      expect(withPhotos.keys, containsAll(['voda', 'ruka', 'injekcija']));
+      for (final path in withPhotos.values) {
+        expect(path, startsWith('assets/images/words/'));
+        expect(File(path!).existsSync(), isTrue, reason: path);
       }
     });
 

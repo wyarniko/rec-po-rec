@@ -31,6 +31,7 @@ flutter:
 
   assets:
     - assets/dictionary/
+    - assets/images/words/
     - assets/fonts/OFL-Onest.txt
     - assets/fonts/OFL-Lora.txt
 
