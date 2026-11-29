@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Page of one onboarding step: a heading, an explanation, the step's
-/// [children] and the main button at the bottom.
+/// Page of one onboarding step: an optional [lead], a heading, an
+/// explanation, the step's [children] and the main button at the bottom.
 class OnboardingStepLayout extends StatelessWidget {
   const new({
     required this.title,
@@ -9,6 +9,7 @@ class OnboardingStepLayout extends StatelessWidget {
     required this.buttonLabel,
     required this.onPressed,
     required this.children,
+    this.lead,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class OnboardingStepLayout extends StatelessWidget {
 
   final List<Widget> children;
 
+  /// Shown over the heading, such as what the app is on the first step.
+  final Widget? lead;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -31,6 +35,7 @@ class OnboardingStepLayout extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
             children: [
+              if (lead case final lead?) ...[lead, const SizedBox(height: 24)],
               _Intro(title: title, message: message),
               for (final child in children) ...[
                 const SizedBox(height: 20),

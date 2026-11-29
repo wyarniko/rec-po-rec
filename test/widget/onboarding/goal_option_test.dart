@@ -6,27 +6,37 @@ void main() {
     expect([for (final option in GoalOption.all) option.goal], [5, 10, 15, 20]);
   });
 
-  test('tells how long the dictionary takes at the goal', () {
+  test('every goal tells its own words a week', () {
     expect(
-      const GoalOption(5, '').pace(300),
-      '300 слов — примерно за 2 месяца',
+      [for (final option in GoalOption.all) option.perWeek],
+      [
+        '35 слов в неделю',
+        '70 слов в неделю',
+        '105 слов в неделю',
+        '140 слов в неделю',
+      ],
     );
-    expect(
-      const GoalOption(10, '').pace(300),
-      '300 слов — примерно за 1 месяц',
-    );
-    expect(
-      const GoalOption(15, '').pace(300),
-      '300 слов — примерно за 3 недели',
-    );
-    expect(
-      const GoalOption(20, '').pace(300),
-      '300 слов — примерно за 2 недели',
-    );
-    expect(const GoalOption(10, '').pace(21), '21 слово — примерно за 3 дня');
+    expect(const GoalOption(3, '').perWeek, '21 слово в неделю');
   });
 
-  test('says nothing for an empty dictionary', () {
-    expect(const GoalOption(10, '').pace(0), isNull);
+  test('a dictionary shorter than a week of the goal is noted', () {
+    expect(
+      const GoalOption(10, '').shortDictionaryNote(18),
+      'В словаре пока 18 слов: при цели 10 их хватит на 2 дня.',
+    );
+    expect(
+      const GoalOption(20, '').shortDictionaryNote(18),
+      'В словаре пока 18 слов: при цели 20 их хватит на 1 день.',
+    );
+    expect(
+      const GoalOption(5, '').shortDictionaryNote(1),
+      'В словаре пока 1 слово: при цели 5 его хватит на 1 день.',
+    );
+  });
+
+  test('says nothing more when the dictionary lasts a week or is empty', () {
+    expect(const GoalOption(10, '').shortDictionaryNote(70), isNull);
+    expect(const GoalOption(10, '').shortDictionaryNote(300), isNull);
+    expect(const GoalOption(10, '').shortDictionaryNote(0), isNull);
   });
 }

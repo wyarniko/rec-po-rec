@@ -28,31 +28,35 @@ abstract final class SettingOptions {
   ];
 
   static const List<SettingOption<SelectionLanguage>> selectionLanguage = [
-    SettingOption(SelectionLanguage.serbian, 'Сербский'),
-    SettingOption(SelectionLanguage.russian, 'Русский'),
-    SettingOption(SelectionLanguage.random, 'Случайно'),
+    SettingOption(SelectionLanguage.serbian, 'По-сербски'),
+    SettingOption(SelectionLanguage.russian, 'По-русски'),
+    SettingOption(
+      SelectionLanguage.random,
+      'Случайно',
+      description: 'У каждого слова своё',
+    ),
   ];
 
+  /// «Что вспоминать»: the direction of cards in plain words
+  /// (воспроизведение, узнавание, оба, одно случайное).
   static const List<SettingOption<DirectionMode>> direction = [
     SettingOption(
-      DirectionMode.recognition,
-      'Узнавание',
-      description: 'Показано сербское слово, вспомнить перевод',
+      DirectionMode.production,
+      'Видите перевод — вспоминаете сербское слово',
     ),
     SettingOption(
-      DirectionMode.production,
-      'Воспроизведение',
-      description: 'Показан перевод, вспомнить сербское слово',
+      DirectionMode.recognition,
+      'Видите сербское слово — вспоминаете перевод',
     ),
     SettingOption(
       DirectionMode.both,
-      'Оба направления',
-      description: 'Карточек вдвое больше',
+      'И то и другое',
+      description: 'У каждого слова две карточки, их вдвое больше',
     ),
     SettingOption(
       DirectionMode.randomOne,
-      'Одно случайное',
-      description: 'У каждого слова своё',
+      'Одно из двух',
+      description: 'Для каждого слова выбирается случайно',
     ),
   ];
 
@@ -68,12 +72,28 @@ abstract final class SettingOptions {
     for (final option in GoalOption.all)
       SettingOption(
         option.goal,
-        countText(option.goal, 'новое слово', 'новых слова', 'новых слов'),
+        goalText(option.goal),
         description: option.title,
       ),
   ];
 
+  /// «10 новых слов», for any goal, offered or not.
+  static String goalText(int goal) =>
+      countText(goal, 'новое слово', 'новых слова', 'новых слов');
+
+  /// «Когда слово освоено»: the pause between reviews that masters it.
   static List<SettingOption<int>> get masteryThreshold => [
-    for (final days in _masteryDays) SettingOption(days, daysText(days)),
+    for (final days in _masteryDays)
+      SettingOption(
+        days,
+        daysText(days),
+        description: days == const AppSettings().masteryThresholdDays
+            ? 'По умолчанию'
+            : null,
+      ),
   ];
+
+  /// «Когда пауза между повторениями дошла до 60 дней».
+  static String masteryText(int days) =>
+      'Когда пауза между повторениями дошла до ${daysText(days)}';
 }

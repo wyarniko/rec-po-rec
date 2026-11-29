@@ -1,7 +1,8 @@
 /// Russian names of days and months for the statistics.
 library;
 
-const _weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+/// Short names of the weekdays, Monday first.
+const weekdayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 const _months = [
   'января',
@@ -19,7 +20,7 @@ const _months = [
 ];
 
 /// «Пн» … «Вс».
-String weekdayShort(DateTime date) => _weekdays[date.weekday - 1];
+String weekdayShort(DateTime date) => weekdayNames[date.weekday - 1];
 
 /// «28 ноября».
 String dayAndMonth(DateTime date) => '${date.day} ${_months[date.month - 1]}';

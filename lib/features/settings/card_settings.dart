@@ -48,7 +48,7 @@ class _StressTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile(
       title: const Text('Показывать ударение'),
-      subtitle: const Text('Ударная гласная выделена цветом'),
+      subtitle: const Text('Ударная гласная подчёркнута'),
       value: show,
       onChanged: (show) =>
           changeSettings(context, (old) => old.copyWith(showStress: show)),

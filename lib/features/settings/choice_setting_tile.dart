@@ -12,6 +12,7 @@ class ChoiceSettingTile<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.describe,
     super.key,
   });
 
@@ -24,14 +25,19 @@ class ChoiceSettingTile<T> extends StatelessWidget {
   /// Called with a value other than the current one.
   final ValueChanged<T> onChanged;
 
+  /// The line under the title for the current value; the label of its
+  /// option by default.
+  final String Function(T value)? describe;
+
   @override
   Widget build(BuildContext context) {
     final current = options.where((option) => option.value == value);
+    final subtitle = describe?.call(value) ?? current.firstOrNull?.label;
 
     return ListTile(
       minTileHeight: 64,
       title: Text(title),
-      subtitle: Text(current.firstOrNull?.label ?? '$value'),
+      subtitle: Text(subtitle ?? '$value'),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => unawaited(_choose(context)),
     );

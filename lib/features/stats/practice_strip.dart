@@ -3,34 +3,43 @@ import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/learning/local_day.dart';
 import 'package:rec_po_rec/features/stats/russian_dates.dart';
 
-/// The last [dayCount] days ending today, a week per row under the names of
-/// the weekdays: days with practice are filled, today is marked.
+/// The last [weekCount] calendar weeks, Monday to Sunday, a week per row
+/// under the names of the weekdays: days with practice are filled, today
+/// is marked, days still ahead are blank.
 class PracticeStrip extends StatelessWidget {
   const new({required this.practiceDays, required this.now, super.key});
 
-  static const dayCount = 14;
-
-  static const _perRow = 7;
+  static const weekCount = 2;
 
   /// Local day numbers with practice.
   final Set<int> practiceDays;
 
   final DateTime now;
 
+  /// Days shown: from the Monday [weekCount] - 1 weeks before this one to
+  /// this week's Sunday.
+  static List<DateTime> datesAround(DateTime now) {
+    final today = startOfLocalDay(now);
+    final firstMonday = 1 - today.weekday - 7 * (weekCount - 1);
+
+    return [
+      for (var day = 0; day < weekCount * DateTime.daysPerWeek; day++)
+        startOfLocalDay(today, plusDays: firstMonday + day),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    final dates = [
-      for (var back = dayCount - 1; back >= 0; back--)
-        startOfLocalDay(now, plusDays: -back),
-    ];
+    final dates = datesAround(now);
+    const perRow = DateTime.daysPerWeek;
 
     return Column(
       spacing: 6,
       children: [
-        _WeekdayRow(dates.take(_perRow).toList()),
-        for (var start = 0; start < dayCount; start += _perRow)
+        const _WeekdayRow(),
+        for (var start = 0; start < dates.length; start += perRow)
           _DaysRow(
-            dates: dates.sublist(start, start + _perRow),
+            dates: dates.sublist(start, start + perRow),
             practiceDays: practiceDays,
             today: localDayNumber(now),
           ),
@@ -39,10 +48,9 @@ class PracticeStrip extends StatelessWidget {
   }
 }
 
+/// «Пн» … «Вс».
 class _WeekdayRow extends StatelessWidget {
-  const new(this.dates);
-
-  final List<DateTime> dates;
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +60,10 @@ class _WeekdayRow extends StatelessWidget {
       child: Row(
         spacing: 4,
         children: [
-          for (final date in dates)
+          for (final name in weekdayNames)
             Expanded(
               child: Text(
-                weekdayShort(date),
+                name,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -88,11 +96,13 @@ class _DaysRow extends StatelessWidget {
       children: [
         for (final date in dates)
           Expanded(
-            child: _DayCell(
-              date: date,
-              practiced: practiceDays.contains(localDayNumber(date)),
-              isToday: localDayNumber(date) == today,
-            ),
+            child: localDayNumber(date) > today
+                ? _FutureCell(date)
+                : _DayCell(
+                    date: date,
+                    practiced: practiceDays.contains(localDayNumber(date)),
+                    isToday: localDayNumber(date) == today,
+                  ),
           ),
       ],
     );
@@ -171,5 +181,31 @@ class _DayCell extends StatelessWidget {
     final day = isToday ? 'Сегодня, ${dayAndMonth(date)}' : dayAndMonth(date);
 
     return '$day, ${practiced ? 'были занятия' : 'занятий не было'}';
+  }
+}
+
+/// A day still ahead: only its date, faint, without a border; screen
+/// readers skip it.
+class _FutureCell extends StatelessWidget {
+  const new(this.date);
+
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 32,
+        child: Center(
+          child: Text(
+            '${date.day}',
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

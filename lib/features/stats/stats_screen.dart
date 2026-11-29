@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
-import 'package:rec_po_rec/domain/learning/review_forecast.dart';
 import 'package:rec_po_rec/features/home/review_outlook.dart';
 import 'package:rec_po_rec/features/shell/screen_title.dart';
 import 'package:rec_po_rec/features/shell/scrolling_column.dart';
@@ -8,11 +7,13 @@ import 'package:rec_po_rec/features/stats/forecast_card.dart';
 import 'package:rec_po_rec/features/stats/goal_summary_card.dart';
 import 'package:rec_po_rec/features/stats/practice_days.dart';
 import 'package:rec_po_rec/features/stats/streak_card.dart';
+import 'package:rec_po_rec/features/stats/word_forecast.dart';
 import 'package:rec_po_rec/features/stats/word_state_counts.dart';
 import 'package:rec_po_rec/features/stats/word_states_card.dart';
 
-/// The «Статистика» tab: the streak with the last 14 days, words by state,
-/// the review forecast for a week and the daily goal.
+/// The «Статистика» tab: the streak with the last two weeks, words by
+/// state, the words coming to review in the next week and the daily goal.
+/// Everything is counted in words.
 class StatsScreen extends StatelessWidget {
   const new({super.key});
 
@@ -20,7 +21,7 @@ class StatsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AppStoreScope.of(context);
     final now = store.now();
-    final forecast = ReviewForecast.fromProgress(
+    final forecast = wordForecast(
       ReviewOutlook.scheduledCards(store),
       now: now,
     );

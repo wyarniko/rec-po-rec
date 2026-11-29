@@ -1,26 +1,43 @@
 import 'package:flutter/material.dart';
 
-/// Heading of a tab screen: «Статистика», «Настройки».
+/// Heading of a tab screen: «Статистика», «Настройки», «Словарь». Every tab
+/// starts with a bar of the same height and side padding; [trailing] holds
+/// the tab's own actions, such as a ⋮ menu.
 class ScreenTitle extends StatelessWidget {
-  const new(this.title, {super.key});
+  const new(this.title, {this.trailing, super.key});
+
+  /// Height of the heading bar, the same on every tab.
+  static const double height = 64;
 
   final String title;
 
+  /// Actions at the end of the bar.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
+    final actions = trailing;
+
     return SizedBox(
-      height: 64,
+      height: height,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall,
+        padding: EdgeInsetsDirectional.only(
+          start: 20,
+          end: actions == null ? 20 : 8,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
             ),
-          ),
+            ?actions,
+          ],
         ),
       ),
     );
