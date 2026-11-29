@@ -15,6 +15,9 @@ class Category {
   /// Id of the built-in "Свои слова" category for the user's own words.
   static const customWordsId = 'custom-words';
 
+  /// Id of the built-in «Буквы» category: cards for letters, not words.
+  static const lettersId = 'letters';
+
   final String id;
 
   final String title;

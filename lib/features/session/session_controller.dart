@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' hide Category;
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/domain/learning/answer_result.dart';
 import 'package:rec_po_rec/domain/learning/choice_options.dart';
@@ -13,6 +13,7 @@ import 'package:rec_po_rec/domain/learning/session_mode.dart';
 import 'package:rec_po_rec/domain/learning/session_request.dart';
 import 'package:rec_po_rec/domain/learning/session_tab.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
+import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/domain/script/answer_attempt.dart';
@@ -23,7 +24,7 @@ import 'package:rec_po_rec/features/session/card_answer.dart';
 
 /// Id of the «Буквы» category: typed letters are always checked strictly,
 /// or `c` would pass for `č`.
-const lettersCategoryId = 'letters';
+const String lettersCategoryId = Category.lettersId;
 
 /// State of the session screen: the [SessionEngine] with its two tabs, the
 /// way the card on screen is being answered ([answer]), undo, and the daily

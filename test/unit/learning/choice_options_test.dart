@@ -13,6 +13,17 @@ void main() {
       artificialWord(i, categoryIds: const ['other']),
   ];
 
+  final letters = [
+    for (final letter in ['lj', 'nj', 'dž', 'š'])
+      Word(
+        id: 'letter-$letter',
+        serbian: letter,
+        translation: 'звук $letter',
+        frequencyRank: 100,
+        categoryIds: const ['letters'],
+      ),
+  ];
+
   Set<String> idsOf(List<Word> words) => {for (final word in words) word.id};
 
   test('four options with the correct one, no duplicates', () {
@@ -104,6 +115,35 @@ void main() {
     );
 
     expect(idsOf(options), {'voda', 'ruka'});
+  });
+
+  test('verbs are topped up with words before anything else', () {
+    final options = choiceOptions(
+      correct: pisati,
+      dictionary: [pisati, napisati, voda, ruka, dobarDan, ...letters],
+      random: Random(3),
+    );
+
+    expect(idsOf(options), {'pisati', 'napisati', 'voda', 'ruka'});
+  });
+
+  test('letter cards and words never mix', () {
+    final words = choiceOptions(
+      correct: ruka,
+      dictionary: [ruka, voda, ...letters],
+      random: Random(4),
+    );
+    final letterOptions = choiceOptions(
+      correct: letters.first,
+      dictionary: [voda, ruka, injekcija, ...letters],
+      random: Random(4),
+    );
+
+    expect(idsOf(words), {'ruka', 'voda'});
+    expect(
+      letterOptions.every((word) => word.categoryIds.contains('letters')),
+      isTrue,
+    );
   });
 
   test('the order comes from the given random', () {

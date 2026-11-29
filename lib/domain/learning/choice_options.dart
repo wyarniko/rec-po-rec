@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 
 /// Answer options for «выбор из вариантов»: [correct] and up to
@@ -8,7 +9,9 @@ import 'package:rec_po_rec/domain/model/word.dart';
 /// Other words come from a category of [correct] with the same part of
 /// speech (phrases go with phrases); when there are too few of them, the
 /// rest is taken from the whole [dictionary] (`docs/product/learning.md`,
-/// «Принято по умолчанию», 2). No two options share an id, a Serbian text
+/// «Принято по умолчанию», 2): first words of the same part of speech,
+/// then words of the same kind (word or phrase), then any word. Letter
+/// cards and words never mix. No two options share an id, a Serbian text
 /// or a translation, so every option reads differently in both directions.
 /// Fewer options come back only when the dictionary is too small.
 List<Word> choiceOptions({
@@ -17,13 +20,27 @@ List<Word> choiceOptions({
   required Random random,
   int count = 4,
 }) {
-  final pool = dictionary.toList()..shuffle(random);
+  final letter = _isLetter(correct);
+  final pool = [
+    for (final word in dictionary)
+      if (_isLetter(word) == letter) word,
+  ]..shuffle(random);
   final options = [correct];
-  _addDistinct(options, pool.where((word) => _isSimilar(word, correct)), count);
-  _addDistinct(options, pool, count);
+  for (final fits in _tiers(correct)) {
+    _addDistinct(options, pool.where(fits), count);
+  }
 
   return options..shuffle(random);
 }
+
+List<bool Function(Word word)> _tiers(Word correct) => [
+  (word) => _isSimilar(word, correct),
+  (word) => word.partOfSpeech == correct.partOfSpeech,
+  (word) => word.isPhrase == correct.isPhrase,
+  (word) => true,
+];
+
+bool _isLetter(Word word) => word.categoryIds.contains(Category.lettersId);
 
 bool _isSimilar(Word word, Word correct) =>
     word.partOfSpeech == correct.partOfSpeech &&
