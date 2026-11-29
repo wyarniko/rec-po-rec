@@ -27,6 +27,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Caches Gradle and its Maven downloads between runs: Maven Central
+      # throttles busy runners (HTTP 429).
+      - uses: gradle/actions/setup-gradle@v4
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -68,6 +72,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      # Caches Gradle and its Maven downloads between runs: Maven Central
+      # throttles busy runners (HTTP 429).
+      - uses: gradle/actions/setup-gradle@v4
 
       - uses: subosito/flutter-action@v2
         with:
