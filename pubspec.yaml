@@ -1,7 +1,7 @@
 name: rec_po_rec
 description: "Free offline Serbian vocabulary trainer for Russian speakers."
 publish_to: 'none'
-version: 0.2.1+3
+version: 0.2.2+4
 
 environment:
   sdk: ^3.13.5

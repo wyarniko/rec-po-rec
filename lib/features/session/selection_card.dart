@@ -154,6 +154,8 @@ class _OpenSelection extends StatelessWidget {
             examples: word.examples,
             word: word.serbian,
             script: settings.script,
+            speakButton: (example, onPressed) =>
+                SpeechButton(text: example.serbian, onPressed: onPressed),
             onSpeak: SessionVoice.of(context).exampleAction,
           ),
       ],

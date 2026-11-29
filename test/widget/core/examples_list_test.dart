@@ -34,6 +34,29 @@ Future<void> _pumpList(
 
 void main() {
   group('ExamplesList', () {
+    testWidgets('builds the speak button with the given builder', (
+      tester,
+    ) async {
+      final spoken = <String>[];
+      await pumpThemed(
+        tester,
+        ExamplesList(
+          examples: const [Example(serbian: 'abc voda', russian: 'абв')],
+          word: 'voda',
+          onSpeak: (example) => spoken.add(example.serbian),
+          speakButton: (example, onPressed) => SpeakButton(
+            key: const Key('built'),
+            onPressed: onPressed,
+            preparing: true,
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('built')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('built')));
+      expect(spoken, ['abc voda']);
+    });
+
     testWidgets('shows at most three examples', (tester) async {
       await _pumpList(tester, const [
         Example(serbian: 'aaa voda', russian: 'один'),

@@ -174,6 +174,8 @@ class _Details extends StatelessWidget {
               examples: word.examples,
               word: word.serbian,
               script: script,
+              speakButton: (example, onPressed) =>
+                  SpeechButton(text: example.serbian, onPressed: onPressed),
               onSpeak: SessionVoice.of(context).exampleAction,
             ),
           ),

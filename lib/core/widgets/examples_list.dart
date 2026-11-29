@@ -18,6 +18,7 @@ class ExamplesList extends StatelessWidget {
     required this.word,
     this.script = ScriptMode.both,
     this.onSpeak,
+    this.speakButton,
     super.key,
   });
 
@@ -35,6 +36,10 @@ class ExamplesList extends StatelessWidget {
   /// Speaks an example; `null` hides the speak buttons.
   final ValueChanged<Example>? onSpeak;
 
+  /// Builds the speak button of an example, for a button that shows how
+  /// its sound is coming; a plain [SpeakButton] when `null`.
+  final ExampleSpeakButtonBuilder? speakButton;
+
   @override
   Widget build(BuildContext context) {
     if (examples.isEmpty) return const SizedBox.shrink();
@@ -49,6 +54,7 @@ class ExamplesList extends StatelessWidget {
             word: word,
             script: script,
             onSpeak: onSpeak,
+            speakButton: speakButton,
           ),
       ],
     );
@@ -61,6 +67,7 @@ class _ExampleTile extends StatefulWidget {
     required this.word,
     required this.script,
     required this.onSpeak,
+    required this.speakButton,
     super.key,
   });
 
@@ -71,6 +78,8 @@ class _ExampleTile extends StatefulWidget {
   final ScriptMode script;
 
   final ValueChanged<Example>? onSpeak;
+
+  final ExampleSpeakButtonBuilder? speakButton;
 
   @override
   State<_ExampleTile> createState() => _ExampleTileState();
@@ -101,13 +110,22 @@ class _ExampleTileState extends State<_ExampleTile> {
                 ],
               ),
             ),
-            SpeakButton(
-              onPressed: speak == null ? null : () => speak(widget.example),
-            ),
+            _speakButton(speak),
           ],
         ),
       ),
     );
+  }
+
+  Widget _speakButton(ValueChanged<Example>? speak) {
+    final build = widget.speakButton;
+    if (speak == null || build == null) {
+      return SpeakButton(
+        onPressed: speak == null ? null : () => speak(widget.example),
+      );
+    }
+
+    return build(widget.example, () => speak(widget.example));
   }
 
   void _toggle() => setState(() => _revealed = !_revealed);
@@ -246,3 +264,9 @@ String _foldLetter(String char) {
 
   return lower.length == 1 ? _plainLetters[lower] ?? lower : char;
 }
+
+/// Builds the speak button of [example]; [onPressed] speaks it.
+typedef ExampleSpeakButtonBuilder = Widget Function(
+  Example example,
+  VoidCallback onPressed,
+);
