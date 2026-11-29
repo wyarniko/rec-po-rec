@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:rec_po_rec/app/app_store.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
 import 'package:rec_po_rec/domain/learning/answer_result.dart';
 import 'package:rec_po_rec/domain/learning/choice_options.dart';
 import 'package:rec_po_rec/domain/learning/new_words_stage.dart';
@@ -30,6 +29,10 @@ const lettersCategoryId = 'letters';
 /// way the card on screen is being answered ([answer]), undo, and the daily
 /// goal and overload events.
 ///
+/// In learning and review a card is graded only once it is open
+/// ([allows]): the answer comes first. A closed card starts with the way of
+/// answering chosen last ([AppSettings.answerMode]).
+///
 /// Every swipe is saved through the [AppStore] without waiting for the
 /// database; undo takes it back the same way.
 class SessionController extends ChangeNotifier {
@@ -45,7 +48,9 @@ class SessionController extends ChangeNotifier {
 
   new _(this.store, this._random, SessionEngine engine)
     : _engine = engine,
-      _portionCards = engine.learningCardsLeft;
+      _portionCards = engine.learningCardsLeft {
+    _answers = {tab: _freshAnswer()};
+  }
 
   static const config = SessionConfig();
 
@@ -78,6 +83,27 @@ class SessionController extends ChangeNotifier {
   /// How the card on screen is being answered.
   CardAnswer get answer => _answers[tab] ?? const CardAnswer();
 
+  /// The last swipe, which undo takes back; `null` when there is none.
+  LastSwipe? get lastSwipe {
+    final last = _history.lastOrNull;
+
+    return last == null ? null : (card: last.card, knew: last.knew);
+  }
+
+  /// When the card on screen was answered last, for «прошло 3 ч».
+  DateTime? get lastAnsweredAt {
+    final current = card;
+
+    return current == null
+        ? null
+        : _engine.progress[current.key]?.lastAnsweredAt;
+  }
+
+  /// The hint about swipes and grade buttons is due: the first card of the
+  /// first session, until «Понятно».
+  bool get showsGestureHint =>
+      !store.settings.gestureHintShown && card != null && !_goalReached;
+
   /// Changes whenever a card is shown afresh: after a swipe, undo or
   /// another tab.
   int get serial => _serial;
@@ -97,6 +123,18 @@ class SessionController extends ChangeNotifier {
   /// Due cards left out of a «Новые слова» session.
   int get reviewsOutside =>
       mode == SessionMode.newWords ? store.dueCards().length : 0;
+
+  /// Cards to review, in this session or left out of it: what «Новых слов
+  /// нет» offers instead.
+  int get reviewsWaiting => countOf(SessionTab.review) + reviewsOutside;
+
+  /// Whether «Взять новые слова» finds words to select or learn.
+  bool get canTakeNewWords {
+    if (mode != SessionMode.review) return countOf(SessionTab.newWords) > 0;
+    final newWords = _engineFor(store, SessionMode.newWords, _random);
+
+    return newWords.countOf(SessionTab.newWords) > 0;
+  }
 
   /// Progress through the portion: words chosen on selection, or cards
   /// memorized in learning.
@@ -134,21 +172,19 @@ class SessionController extends ChangeNotifier {
     _showAfresh();
   }
 
-  /// A way of answering was chosen on the card.
+  /// A way of answering was chosen on the card; the next closed card
+  /// starts with it.
   void chooseMode(AnswerMode next) {
     final current = card;
     if (current == null || answer.revealed) return;
-    final choices = next == AnswerMode.choices && answer.options.isEmpty
-        ? choiceOptions(
-            correct: current.word,
-            dictionary: store.catalog.words,
-            random: _random,
-          )
+    final choices = answer.options.isEmpty
+        ? _choicesFor(current, next)
         : const <Word>[];
     _setAnswer(answer.withMode(next, choices: choices));
+    _rememberMode(next);
   }
 
-  /// A tap on the selection card opens it.
+  /// A tap on the selection card, or a swipe on a closed card, opens it.
   void reveal() {
     if (card != null && !answer.revealed) _setAnswer(answer.reveal());
   }
@@ -179,13 +215,44 @@ class SessionController extends ChangeNotifier {
     _setAnswer(answer.afterChoice(option, correct: option == current.word));
   }
 
-  /// Whether the swipe meaning [knew] counts now: a false friend is not
-  /// dismissed on selection before it is revealed.
-  bool allows({required bool knew}) =>
-      !knew || !(card?.requiresRevealBeforeKnown ?? false) || answer.revealed;
+  /// Whether the card on screen can be graded: always on selection, once it
+  /// is open in learning and review.
+  bool get canGrade {
+    final current = card;
+    if (current == null) return false;
 
-  /// A refused swipe, for the short explanation under the card.
-  void refuse() => _setAnswer(answer.refused());
+    return current.phase == LearningPhase.selection || answer.revealed;
+  }
+
+  /// Whether the grade meaning [knew] counts now. In learning and review
+  /// the card is graded only once it is open; on selection a false friend
+  /// is not dismissed before it is revealed.
+  bool allows({required bool knew}) {
+    final current = card;
+    if (current == null || !canGrade) return false;
+
+    return !knew || !current.requiresRevealBeforeKnown || answer.revealed;
+  }
+
+  /// A swipe that [allows] refused. A closed card in learning and review
+  /// opens instead; a false friend on selection notes the refusal.
+  void refuse() {
+    final current = card;
+    if (current == null) return;
+    _setAnswer(
+      current.phase == LearningPhase.selection
+          ? answer.refused()
+          : answer.reveal(),
+    );
+  }
+
+  /// «Понятно» on the hint about swipes: it is not shown again.
+  void dismissGestureHint() {
+    _save(
+      store.updateSettings(store.settings.copyWith(gestureHintShown: true)),
+    );
+    notifyListeners();
+  }
 
   /// Answers the card on screen and saves the swipe.
   void swiped({required bool knew}) {
@@ -196,6 +263,7 @@ class SessionController extends ChangeNotifier {
     final goalPending = _goalPending(current, knew: knew);
     _history.add((
       tab: answered,
+      card: current,
       knew: knew,
       answer: answer,
       portionCards: _portionCards,
@@ -256,6 +324,38 @@ class SessionController extends ChangeNotifier {
     SessionTab.newWords,
   );
 
+  /// How a card shown afresh is answered: selection starts closed; learning
+  /// and review start with the way chosen last.
+  CardAnswer _freshAnswer() {
+    final current = card;
+    final mode = store.settings.answerMode;
+    if (current == null ||
+        current.phase == LearningPhase.selection ||
+        mode == AnswerMode.reveal) {
+      return const CardAnswer();
+    }
+
+    return const CardAnswer().withMode(
+      mode,
+      choices: _choicesFor(current, mode),
+    );
+  }
+
+  List<Word> _choicesFor(SessionCard current, AnswerMode mode) =>
+      mode == AnswerMode.choices
+      ? choiceOptions(
+          correct: current.word,
+          dictionary: store.catalog.words,
+          random: _random,
+        )
+      : const [];
+
+  void _rememberMode(AnswerMode next) {
+    final settings = store.settings;
+    if (settings.answerMode == next) return;
+    _save(store.updateSettings(settings.copyWith(answerMode: next)));
+  }
+
   AnswerAttempt _attempt(SessionCard current, String input) {
     final word = current.word;
     final serbian = target == AnswerTarget.serbian;
@@ -315,6 +415,9 @@ class SessionController extends ChangeNotifier {
 
   void _showAfresh() {
     _serial += 1;
+    if (!_answers.containsKey(tab)) {
+      _answers = {..._answers, tab: _freshAnswer()};
+    }
     notifyListeners();
   }
 
@@ -348,11 +451,14 @@ class SessionController extends ChangeNotifier {
         exception: error,
         stack: stack,
         library: 'session',
-        context: ErrorDescription('while saving a swipe'),
+        context: ErrorDescription('while saving the session'),
       ),
     );
   }
 }
+
+/// A swipe that undo can take back: the card answered and its meaning.
+typedef LastSwipe = ({SessionCard card, bool knew});
 
 extension on LearningPhase {
   bool get isLearning => this == LearningPhase.learning;
@@ -360,6 +466,7 @@ extension on LearningPhase {
 
 typedef _Swipe = ({
   SessionTab tab,
+  SessionCard card,
   bool knew,
   CardAnswer answer,
   int portionCards,

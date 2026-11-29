@@ -24,7 +24,8 @@ import 'package:rec_po_rec/features/session/session_voice.dart';
 
 /// An open card in learning and review: the word in both views, grammar,
 /// marks, photo, examples and the folded «Формы». A wrong answer is shown
-/// and «не знаю» suggested, but the swipe decides.
+/// with the right one under «ПРАВИЛЬНО»; the grade buttons suggest «не
+/// знаю», but the person decides.
 class RevealedCard extends StatelessWidget {
   const new({required this.card, required this.answer, super.key});
 
@@ -55,7 +56,7 @@ class RevealedCard extends StatelessWidget {
               script: settings.script,
             ),
           ),
-        _WordBlock(card: card, wrong: answer.isWrong),
+        _WordBlock(card: card, corrected: answer.hasGiven && answer.isWrong),
         _Marks(word: card.word),
         _Details(word: card.word),
       ],
@@ -63,25 +64,30 @@ class RevealedCard extends StatelessWidget {
   }
 }
 
-/// The Serbian word in the chosen script with its grammar line, and the
-/// hint after a wrong answer.
+/// The Serbian word in the chosen script with its grammar line; after a
+/// wrong answer in production it is captioned «ПРАВИЛЬНО».
 class _WordBlock extends StatelessWidget {
-  const new({required this.card, required this.wrong});
+  const new({required this.card, required this.corrected});
 
   final SessionCard card;
 
-  final bool wrong;
+  /// A wrong answer was given.
+  final bool corrected;
 
   @override
   Widget build(BuildContext context) {
     final store = AppStoreScope.read(context);
     final settings = store.settings;
     final word = card.word;
+    // In recognition the answer is the translation at the top.
+    final captioned = corrected && card.direction == Direction.production;
 
     return Column(
       children: [
+        if (captioned)
+          const Padding(padding: RevealedCard.gap, child: _RightCaption()),
         Padding(
-          padding: RevealedCard.gap,
+          padding: captioned ? const EdgeInsets.only(top: 4) : RevealedCard.gap,
           child: AutoSpeak(
             latin: word.serbian,
             enabled: card.direction == Direction.production,
@@ -94,11 +100,6 @@ class _WordBlock extends StatelessWidget {
           onAspectPairTap: (id) => openWordDetails(context, id),
           script: settings.script,
         ),
-        if (wrong)
-          Padding(
-            padding: RevealedCard.gap,
-            child: _SuggestDontKnow(phase: card.phase),
-          ),
       ],
     );
   }
@@ -226,31 +227,17 @@ class _TopRow extends StatelessWidget {
   }
 }
 
-/// «Похоже, стоит показать ещё» after a wrong answer.
-class _SuggestDontKnow extends StatelessWidget {
-  const new({required this.phase});
-
-  final LearningPhase phase;
+/// «ПРАВИЛЬНО» above the right word after a wrong answer.
+class _RightCaption extends StatelessWidget {
+  const new();
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.dontKnowContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Text(
-          phase == LearningPhase.review
-              ? 'Похоже, стоит повторить ещё раз'
-              : 'Похоже, стоит показать ещё',
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: palette.dontKnow),
-        ),
-      ),
+    return Text(
+      'ПРАВИЛЬНО',
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: AppPalette.of(context).know),
     );
   }
 }

@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
+import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/script/answer_check.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
+import 'package:rec_po_rec/features/session/review_label.dart';
 import 'package:rec_po_rec/features/session/russian_plural.dart';
 import 'package:rec_po_rec/features/session/swipe_labels.dart';
 import 'package:rec_po_rec/features/session/wait_text.dart';
@@ -71,6 +72,22 @@ void main() {
     });
   });
 
+  group('reviewLabel', () {
+    test('says which review it is and how long ago the card was seen', () {
+      final now = DateTime(2026, 11, 28, 10);
+
+      expect(
+        reviewLabel(
+          2,
+          now: now,
+          lastAnsweredAt: now.subtract(const Duration(hours: 3)),
+        ),
+        '2-й раз · прошло 3 ч',
+      );
+      expect(reviewLabel(1, now: now), '1-й раз');
+    });
+  });
+
   group('SwipeLabels', () {
     test('put «знаю» on the left unless inverted', () {
       final plain = SwipeLabels.of(LearningPhase.review, inverted: false);
@@ -81,6 +98,13 @@ void main() {
       expect(plain.knewOn(SwipeSide.left), isTrue);
       expect(inverted.knewOn(SwipeSide.left), isFalse);
       expect(inverted.sideOf(knew: true), SwipeSide.right);
+    });
+
+    test('name what a grade did in a sentence', () {
+      final selection = SwipeLabels.of(LearningPhase.selection, inverted: true);
+
+      expect(selection.doneOf(knew: false), 'начать учить');
+      expect(selection.doneOf(knew: true), 'уже знаю');
     });
   });
 

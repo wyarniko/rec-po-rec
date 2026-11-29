@@ -3,9 +3,11 @@ import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/script/answer_attempt.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 
-/// «Ввести»: the answer field with «?» for the next letter and the attempt
-/// count (`docs/product/learning.md`, «Заучивание»). The keyboard «готово»
-/// checks the answer and keeps the keyboard open for the next attempt.
+/// «Написать»: the answer field, what it takes and the attempt
+/// («Латиницей или кириллицей · Попытка 1 из 3»), «Подсказка» for the next
+/// letter and «Проверить» (`docs/product/learning.md`, «Заучивание»). The
+/// keyboard «готово» checks the answer too and keeps the keyboard open for
+/// the next attempt.
 class AnswerInput extends StatelessWidget {
   const new({
     required this.controller,
@@ -25,25 +27,25 @@ class AnswerInput extends StatelessWidget {
 
   final ValueChanged<String> onSubmit;
 
-  /// «?»: puts the next letter of the answer.
+  /// «Подсказка»: puts the next letter of the answer.
   final VoidCallback onHint;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 10,
-          children: [
-            Expanded(child: _Field(owner: this)),
-            _HintButton(onPressed: onHint),
-          ],
-        ),
-        _Attempts(attempt: wrongAttempts + 1),
-      ],
+    // Taps on the buttons belong to the field: the keyboard stays up.
+    return TextFieldTapRegion(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          _Field(owner: this),
+          _Attempts(
+            serbian: target == AnswerTarget.serbian,
+            attempt: wrongAttempts + 1,
+          ),
+          _Actions(onHint: onHint, onCheck: () => onSubmit(controller.text)),
+        ],
+      ),
     );
   }
 }
@@ -86,37 +88,11 @@ class _Field extends StatelessWidget {
   }
 }
 
-class _HintButton extends StatelessWidget {
-  const new({required this.onPressed});
-
-  static const _style = ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size.square(56)),
-    fixedSize: WidgetStatePropertyAll(Size.square(56)),
-    padding: WidgetStatePropertyAll(EdgeInsets.zero),
-    shape: WidgetStatePropertyAll(CircleBorder()),
-    textStyle: WidgetStatePropertyAll(
-      TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-    ),
-  );
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'Подставить следующую букву',
-      child: FilledButton.tonal(
-        onPressed: onPressed,
-        style: _style,
-        child: const Text('?'),
-      ),
-    );
-  }
-}
-
-/// Dots of the attempts with «Попытка N из 3».
+/// What the field takes and «Попытка N из 3».
 class _Attempts extends StatelessWidget {
-  const new({required this.attempt});
+  const new({required this.serbian, required this.attempt});
+
+  final bool serbian;
 
   final int attempt;
 
@@ -124,46 +100,73 @@ class _Attempts extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final style = theme.textTheme.bodySmall?.copyWith(
+      fontSize: 13,
       color: theme.colorScheme.onSurfaceVariant,
     );
 
     return Row(
       spacing: 8,
       children: [
-        for (var index = 0; index < CardAnswer.maxAttempts; index++)
-          _Dot(filled: index < attempt),
         Expanded(
           child: Text(
-            'Попытка $attempt из ${CardAnswer.maxAttempts}',
+            serbian ? 'Латиницей или кириллицей' : 'По-русски',
             style: style,
           ),
         ),
-        Text('Ввод — проверить', style: style),
+        Text('Попытка $attempt из ${CardAnswer.maxAttempts}', style: style),
       ],
     );
   }
 }
 
-class _Dot extends StatelessWidget {
-  const new({required this.filled});
+/// «Подсказка» and «Проверить».
+class _Actions extends StatelessWidget {
+  const new({required this.onHint, required this.onCheck});
 
-  final bool filled;
+  final VoidCallback onHint;
+
+  final VoidCallback onCheck;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return SizedBox.square(
-      dimension: 8,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: filled ? scheme.primary : null,
-          border: filled
-              ? null
-              : Border.all(color: scheme.onSurfaceVariant, width: 1.5),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 8,
+      children: [
+        Flexible(
+          child: Tooltip(
+            message: 'Подставить следующую букву',
+            child: TextButton.icon(
+              onPressed: onHint,
+              icon: const Icon(Icons.lightbulb_outline),
+              label: const _OneLine('Подсказка'),
+            ),
+          ),
         ),
-      ),
+        Flexible(
+          child: FilledButton(
+            onPressed: onCheck,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+            ),
+            child: const _OneLine('Проверить'),
+          ),
+        ),
+      ],
     );
+  }
+}
+
+/// A button label that never wraps: it shrinks with an ellipsis when large
+/// text leaves no room.
+class _OneLine extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(text, maxLines: 1, overflow: TextOverflow.ellipsis);
   }
 }

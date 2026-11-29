@@ -4,8 +4,9 @@ import 'package:rec_po_rec/core/widgets/progress_segments.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/session/russian_plural.dart';
 
-/// Line under the session tabs: «Отбор · порция» or «Заучивание» with the
-/// progress through the portion, or «повторено N слов» in review.
+/// The step of the session in words, with one progress bar under it:
+/// «Отбор: выберите 5 слов, чтобы учить · 2 из 5», «Заучивание: запомнено
+/// 2 из 5 · ещё 3», «Повторено 4 из 16 · осталось 12».
 class PhaseHeader extends StatelessWidget {
   const new({
     required this.phase,
@@ -28,55 +29,81 @@ class PhaseHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final (step, count) = _texts();
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: switch (phase) {
-        LearningPhase.selection => _PortionLine(
-          label: 'Отбор · порция',
-          portion: portion,
-        ),
-        LearningPhase.learning => _PortionLine(
-          label: 'Заучивание',
-          portion: portion,
-        ),
-        LearningPhase.review => _ReviewLine(
-          recalled: recalled,
-          left: reviewLeft,
-        ),
-      },
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          _StepLine(step: step, count: count),
+          if (phase == LearningPhase.review)
+            _ReviewBar(recalled: recalled, left: reviewLeft)
+          else
+            ProgressSegments(
+              done: portion.done,
+              total: portion.total,
+              showCount: false,
+            ),
+        ],
+      ),
     );
+  }
+
+  /// The step in words and the count beside it.
+  (String, String) _texts() {
+    final (done, total) = (portion.done, portion.total);
+
+    return switch (phase) {
+      LearningPhase.selection => (
+        'Отбор: выберите ${countOf(total, wordForms)}, чтобы учить',
+        '$done из $total',
+      ),
+      LearningPhase.learning => (
+        'Заучивание: запомнено $done из $total',
+        'ещё ${total - done}',
+      ),
+      LearningPhase.review => (
+        'Повторено $recalled из ${recalled + reviewLeft}',
+        'осталось $reviewLeft',
+      ),
+    };
   }
 }
 
-class _PortionLine extends StatelessWidget {
-  const new({required this.label, required this.portion});
+class _StepLine extends StatelessWidget {
+  const new({required this.step, required this.count});
 
-  final String label;
+  final String step;
 
-  final ({int done, int total}) portion;
+  final String count;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final style = theme.textTheme.bodyMedium;
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Text(
-          label.toUpperCase(),
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        Expanded(
+          child: Text(
+            step,
+            style: style?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
-        Expanded(
-          child: ProgressSegments(done: portion.done, total: portion.total),
+        Text(
+          count,
+          style: style?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
     );
   }
 }
 
-class _ReviewLine extends StatelessWidget {
+class _ReviewBar extends StatelessWidget {
   const new({required this.recalled, required this.left});
 
   final int recalled;
@@ -85,64 +112,14 @@ class _ReviewLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final style = theme.textTheme.bodyMedium?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
     final total = recalled + left;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(
-              child: _Recalled(recalled: recalled, style: style),
-            ),
-            Text('осталось $left', style: style),
-          ],
-        ),
-        LinearProgressIndicator(
-          value: total == 0 ? 0 : recalled / total,
-          minHeight: 6,
-          borderRadius: const BorderRadius.all(Radius.circular(3)),
-          color: scheme.primary,
-          backgroundColor: AppPalette.of(context).surface2,
-        ),
-      ],
-    );
-  }
-}
-
-/// «Повторено N слов».
-class _Recalled extends StatelessWidget {
-  const new({required this.recalled, required this.style});
-
-  final int recalled;
-
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Text.rich(
-      TextSpan(
-        text: 'повторено ',
-        children: [
-          TextSpan(
-            text: countOf(recalled, wordForms),
-            style: TextStyle(
-              color: scheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-      style: style,
+    return LinearProgressIndicator(
+      value: total == 0 ? 0 : recalled / total,
+      minHeight: 6,
+      borderRadius: const BorderRadius.all(Radius.circular(3)),
+      color: Theme.of(context).colorScheme.primary,
+      backgroundColor: AppPalette.of(context).outline,
     );
   }
 }

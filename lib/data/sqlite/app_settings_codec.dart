@@ -27,6 +27,8 @@ abstract final class AppSettingsCodec {
     'selectedCategoryIds': settings.selectedCategoryIds.toList(),
     'onboardingCompleted': settings.onboardingCompleted,
     'notificationsAsked': settings.notificationsAsked,
+    'gestureHintShown': settings.gestureHintShown,
+    'answerMode': settings.answerMode.name,
   };
 
   static AppSettings fromJson(Map<String, Object?> json) {
@@ -55,6 +57,8 @@ abstract final class AppSettingsCodec {
       selectedCategoryIds: read.strings('selectedCategoryIds'),
       onboardingCompleted: read.value('onboardingCompleted'),
       notificationsAsked: read.value('notificationsAsked'),
+      gestureHintShown: read.value('gestureHintShown'),
+      answerMode: read.choice(AnswerMode.values, 'answerMode'),
     );
   }
 }

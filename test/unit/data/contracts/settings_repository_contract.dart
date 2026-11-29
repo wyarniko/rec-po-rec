@@ -24,6 +24,8 @@ List<Object?> settingsFields(AppSettings settings) => [
   settings.selectedCategoryIds,
   settings.onboardingCompleted,
   settings.notificationsAsked,
+  settings.gestureHintShown,
+  settings.answerMode,
 ];
 
 /// Settings that differ from the defaults in every field.
@@ -47,6 +49,8 @@ const changedSettings = AppSettings(
   selectedCategoryIds: {'basic-verbs', 'letters', 'false-friends'},
   onboardingCompleted: true,
   notificationsAsked: true,
+  gestureHintShown: true,
+  answerMode: AnswerMode.typing,
 );
 
 /// Behaviour every [SettingsRepository] shares; [create] builds one with

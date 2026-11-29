@@ -3,6 +3,7 @@ import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/examples_list.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
+import 'package:rec_po_rec/core/widgets/reveal_button.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
 import 'package:rec_po_rec/core/widgets/speak_button.dart';
 import 'package:rec_po_rec/core/widgets/word_badges.dart';
@@ -24,8 +25,10 @@ import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/short_grammar.dart';
 
 /// The card on selection (`docs/product/learning.md`, «Отбор»): the word in
-/// the language chosen in settings with its grammar line and speech; a tap
-/// opens the translation, the photo and the examples.
+/// the language chosen in settings with its grammar line and speech; «Показать
+/// перевод» (or a tap anywhere) opens the translation, the photo and the
+/// examples. A false friend says at once why «Уже знаю» waits for the
+/// translation.
 class SelectionCard extends StatelessWidget {
   const new({
     required this.card,
@@ -78,7 +81,44 @@ class _ClosedSelection extends StatelessWidget {
           )
         else
           _TranslationFace(word: word),
-        _RevealPanel(serbianShown: serbian, onTap: onReveal),
+        _RevealArea(
+          serbianShown: serbian,
+          falseFriend: word.isFalseFriend,
+          onReveal: onReveal,
+        ),
+      ],
+    );
+  }
+}
+
+/// The false friend warning and «Показать перевод».
+class _RevealArea extends StatelessWidget {
+  const new({
+    required this.serbianShown,
+    required this.falseFriend,
+    required this.onReveal,
+  });
+
+  final bool serbianShown;
+
+  final bool falseFriend;
+
+  final VoidCallback onReveal;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        if (falseFriend) const _FalseFriendWarning(),
+        RevealButton(
+          title: serbianShown ? 'Показать перевод' : 'Показать слово',
+          subtitle: serbianShown
+              ? 'перевод, картинка и примеры'
+              : 'сербское слово, картинка и примеры',
+          onPressed: onReveal,
+        ),
       ],
     );
   }
@@ -231,68 +271,21 @@ class _TranslationFace extends StatelessWidget {
   }
 }
 
-/// «Нажмите, чтобы открыть перевод».
-class _RevealPanel extends StatelessWidget {
-  const new({required this.serbianShown, required this.onTap});
-
-  static const _radius = BorderRadius.all(Radius.circular(20));
-
-  final bool serbianShown;
-
-  final VoidCallback onTap;
+/// Why «Уже знаю» waits on a closed false friend.
+class _FalseFriendWarning extends StatelessWidget {
+  const new();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final palette = AppPalette.of(context);
 
-    return Material(
-      color: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: _radius,
-        side: BorderSide(color: AppPalette.of(context).outline, width: 1.5),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: _radius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 120),
-          child: _RevealText(serbianShown: serbianShown),
-        ),
-      ),
-    );
-  }
-}
-
-class _RevealText extends StatelessWidget {
-  const new({required this.serbianShown});
-
-  final bool serbianShown;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 8,
-      children: [
-        Icon(Icons.visibility_outlined, color: muted, size: 28),
-        Text(
-          serbianShown
-              ? 'Нажмите, чтобы открыть перевод'
-              : 'Нажмите, чтобы открыть слово',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge?.copyWith(color: muted),
-        ),
-        Text(
-          serbianShown
-              ? 'перевод, картинка и примеры'
-              : 'сербское слово, картинка и примеры',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-        ),
-      ],
+    return _Plaque(
+      icon: Icons.info_outline,
+      text:
+          'Похоже на русское слово, но значит другое. Откройте перевод — '
+          'тогда можно отметить «Уже знаю».',
+      color: palette.falseFriend,
+      background: palette.falseFriendContainer,
     );
   }
 }
@@ -310,18 +303,56 @@ class _FalseFriendNote extends StatelessWidget {
     final palette = AppPalette.of(context);
     final serbian = inScript(word.serbian, settings.script);
 
+    return _Plaque(
+      icon: Icons.info_outline,
+      text:
+          'Не путайте с похожим русским словом: по-сербски $serbian — '
+          'это «${word.translation}».',
+      color: palette.falseFriend,
+      background: palette.falseFriendContainer,
+    );
+  }
+}
+
+/// A note in the false friend colors with an icon.
+class _Plaque extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.text,
+    required this.color,
+    required this.background,
+  });
+
+  final IconData icon;
+
+  final String text;
+
+  final Color color;
+
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: palette.falseFriendContainer,
+        color: background,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Text(
-          'Не путайте с похожим русским словом: по-сербски $serbian — '
-          'это «${word.translation}».',
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: palette.falseFriend),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Icon(icon, size: 22, color: color),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: color),
+              ),
+            ),
+          ],
         ),
       ),
     );

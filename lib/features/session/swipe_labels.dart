@@ -36,6 +36,9 @@ class SwipeLabels {
 
   String get right => inverted ? know : dontKnow;
 
+  /// What the swipe meaning [knew] did, in a sentence: «начать учить».
+  String doneOf({required bool knew}) => (knew ? know : dontKnow).toLowerCase();
+
   /// Whether a swipe to [side] is the «знаю» one.
   bool knewOn(SwipeSide side) => (side == SwipeSide.left) != inverted;
 

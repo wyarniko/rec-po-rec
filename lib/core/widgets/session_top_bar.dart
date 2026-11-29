@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/learning/session_tab.dart';
 
-/// Top row of the session screen: close, the tabs «Новые слова · N» and
-/// «Повторение · N», and undo of the last swipe.
+/// Top row of the session screen: close, the heading, and undo of the last
+/// grade.
+///
+/// The heading is two tabs «Повторение» and «Новые» only when both parts
+/// of the session have cards; the tab not on screen shows how many. With
+/// one part the heading is [title].
 class SessionTopBar extends StatelessWidget {
   const new({
+    required this.title,
     required this.tab,
     required this.newWordsCount,
     required this.reviewCount,
@@ -14,6 +19,9 @@ class SessionTopBar extends StatelessWidget {
     this.onUndo,
     super.key,
   });
+
+  /// Heading without tabs: «Новые слова», «Повторение», «Занятие».
+  final String title;
 
   final SessionTab tab;
 
@@ -31,33 +39,60 @@ class SessionTopBar extends StatelessWidget {
   /// `null` disables undo: there is nothing to undo.
   final VoidCallback? onUndo;
 
+  /// Both parts have cards: the tabs are shown.
+  bool get showsTabs => newWordsCount > 0 && reviewCount > 0;
+
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 4,
       children: [
         IconButton(
           onPressed: onClose,
           icon: const Icon(Icons.close),
-          tooltip: 'Закрыть',
+          tooltip: 'Закончить занятие',
         ),
-        const SizedBox(width: 4),
         Expanded(
-          child: _Tabs(
-            tab: tab,
-            labels: (
-              'Новые слова · $newWordsCount',
-              'Повторение · $reviewCount',
-            ),
-            onSelected: onTabSelected,
-          ),
+          child: showsTabs
+              ? _Tabs(
+                  tab: tab,
+                  labels: (
+                    _label('Повторение', reviewCount, SessionTab.review),
+                    _label('Новые', newWordsCount, SessionTab.newWords),
+                  ),
+                  onSelected: onTabSelected,
+                )
+              : _Title(title),
         ),
-        const SizedBox(width: 4),
         IconButton(
           onPressed: onUndo,
           icon: const Icon(Icons.undo),
-          tooltip: 'Отменить',
+          tooltip: 'Отменить последнюю оценку',
         ),
       ],
+    );
+  }
+
+  String _label(String name, int count, SessionTab of) =>
+      of == tab ? name : '$name · $count';
+}
+
+class _Title extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 17),
+      ),
     );
   }
 }
@@ -73,7 +108,7 @@ class _Tabs extends StatelessWidget {
 
   final SessionTab tab;
 
-  /// Labels of the new words tab and the review tab.
+  /// Labels of the review tab and the new words tab.
   final (String, String) labels;
 
   final ValueChanged<SessionTab>? onSelected;
@@ -92,8 +127,8 @@ class _Tabs extends StatelessWidget {
         child: Row(
           children: [
             for (final (value, label) in [
-              (SessionTab.newWords, labels.$1),
-              (SessionTab.review, labels.$2),
+              (SessionTab.review, labels.$1),
+              (SessionTab.newWords, labels.$2),
             ])
               Expanded(
                 child: _Tab(

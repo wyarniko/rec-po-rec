@@ -4,9 +4,10 @@ import 'package:rec_po_rec/domain/learning/daily_progress.dart';
 import 'package:rec_po_rec/domain/learning/streak.dart';
 import 'package:rec_po_rec/features/session/russian_plural.dart';
 
-/// «Цель выполнена» (`docs/product/learning.md`, «Цель дня и перегруз»):
-/// today's new words against the target, the streak and tomorrow's
-/// reviews, with «Ещё 5» and «На сегодня хватит».
+/// «Цель дня выполнена» (`docs/product/learning.md`, «Цель дня и
+/// перегруз»): today's new words against the target, the streak and
+/// tomorrow's reviews. «Готово на сегодня» is the main action; «Ещё 5 новых
+/// слов» is offered beside it.
 class GoalDoneView extends StatelessWidget {
   const new({
     required this.progress,
@@ -26,10 +27,10 @@ class GoalDoneView extends StatelessWidget {
   /// Reviews waiting by the end of tomorrow.
   final int reviewsTomorrow;
 
-  /// «Ещё 5».
+  /// «Ещё 5 новых слов».
   final VoidCallback onMore;
 
-  /// «На сегодня хватит» and close.
+  /// «Готово на сегодня»: close the session.
   final VoidCallback onEnough;
 
   @override
@@ -66,16 +67,31 @@ class _Buttons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          FilledButton(onPressed: owner.onMore, child: const Text('Ещё 5')),
-          OutlinedButton(
+          FilledButton(
             onPressed: owner.onEnough,
-            child: const Text('На сегодня хватит'),
+            child: const Text('Готово на сегодня'),
+          ),
+          FilledButton.tonalIcon(
+            onPressed: owner.onMore,
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 56)),
+            icon: const Icon(Icons.add),
+            label: const Text('Ещё 5 новых слов'),
+          ),
+          Text(
+            'Больше слов сегодня — больше повторений завтра',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 13,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -97,7 +113,7 @@ class _Summary extends StatelessWidget {
       child: Column(
         spacing: 28,
         children: [
-          _GoalRing(done: progress.memorized, target: progress.target),
+          const _DoneMark(),
           _Message(progress: progress),
           _Outlook(streak: owner.streak, reviews: owner.reviewsTomorrow),
         ],
@@ -119,11 +135,12 @@ class _Message extends StatelessWidget {
     return Column(
       spacing: 10,
       children: [
-        Text('Цель выполнена', style: theme.textTheme.headlineSmall),
+        Text('Цель дня выполнена', style: theme.textTheme.headlineSmall),
         Text(
           'Сегодня запомнено $memorized '
           '${pluralOf(memorized, GoalDoneView.newWordForms)} '
-          'из ${progress.target}.\nОни уже ушли на повторение.',
+          'из ${progress.target}. Они уже ушли на повторение — первое '
+          'через 30 минут.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -134,67 +151,27 @@ class _Message extends StatelessWidget {
   }
 }
 
-class _GoalRing extends StatelessWidget {
-  const new({required this.done, required this.target});
+/// A ring with a tick: the goal is done.
+class _DoneMark extends StatelessWidget {
+  const new();
 
-  static const double _size = 168;
-
-  final int done;
-
-  final int target;
+  static const double _size = 160;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final color = Theme.of(context).colorScheme.primary;
 
-    return SizedBox.square(
-      dimension: _size,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CircularProgressIndicator(
-            value: target == 0 ? 1 : (done / target).clamp(0, 1).toDouble(),
-            strokeWidth: 14,
-            color: scheme.primary,
-            backgroundColor: scheme.primaryContainer,
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: _size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: color, width: 16),
           ),
-          _RingLabel(done: done, target: target),
-        ],
+          child: Icon(Icons.check_rounded, size: 88, color: color),
+        ),
       ),
-    );
-  }
-}
-
-/// «10 из 10» inside the ring.
-class _RingLabel extends StatelessWidget {
-  const new({required this.done, required this.target});
-
-  final int done;
-
-  final int target;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          '$done',
-          style: theme.textTheme.headlineLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: scheme.primary,
-          ),
-        ),
-        Text(
-          'из $target',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 }

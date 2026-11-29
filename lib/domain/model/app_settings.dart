@@ -23,6 +23,18 @@ enum SelectionLanguage { serbian, russian, random }
 /// Directions used for learning or review.
 enum DirectionMode { recognition, production, both, randomOne }
 
+/// Way to answer a closed card in learning and review.
+enum AnswerMode {
+  /// Type the answer on the keyboard.
+  typing,
+
+  /// Pick one of four options.
+  choices,
+
+  /// Recall it silently and open the card.
+  reveal,
+}
+
 /// User settings. Defaults follow `docs/product/*.md`.
 @immutable
 class AppSettings {
@@ -46,6 +58,8 @@ class AppSettings {
     this.selectedCategoryIds = defaultCategoryIds,
     this.onboardingCompleted = false,
     this.notificationsAsked = false,
+    this.gestureHintShown = false,
+    this.answerMode = AnswerMode.reveal,
   });
 
   /// Categories ticked on onboarding.
@@ -97,6 +111,14 @@ class AppSettings {
   /// The notification permission was requested once.
   final bool notificationsAsked;
 
+  /// The hint about swipes and grade buttons was shown on the first card of
+  /// a session and closed with «Понятно».
+  final bool gestureHintShown;
+
+  /// Way of answering chosen last; the next closed card starts with it.
+  /// [AnswerMode.reveal] leaves the card closed with «Показать ответ».
+  final AnswerMode answerMode;
+
   Duration get masteryThreshold => Duration(days: masteryThresholdDays);
 
   AppSettings copyWith({
@@ -119,6 +141,8 @@ class AppSettings {
     Set<String>? selectedCategoryIds,
     bool? onboardingCompleted,
     bool? notificationsAsked,
+    bool? gestureHintShown,
+    AnswerMode? answerMode,
     bool clearVoiceName = false,
     bool clearSpeechEngine = false,
   }) {
@@ -144,6 +168,8 @@ class AppSettings {
       selectedCategoryIds: selectedCategoryIds ?? this.selectedCategoryIds,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       notificationsAsked: notificationsAsked ?? this.notificationsAsked,
+      gestureHintShown: gestureHintShown ?? this.gestureHintShown,
+      answerMode: answerMode ?? this.answerMode,
     );
   }
 }

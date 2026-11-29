@@ -56,6 +56,16 @@ void main() {
     expect(settings.reviewDirection, DirectionMode.both);
   });
 
+  test('settings saved before the hint and the answer mode take defaults', () {
+    final settings = AppSettingsCodec.fromJson(const {
+      'onboardingCompleted': true,
+      'answerMode': 'dictation',
+    });
+
+    expect(settings.gestureHintShown, isFalse);
+    expect(settings.answerMode, AnswerMode.reveal);
+  });
+
   test('reads a whole-number speech rate as a double', () {
     expect(AppSettingsCodec.fromJson(const {'speechRate': 1}).speechRate, 1.0);
   });

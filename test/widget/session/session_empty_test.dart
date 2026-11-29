@@ -24,10 +24,12 @@ void main() {
         'false-friends',
       });
       expect(find.text('ponos'), findsOneWidget);
-      expect(find.text('ОТБОР · ПОРЦИЯ'), findsOneWidget);
+      expect(find.text('Отбор: выберите 1 слово, чтобы учить'), findsOneWidget);
     });
 
-    testWidgets('offers the reviews of the session', (tester) async {
+    testWidgets('offers the reviews of the session and nothing else', (
+      tester,
+    ) async {
       await pumpSession(
         tester,
         mode: SessionMode.mixed,
@@ -35,10 +37,11 @@ void main() {
       );
       expect(find.text('рука'), findsOneWidget);
 
-      await tester.tap(find.text('Новые слова · 1'));
+      await tester.tap(find.text('Новые · 1'));
       await tester.pumpAndSettle();
       await swipe(tester, SwipeSide.left);
       expect(find.text('Новых слов нет'), findsOneWidget);
+      expect(find.text('Выбрать категории'), findsNothing);
 
       await tester.tap(find.text('К повторению · 1'));
       await tester.pumpAndSettle();

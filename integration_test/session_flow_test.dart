@@ -36,17 +36,22 @@ void main() {
           ),
         );
     await tester.pumpAndSettle();
-    expect(find.text('ОТБОР · ПОРЦИЯ'), findsOneWidget);
+    expect(find.textContaining('Отбор: выберите'), findsOneWidget);
 
-    // «Начать учить» for the whole portion.
-    for (final _ in candidates) {
-      await _swipe(tester, SwipeSide.right);
+    // «Начать учить» for the whole portion, by swipe and by button.
+    for (final (index, _) in candidates.indexed) {
+      if (index.isEven) {
+        await _swipe(tester, SwipeSide.right);
+      } else {
+        await tester.tap(find.widgetWithText(FilledButton, 'Начать учить'));
+        await tester.pumpAndSettle();
+      }
     }
-    expect(find.text('ЗАУЧИВАНИЕ'), findsOneWidget);
+    expect(find.textContaining('Заучивание: запомнено 0'), findsOneWidget);
 
-    // «Показать», then «Запомнил» for every card.
-    while (find.text('Показать').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Показать'));
+    // «Показать ответ», then «Запомнил» for every card.
+    while (find.text('Показать ответ').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Показать ответ'));
       await tester.pumpAndSettle();
       await _swipe(tester, SwipeSide.left);
     }
@@ -62,6 +67,7 @@ const _settings = AppSettings(
   selectedCategoryIds: {'first-words'},
   dailyGoal: 20,
   onboardingCompleted: true,
+  gestureHintShown: true,
 );
 
 /// A store on the device databases with onboarding done and no progress or
