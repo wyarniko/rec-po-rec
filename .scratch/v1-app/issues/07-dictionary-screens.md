@@ -32,3 +32,7 @@
 ## Готово, когда
 
 `make lint`, `make test-unit` зелёные.
+
+## Comments
+
+- Реализовано и слито в `claude/multi-agent-architecture-design-f1n00d` (сборка v0.1).

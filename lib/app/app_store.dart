@@ -17,6 +17,7 @@ import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/user_content.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
+import 'package:rec_po_rec/domain/script/text_normalizer.dart';
 
 /// App-wide state shared by all screens: the dictionary as the user sees it
 /// ([catalog]), card progress, the answer log and settings.
@@ -65,10 +66,7 @@ class AppStore extends ChangeNotifier {
   Future<void> load() async {
     final (settings, catalog, progress, log, reports) = await (
       services.settings.load(),
-      WordCatalog.load(
-        dictionary: services.dictionary,
-        userContent: services.userContent,
-      ),
+      _loadCatalog(),
       services.progress.allProgress(),
       services.progress.logSince(DateTime(2000)),
       services.userContent.errorReports(),
@@ -234,17 +232,25 @@ class AppStore extends ChangeNotifier {
 
   /// Rebuilds [catalog] after the user content changed in storage.
   Future<void> reloadCatalog() async {
-    final snapshot = await UserContentSnapshot.load(services.userContent);
-    final dictionary = await (
+    _catalog = await _loadCatalog();
+    notifyListeners();
+  }
+
+  /// The catalog compares Serbian text in either script, so a duplicate
+  /// typed in Cyrillic is found too.
+  Future<WordCatalog> _loadCatalog() async {
+    final (words, categories, snapshot) = await (
       services.dictionary.words(),
       services.dictionary.categories(),
+      UserContentSnapshot.load(services.userContent),
     ).wait;
-    _catalog = WordCatalog(
-      builtInWords: dictionary.$1,
-      builtInCategories: dictionary.$2,
+
+    return WordCatalog(
+      builtInWords: words,
+      builtInCategories: categories,
       userContent: snapshot,
+      normalize: TextNormalizer.serbianKey,
     );
-    notifyListeners();
   }
 
   int get _extraPortionsToday =>

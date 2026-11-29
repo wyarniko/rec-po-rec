@@ -28,3 +28,7 @@
 ## Готово, когда
 
 Всё покрыто unit-тестами (таблицы случаев), `make lint` и `make test-unit` зелёные. В отчёте — публичный API с сигнатурами.
+
+## Comments
+
+- Реализовано и слито в `claude/multi-agent-architecture-design-f1n00d` (сборка v0.1).

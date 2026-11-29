@@ -50,9 +50,13 @@ class _OpenSearch extends StatelessWidget {
             spacing: 12,
             children: [
               Icon(Icons.search, color: muted),
-              Text(
-                DictionarySearchBar.hint,
-                style: theme.textTheme.bodyLarge?.copyWith(color: muted),
+              Expanded(
+                child: Text(
+                  DictionarySearchBar.hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge?.copyWith(color: muted),
+                ),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
@@ -27,6 +28,10 @@ class RecPoRecApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           debugShowCheckedModeBanner: false,
+          // The interface is Russian only (docs/product/overview.md).
+          locale: const Locale('ru'),
+          supportedLocales: const [Locale('ru')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const AppShell(),
         ),
       ),
