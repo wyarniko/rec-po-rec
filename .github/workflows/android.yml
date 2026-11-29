@@ -5,8 +5,10 @@ on:
     branches: [main, 'claude/**']
   pull_request:
 
+# A newer push cancels the run of an older one, except runs that publish a
+# release: they get a group of their own and always finish.
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[release]') && github.sha || 'latest' }}
   cancel-in-progress: true
 
 env:
