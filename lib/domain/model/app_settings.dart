@@ -41,6 +41,8 @@ class AppSettings {
     this.autoSpeak = false,
     this.speechRate = 0.5,
     this.voiceName,
+    this.speechEngine,
+    this.russianVoiceFallback = false,
     this.selectedCategoryIds = defaultCategoryIds,
     this.onboardingCompleted = false,
     this.notificationsAsked = false,
@@ -80,6 +82,14 @@ class AppSettings {
   /// Text-to-speech voice; `null` for the engine default.
   final String? voiceName;
 
+  /// Speech engine (an Android package); `null` for the first engine with a
+  /// Serbian voice.
+  final String? speechEngine;
+
+  /// Read Serbian text with a Russian voice when no engine has a Serbian
+  /// one; the pronunciation is approximate.
+  final bool russianVoiceFallback;
+
   final Set<String> selectedCategoryIds;
 
   final bool onboardingCompleted;
@@ -104,10 +114,13 @@ class AppSettings {
     bool? autoSpeak,
     double? speechRate,
     String? voiceName,
+    String? speechEngine,
+    bool? russianVoiceFallback,
     Set<String>? selectedCategoryIds,
     bool? onboardingCompleted,
     bool? notificationsAsked,
     bool clearVoiceName = false,
+    bool clearSpeechEngine = false,
   }) {
     return AppSettings(
       script: script ?? this.script,
@@ -124,6 +137,10 @@ class AppSettings {
       autoSpeak: autoSpeak ?? this.autoSpeak,
       speechRate: speechRate ?? this.speechRate,
       voiceName: clearVoiceName ? null : voiceName ?? this.voiceName,
+      speechEngine: clearSpeechEngine
+          ? null
+          : speechEngine ?? this.speechEngine,
+      russianVoiceFallback: russianVoiceFallback ?? this.russianVoiceFallback,
       selectedCategoryIds: selectedCategoryIds ?? this.selectedCategoryIds,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       notificationsAsked: notificationsAsked ?? this.notificationsAsked,

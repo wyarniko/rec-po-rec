@@ -1,0 +1,95 @@
+import 'package:flutter/services.dart';
+import 'package:rec_po_rec/app/speech_platform.dart';
+import 'package:rec_po_rec/app/speech_voice.dart';
+
+const google = 'com.google.android.tts';
+const rhVoice = 'com.github.olga_yakovleva.rhvoice.android';
+const other = 'com.example.tts';
+
+const serbianVoice = SpeechVoice(name: 'sr-test-voice', locale: 'sr-RS');
+const latinVoice = SpeechVoice(name: 'sr-latn-voice', locale: 'sr-Latn-RS');
+const russianVoice = SpeechVoice(name: 'ru-test-voice', locale: 'ru-RU');
+
+/// A [SpeechPlatform] over fake engines that records what it is asked to do.
+class FakeSpeechPlatform implements SpeechPlatform {
+  new(this.installed, {this.defaultName}) : current = defaultName;
+
+  final Map<String, FakeEngine> installed;
+
+  final String? defaultName;
+
+  /// The engine in use.
+  String? current;
+
+  /// Calls other than queries, in order.
+  final calls = <String>[];
+
+  /// Engines started with [useEngine], in order.
+  final started = <String>[];
+
+  bool failSpeaking = false;
+
+  bool failListing = false;
+
+  FakeEngine get _engine => installed[current] ?? FakeEngine();
+
+  @override
+  Future<List<String>> engines() async {
+    if (failListing) throw PlatformException(code: 'getEngines');
+
+    return installed.keys.toList();
+  }
+
+  @override
+  Future<String?> defaultEngine() async => defaultName;
+
+  @override
+  Future<void> useEngine(String engine) async {
+    started.add(engine);
+    current = null;
+    if (installed[engine]?.broken ?? true) {
+      throw PlatformException(code: 'TtsError');
+    }
+    current = engine;
+  }
+
+  @override
+  Future<bool> isLanguageAvailable(String language) async =>
+      _engine.languages.contains(language);
+
+  @override
+  Future<List<SpeechVoice>> voices() async => _engine.voices;
+
+  @override
+  Future<void> setLanguage(String language) async =>
+      calls.add('language $language');
+
+  @override
+  Future<void> setVoice(SpeechVoice voice) async =>
+      calls.add('voice ${voice.name}');
+
+  @override
+  Future<void> setRate(double rate) async => calls.add('rate $rate');
+
+  @override
+  Future<void> speak(String text) async {
+    if (failSpeaking) throw PlatformException(code: 'speak');
+    calls.add('speak $text on $current');
+  }
+
+  @override
+  Future<void> stop() async => calls.add('stop');
+}
+
+/// What one fake engine speaks.
+class FakeEngine {
+  new({this.languages = const {}, this.voices = const [], this.broken = false});
+
+  /// Language tags for which `isLanguageAvailable` is true.
+  Set<String> languages;
+
+  List<SpeechVoice> voices;
+
+  /// Fails to start.
+  bool broken;
+}

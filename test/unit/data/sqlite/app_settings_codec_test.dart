@@ -18,11 +18,12 @@ void main() {
     );
   });
 
-  test('leaves out a missing voice', () {
-    expect(
-      AppSettingsCodec.toJson(const AppSettings()),
-      isNot(contains('voiceName')),
-    );
+  test('leaves out a missing voice and speech engine', () {
+    final json = AppSettingsCodec.toJson(const AppSettings());
+
+    expect(json, isNot(contains('voiceName')));
+    expect(json, isNot(contains('speechEngine')));
+    expect(json['russianVoiceFallback'], isFalse);
   });
 
   test('an empty map gives the defaults', () {
@@ -40,6 +41,8 @@ void main() {
       'dailyGoal': 12.5,
       'selectedCategoryIds': 'first-words',
       'voiceName': 7,
+      'speechEngine': false,
+      'russianVoiceFallback': 'on',
       'reviewDirection': 'both',
     });
 
@@ -48,6 +51,8 @@ void main() {
     expect(settings.dailyGoal, 10);
     expect(settings.selectedCategoryIds, AppSettings.defaultCategoryIds);
     expect(settings.voiceName, isNull);
+    expect(settings.speechEngine, isNull);
+    expect(settings.russianVoiceFallback, isFalse);
     expect(settings.reviewDirection, DirectionMode.both);
   });
 

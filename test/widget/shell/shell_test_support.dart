@@ -24,7 +24,7 @@ class FixedClock implements Clock {
 }
 
 /// Speech with one Serbian voice that remembers what it was asked to say.
-class RecordingSpeech extends ChangeNotifier implements SpeechService {
+class RecordingSpeech extends SilentSpeechService {
   final spoken = <String>[];
 
   @override
