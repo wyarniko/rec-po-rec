@@ -1,13 +1,1014 @@
 id	serbian	lexicon	categories	pair	false_friend	image	image_source	text_source	note
-voda	voda	voda	first-words			assets/images/words/voda.jpg	Wikimedia Commons, Glass of water ouside.jpg, Kurt Kaiser, CC0		
-ruka	ruka	ruka	first-words			assets/images/words/ruka.jpg	Wikimedia Commons, Left Hand of a Female Human.png, Lezlie Rewatch, CC0		
-injekcija	injekcija	injekcija	first-words			assets/images/words/injekcija.jpg	Wikimedia Commons, Syringe medicine.jpg, Pixabay, CC0		
-dobar-dan	Dobar dan	dobar-dan	greetings						
-pisati	pisati	pisati	basic-verbs	napisati		assets/images/words/pisati.jpg	Wikimedia Commons, Writing-1209121 1920.jpg, Free-Photos, CC0		
-napisati	napisati	napisati	basic-verbs	pisati		assets/images/words/napisati.jpg	Wikimedia Commons, Man writing on paper (Unsplash).jpg, Olu Eletu flenjoore, CC0		
-ponos	ponos	ponos	false-friends		yes				
-slovo	slovo	slovo	false-friends		yes	assets/images/words/slovo.jpg	Wikimedia Commons, Alphabet pasta.jpg, Popo le Chien, CC0		
-stolica	stolica	stolica	false-friends		yes				
+biti-verb	biti	biti-verb	basic-verbs,first-words						субтитры #1
+da-conjunction	da	da-conjunction	connectors						субтитры #2
+da-particle	da	da-particle	connectors,first-words						субтитры #2
+se-pronoun	se	se-pronoun	pronouns						нет в частотах субтитров; место в порядке задано вручную
+sebe	sebe	sebe	pronouns						субтитры #3
+ne-particle	ne	ne-particle	connectors,first-words						субтитры #4
+taj	taj	taj	pronouns						субтитры #5
+ja-pronoun	ja	ja-pronoun	pronouns,first-words						субтитры #6
+i	i	i	connectors						субтитры #7
+u	u	u	connectors						субтитры #8
+što-pronoun	što	što-pronoun	pronouns						субтитры #9
+on	on	on	pronouns						субтитры #10
+ona	ona	ona	pronouns						нет в частотах субтитров; место в порядке задано вручную
+ti-pronoun	ti	ti-pronoun	pronouns,first-words						субтитры #11
+hteti	hteti	hteti	basic-verbs,first-words						субтитры #12
+na-preposition	na	na-preposition	connectors						субтитры #13
+moći	moći	moći	basic-verbs,first-words						субтитры #14
+sa	sa	sa	connectors						субтитры #15
+za	za	za	connectors						субтитры #16
+ovaj-pronoun	ovaj	ovaj-pronoun	pronouns						субтитры #17
+li	li	li	connectors						субтитры #18
+znati	znati	znati	basic-verbs,first-words						субтитры #19
+imati	imati	imati	basic-verbs,first-words						субтитры #20
+mi-pronoun	mi	mi-pronoun	pronouns						субтитры #21
+ali	ali	ali	connectors						субтитры #22
+vi	vi	vi	pronouns						субтитры #23
+moj	moj	moj	pronouns						субтитры #24
+koji	koji	koji	pronouns						субтитры #25
+misliti	misliti	misliti	basic-verbs						субтитры #26
+samo-particle	samo	samo-particle	connectors						субтитры #27
+sav	sav	sav	pronouns						субтитры #28
+od	od	od	connectors						субтитры #29
+ko	ko	ko	pronouns,first-words						нет в частотах субтитров; место в порядке задано вручную; пометки Викисловаря: Bosnia, Serbia
+a-conjunction	a	a-conjunction	connectors						субтитры #30
+reći	reći	reći	basic-verbs						субтитры #31
+morati	morati	morati	basic-verbs						субтитры #32
+kako-adverb	kako	kako-adverb	connectors,first-words						субтитры #33
+dobro-adverb	dobro	dobro-adverb	connectors,first-words						субтитры #34
+o	o	o	connectors						субтитры #35
+videti	videti	videti	basic-verbs						субтитры #36
+oni	oni	oni	pronouns						субтитры #37
+ići	ići	ići	basic-verbs,first-words						субтитры #38
+ako	ako	ako	connectors						субтитры #39
+ne-znam	Ne znam.		conversation,first-words					Tatoeba #3243810 (neron)	перевод Tatoeba: «Я не знаю.»; все слова — формы лексикона; тот же текст в Tatoeba #14133489
+trebati	trebati	trebati	basic-verbs						субтитры #40
+kao-conjunction	kao	kao-conjunction	connectors						субтитры #41
+želeti	želeti	želeti	basic-verbs						субтитры #42
+ovde	ovde	ovde	connectors,first-words						субтитры #43
+raditi	raditi	raditi	basic-verbs,work-study	uraditi					субтитры #45; пара: Викисловарь
+tvoj	tvoj	tvoj	pronouns						субтитры #46
+ljudi	ljudi	ljudi	people-family						нет в частотах субтитров; место в порядке задано вручную
+čovek	čovek	čovek	people-family,first-words						субтитры #47
+jedan	jedan	jedan	numbers-time,first-words						субтитры #48
+neki	neki	neki	pronouns						субтитры #49
+mnogo	mnogo	mnogo	connectors						субтитры #50
+pa-conjunction	pa	pa-conjunction	connectors						субтитры #51
+dobar	dobar	dobar	qualities						субтитры #52
+svoj	svoj	svoj	pronouns						субтитры #53
+nemati	nemati	nemati	basic-verbs						субтитры #54
+nešto-pronoun	nešto	nešto-pronoun	pronouns						субтитры #55
+zašto-adverb	zašto	zašto-adverb	connectors						субтитры #57
+red	red	red	documents-bank						субтитры #58
+još	još	još	time						субтитры #59
+dobar-dan	Dobar dan	dobar-dan	greetings						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #3314350, #5651247, #8830509
+kazati	kazati	kazati	basic-verbs						субтитры #60
+gde-adverb	gde	gde-adverb	connectors,first-words						субтитры #61
+kad-adverb	kad	kad-adverb	time						субтитры #62
+hvala-interjection	hvala	hvala-interjection	greetings,first-words						субтитры #63
+doći	doći	doći	basic-verbs	dolaziti					субтитры #65; пара: Викисловарь
+iz	iz	iz	connectors						субтитры #66
+dati	dati	dati	basic-verbs						субтитры #67
+ili	ili	ili	connectors						субтитры #68
+možda	možda	možda	connectors						субтитры #69
+onaj	onaj	onaj	pronouns						субтитры #70
+sada	sada	sada	time,first-words						субтитры #71
+onda-adverb	onda	onda-adverb	time						субтитры #72
+vreme	vreme	vreme	time,weather-nature						субтитры #73
+malo	malo	malo	connectors						субтитры #74
+u-redu-je	U redu je.		conversation					Tatoeba #2263887 (Ninche)	Tatoeba, англ.: «It's OK.»; все слова — формы лексикона
+do-preposition	do	do-preposition	connectors						субтитры #76
+stvar	stvar	stvar	common-nouns						субтитры #77
+dan	dan	dan	time,first-words						субтитры #78
+ništa	ništa	ništa	pronouns						субтитры #79
+kako-si	Kako si	kako-si	greetings,conversation						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #1076696, #3478064
+prvi	prvi	prvi	numbers-time						субтитры #134
+uraditi	uraditi	uraditi	basic-verbs	raditi					субтитры #82; пара: Викисловарь
+sam	sam	sam	qualities						субтитры #83
+molim	Molim.		greetings,first-words					Wikivoyage: Serbian phrasebook	Викигид: «Please.»; все слова — формы лексикона
+moliti	moliti	moliti	basic-verbs						субтитры #84
+naš	naš	naš	pronouns						субтитры #85
+godina	godina	godina	time						субтитры #86
+put-noun	put	put-noun	city-transport						субтитры #87
+hajde	hajde	hajde	connectors						субтитры #88
+vaš-pronoun	vaš	vaš-pronoun	pronouns						субтитры #89
+dobro-jutro	Dobro jutro	dobro-jutro	greetings						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #3384118, #8842134
+tamo	tamo	tamo	connectors,first-words						субтитры #92
+zbog	zbog	zbog	connectors						субтитры #93
+otići	otići	otići	basic-verbs	odlaziti					субтитры #94; пара: Викисловарь
+pre-preposition	pre	pre-preposition	connectors						субтитры #95
+vratiti	vratiti	vratiti	common-verbs						субтитры #96
+posao	posao	posao	work-study,first-words						субтитры #97
+njegov	njegov	njegov	pronouns						субтитры #99
+kako-ste	Kako ste	kako-ste	greetings,conversation						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #400925, #516862
+velik	velik	velik	qualities						субтитры #100
+uvek	uvek	uvek	time						субтитры #101
+hej	hej	hej	greetings						субтитры #103
+život	život	život	common-nouns,false-friends		yes				субтитры #104
+dobro-hvala	Dobro, hvala.		greetings,conversation					Wikivoyage: Serbian phrasebook	Викигид: «Well, thanks.»; все слова — формы лексикона
+naći	naći	naći	basic-verbs						субтитры #105
+čuti	čuti	čuti	basic-verbs						субтитры #106
+jer	jer	jer	connectors						субтитры #108
+stvarno	stvarno	stvarno	connectors						субтитры #109
+po-preposition	po	po-preposition	connectors						субтитры #110
+zato	zato	zato	connectors						субтитры #111
+kuća	kuća	kuća	home-rent,first-words						субтитры #112
+baš-adverb	baš	baš-adverb	connectors						субтитры #113
+zvati	zvati	zvati	basic-verbs	pozvati					субтитры #114; пара: вручную
+izgledati	izgledati	izgledati	common-verbs						субтитры #115
+verovati	verovati	verovati	common-verbs						субтитры #116
+žena	žena	žena	people-family,first-words						субтитры #117
+koliko	koliko	koliko	connectors,first-words						субтитры #118
+čekati	čekati	čekati	basic-verbs	sačekati					субтитры #119; пара: вручную
+molim-vas	Molim vas.		greetings					Tatoeba #8876791 (Lebad)	все слова — формы лексикона
+šta-je-ovo	Šta je ovo?		conversation					Tatoeba #468730 (FeuDRenais)	перевод Tatoeba: «Что это?»; все слова — формы лексикона; тот же текст в Tatoeba #3384176
+već-adverb	već	već-adverb	time						субтитры #120
+dva	dva	dva	numbers-time,first-words						субтитры #121
+gospodin	gospodin	gospodin	people-family						субтитры #122
+svaki	svaki	svaki	pronouns						субтитры #123
+pričati	pričati	pričati	basic-verbs						субтитры #124
+nego	nego	nego	connectors						субтитры #125
+dok-conjunction	dok	dok-conjunction	connectors						субтитры #126
+dobiti	dobiti	dobiti	common-verbs	dobijati					субтитры #127; пара: Викисловарь
+deca	deca	deca	people-family						нет в частотах субтитров; место в порядке задано вручную
+dete	dete	dete	people-family,first-words						субтитры #128
+bez-preposition	bez	bez-preposition	connectors						субтитры #129
+hvala-lepo	Hvala lepo!		greetings					Tatoeba #6369107 (astru)	перевод Tatoeba: «Большое спасибо!»; все слова — формы лексикона
+naravno	naravno	naravno	connectors						субтитры #130
+uzeti	uzeti	uzeti	basic-verbs	uzimati					субтитры #131; пара: Викисловарь
+mesto-noun	mesto	mesto-noun	common-nouns						субтитры #132
+otac	otac	otac	people-family						субтитры #133
+drugi	drugi	drugi	numbers-time						субтитры #80
+niko	niko	niko	pronouns						нет в частотах субтитров; место в порядке задано вручную
+kakav	kakav	kakav	pronouns						субтитры #136
+mali	mali	mali	qualities						субтитры #137
+govoriti	govoriti	govoriti	basic-verbs						субтитры #138
+značiti	značiti	značiti	common-verbs						субтитры #139
+pomoći	pomoći	pomoći	basic-verbs	pomagati					субтитры #141; пара: вручную
+tražiti	tražiti	tražiti	basic-verbs						субтитры #142
+gledati	gledati	gledati	basic-verbs	pogledati					субтитры #143; пара: вручную
+kod-preposition	kod	kod-preposition	connectors,false-friends		yes				субтитры #144
+prijatelj	prijatelj	prijatelj	people-family,first-words						субтитры #145
+nov	nov	nov	qualities						субтитры #146
+stati	stati	stati	common-verbs						субтитры #147
+oko-noun	oko	oko-noun	body-health						субтитры #148
+oko-preposition	oko	oko-preposition	connectors						субтитры #148
+izviniti	izviniti	izviniti	common-verbs						субтитры #149; пометки Викисловаря: Bosnia, Montenegro, Serbia
+dobro-veče	Dobro veče	dobro-veče	greetings						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #5003682
+izvinite	izvinite	izvinite	greetings						нет в частотах субтитров; место в порядке задано вручную
+ono	ono	ono	pronouns						субтитры #6198
+pitati-verb	pitati	pitati-verb	basic-verbs,false-friends		yes				субтитры #150
+mama	mama	mama	people-family						субтитры #151
+žao-mi-je	Žao mi je.		greetings					Wikivoyage: Serbian phrasebook	Викигид: «I'm sorry. (if it isn't speaker's fault, e.g. if you hear bad news)»; все слова — формы лексикона; тот же текст в Tatoeba #3382610
+nikad	nikad	nikad	time						субтитры #153
+tata	tata	tata	people-family						субтитры #154
+izvini	Izvini!		greetings					Tatoeba #8851476 (Lebad)	Tatoeba, англ.: «Pardon me!»; все слова — формы лексикона; тот же текст в Tatoeba #5003566, #8876805
+siguran	siguran	siguran	qualities						субтитры #155
+ne-razumem	Ne razumem.		conversation,first-words					Wikivoyage: Serbian phrasebook	Викигид: «I don't understand.»; все слова — формы лексикона; тот же текст в Tatoeba #3242664, #6369065
+razumeti	razumeti	razumeti	basic-verbs						субтитры #156
+pravo-adverb	pravo	pravo-adverb	city-transport,false-friends		yes				субтитры #157
+pravo-noun	pravo	pravo-noun	common-nouns						субтитры #157
+nema-problema	Nema problema.		conversation					Tatoeba #6535602 (Lebad)	Tatoeba, англ.: «No problem.»; все слова — формы лексикона; тот же текст в Tatoeba #8830504
+problem	problem	problem	common-nouns						субтитры #158
+pogledati	pogledati	pogledati	basic-verbs	gledati					субтитры #159; пара: вручную
+laku-noć	Laku noć	laku-noć	greetings						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #1714768, #3392020, #5003553
+slušati	slušati	slušati	basic-verbs						субтитры #160
+živeti	živeti	živeti	basic-verbs						субтитры #161
+svet-noun	svet	svet-noun	common-nouns						субтитры #162
+ostati	ostati	ostati	common-verbs	ostajati					субтитры #163; пара: вручную
+devojka	devojka	devojka	people-family						субтитры #164
+ime	ime	ime	documents-bank,first-words						субтитры #165
+postojati	postojati	postojati	common-verbs						субтитры #166
+ostaviti	ostaviti	ostaviti	common-verbs						субтитры #167
+napraviti	napraviti	napraviti	common-verbs	praviti					субтитры #168; пара: вручную
+novac	novac	novac	shop-money,first-words						субтитры #169
+momak	momak	momak	people-family						субтитры #170
+ruka	ruka	ruka	first-words,body-health			assets/images/words/ruka.jpg	Wikimedia Commons, Left Hand of a Female Human.png, Lezlie Rewatch, CC0		субтитры #172
+majka	majka	majka	people-family						субтитры #173
+kako-se-zoveš	Kako se zoveš?		conversation					Tatoeba #4308102 (Lebad)	перевод Tatoeba: «Как тебя зовут?»; все слова — формы лексикона; тот же текст в Tatoeba #5944887
+dolaziti	dolaziti	dolaziti	basic-verbs	doći					субтитры #175; пара: Викисловарь
+sat-noun	sat	sat-noun	time						субтитры #176
+sat-noun-2	sat	sat-noun-2	time						субтитры #176
+njen	njen	njen	pronouns						субтитры #177
+pustiti	pustiti	pustiti	common-verbs						субтитры #178
+osećati	osećati	osećati	common-verbs						субтитры #179
+kako-se-zovete	Kako se zovete?		conversation					Wikivoyage: Serbian phrasebook	Викигид: «What is your name?»; все слова — формы лексикона; тот же текст в Tatoeba #476824
+evo	evo	evo	connectors						субтитры #181
+danas	danas	danas	time,first-words						субтитры #182
+star	star	star	qualities						субтитры #183
+desiti	desiti	desiti	common-verbs						субтитры #187
+daleko	daleko	daleko	connectors,city-transport						субтитры #188
+početi	početi	početi	basic-verbs	počinjati					субтитры #189; пара: вручную
+brinuti	brinuti	brinuti	common-verbs						субтитры #190
+odmah	odmah	odmah	time						субтитры #191
+noć	noć	noć	time						субтитры #193
+lep	lep	lep	qualities						субтитры #197
+držati	držati	držati	common-verbs						субтитры #198
+završiti	završiti	završiti	basic-verbs	završavati					субтитры #199; пара: Викисловарь
+izvolite	Izvolite.		greetings,shop-money,cafe					Tatoeba #6368924 (astru)	перевод Tatoeba: «Пожалуйста.»; нет среди форм лексикона: izvolite; есть в srLex: izvolite (izvoleti)
+tri	tri	tri	numbers-time,first-words						субтитры #200
+koliko-je-sati	Koliko je sati?		time					Tatoeba #3243720 (neron)	перевод Tatoeba: «Который час?»; все слова — формы лексикона
+zdravo-interjection	zdravo	zdravo-interjection	greetings						субтитры #201
+loš	loš	loš	qualities						субтитры #202
+sin-noun	sin	sin-noun	people-family						субтитры #204
+imam-pitanje	Imam pitanje	imam-pitanje	conversation						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #3424927, #5248269
+pitanje	pitanje	pitanje	common-nouns						субтитры #207
+izgubiti	izgubiti	izgubiti	common-verbs,help	gubiti					субтитры #208; пара: вручную
+prestati	prestati	prestati	common-verbs						субтитры #209
+pomoć	pomoć	pomoć	help,doctor						субтитры #210
+treba-mi-pomoć	Treba mi pomoć.		help					Wikivoyage: Serbian phrasebook	Викигид: «I need your help.»; все слова — формы лексикона; тот же текст в Tatoeba #8888774, #12395405
+isti	isti	isti	qualities						субтитры #211
+kraj-noun	kraj	kraj-noun	common-nouns						субтитры #212
+zaboraviti	zaboraviti	zaboraviti	common-verbs						субтитры #213
+takav	takav	takav	pronouns						субтитры #214
+zemlja	zemlja	zemlja	city-transport						субтитры #215
+opet	opet	opet	time						субтитры #216
+deo	deo	deo	common-nouns						субтитры #218; пометки Викисловаря: Bosnia, Serbia
+spreman	spreman	spreman	qualities						субтитры #219
+istina	istina	istina	common-nouns						субтитры #220
+nadati	nadati	nadati	common-verbs						субтитры #221
+soba	soba	soba	home-rent						субтитры #222
+glava	glava	glava	body-health						субтитры #223
+grad-noun	grad	grad-noun	city-transport,first-words						субтитры #225
+voleti	voleti	voleti	basic-verbs						субтитры #227
+način	način	način	common-nouns						субтитры #228
+ući	ući	ući	common-verbs						субтитры #230
+brzo	brzo	brzo	connectors						субтитры #231
+lepo	lepo	lepo	connectors						субтитры #232
+igrati	igrati	igrati	common-verbs						субтитры #233
+posle-preposition	posle	posle-preposition	connectors						субтитры #234
+jako	jako	jako	connectors						субтитры #235
+sigurno	sigurno	sigurno	connectors						субтитры #237
+sutra-adverb	sutra	sutra-adverb	time,first-words						субтитры #239
+mesec	mesec	mesec	time						субтитры #241
+stići	stići	stići	common-verbs,city-transport						субтитры #242
+poslati	poslati	poslati	common-verbs	slati					субтитры #243; пара: вручную
+staviti	staviti	staviti	common-verbs						субтитры #245
+zajedno	zajedno	zajedno	connectors						субтитры #247
+pokušati	pokušati	pokušati	common-verbs,false-friends		yes				субтитры #248
+poslednji	poslednji	poslednji	qualities						субтитры #249
+nema-na-čemu	Nema na čemu.		greetings					Tatoeba #399224 (FeuDRenais)	перевод Tatoeba: «Пожалуйста.»; все слова — формы лексикона
+doneti	doneti	doneti	common-verbs						субтитры #250
+puno	puno	puno	connectors						субтитры #251
+priča	priča	priča	common-nouns						субтитры #252
+kasno	kasno	kasno	time						субтитры #254
+upoznati	upoznati	upoznati	common-verbs						субтитры #255
+dosta	dosta	dosta	connectors						субтитры #256
+važan	važan	važan	qualities						субтитры #257
+reč	reč	reč	work-study,false-friends		yes				субтитры #259
+vidimo-se	Vidimo se!		greetings					Tatoeba #6369112 (astru)	перевод Tatoeba: «До встречи!»; все слова — формы лексикона; тот же текст в Tatoeba #3265451, #8830519
+sviđati	sviđati	sviđati	common-verbs	svideti					субтитры #261; пара: вручную
+pozvati	pozvati	pozvati	basic-verbs	zvati					субтитры #263; пара: вручную
+izaći	izaći	izaći	common-verbs	izlaziti					субтитры #264; пара: Викисловарь
+njihov	njihov	njihov	pronouns						субтитры #265
+nositi	nositi	nositi	common-verbs						субтитры #267
+potreban	potreban	potreban	qualities						субтитры #268
+porodica	porodica	porodica	people-family						субтитры #269
+auto	auto	auto	city-transport						субтитры #270
+koristiti	koristiti	koristiti	common-verbs						субтитры #271
+vrlo	vrlo	vrlo	connectors						субтитры #272
+proći	proći	proći	common-verbs						субтитры #273
+strana	strana	strana	common-nouns,false-friends		yes				субтитры #274
+pokazati	pokazati	pokazati	common-verbs	pokazivati					субтитры #275; пара: Викисловарь
+dugo	dugo	dugo	time						субтитры #278
+drag	drag	drag	qualities						субтитры #279
+par	par	par	numbers-time						субтитры #280
+oprostiti	oprostiti	oprostiti	common-verbs						субтитры #281
+pod-noun	pod	pod-noun	home-rent						субтитры #282
+pod-preposition	pod	pod-preposition	connectors						субтитры #282
+spavati	spavati	spavati	basic-verbs						субтитры #284
+krenuti	krenuti	krenuti	common-verbs						субтитры #288
+samo-trenutak-molim	Samo trenutak, molim.		conversation					Tatoeba #4292433 (Lebad)	Tatoeba, англ.: «Just one moment, please.»; все слова — формы лексикона
+trenutak	trenutak	trenutak	time						субтитры #290
+policija	policija	policija	help,documents-bank						субтитры #291
+zovite-policiju	Zovite policiju!		help					Wikivoyage: Serbian phrasebook	Викигид: «Call the police!»; все слова — формы лексикона
+srce	srce	srce	body-health						субтитры #292
+ljubav	ljubav	ljubav	common-nouns						субтитры #293
+nekoliko	nekoliko	nekoliko	numbers-time						субтитры #294
+otvoriti	otvoriti	otvoriti	basic-verbs	otvarati					субтитры #295; пара: вручную
+ponedeljak	ponedeljak	ponedeljak	time						субтитры #1757
+buditi	buditi	buditi	common-verbs	probuditi					субтитры #298; пара: вручную
+drago-mi-je	Drago mi je.		greetings,conversation					Wikivoyage: Serbian phrasebook	Викигид: «Pleased to meet you.»; все слова — формы лексикона; тот же текст в Tatoeba #4999276, #11054682
+dobro-došli	Dobro došli!		greetings					Tatoeba #8852064 (Lebad)	перевод Tatoeba: «Добро пожаловать!»; все слова — формы лексикона; тот же текст в Tatoeba #2332062, #8844333
+koliko-dugo	Koliko dugo	koliko-dugo	time						фраза из en.wiktionary; все слова — формы лексикона
+ceo	ceo	ceo	qualities						нет в частотах субтитров; место в порядке задано вручную
+škola	škola	škola	work-study,city-transport						субтитры #300
+previše	previše	previše	connectors						субтитры #302
+doktor	doktor	doktor	doctor						субтитры #303
+treba-mi-doktor	Treba mi doktor.		doctor					Wikivoyage: Serbian phrasebook	Викигид: «I need a doctor.»; все слова — формы лексикона
+večeras	večeras	večeras	time						субтитры #304
+broj	broj	broj	documents-bank						субтитры #305
+brat	brat	brat	people-family						субтитры #312
+sestra	sestra	sestra	people-family						субтитры #313
+zdrav	zdrav	zdrav	qualities,doctor						субтитры #314
+jesti	jesti	jesti	basic-verbs	pojesti					субтитры #315; пара: Викисловарь
+ideja	ideja	ideja	common-nouns						субтитры #316
+sledeći	sledeći	sledeći	qualities						субтитры #319
+koliko-imaš-godina	Koliko imaš godina?		conversation,numbers-time					Tatoeba #5944876 (dzoja)	перевод Tatoeba: «Сколько тебе лет?»; все слова — формы лексикона; тот же текст в Tatoeba #5944877
+dole-adverb	dole	dole-adverb	connectors						субтитры #320
+voda	voda	voda	first-words,food-shop,cafe,home-rent			assets/images/words/voda.jpg	Wikimedia Commons, Glass of water ouside.jpg, Kurt Kaiser, CC0		субтитры #321
+kupiti-verb	kupiti	kupiti-verb	basic-verbs,shop-money	kupovati					субтитры #322; пара: вручную
+vrata	vrata	vrata	home-rent						субтитры #323
+nastaviti	nastaviti	nastaviti	common-verbs						субтитры #325
+telo	telo	telo	body-health						субтитры #326
+reka	reka	reka	weather-nature						субтитры #327
+razlog	razlog	razlog	common-nouns						субтитры #329
+srećan	srećan	srećan	qualities						субтитры #331; пометки Викисловаря: Serbia
+poznavati	poznavati	poznavati	common-verbs						субтитры #332
+ćao	ćao	ćao	greetings						субтитры #335; пометки Викисловаря: informal
+slika	slika	slika	common-nouns						субтитры #338
+osoba	osoba	osoba	people-family						субтитры #339
+lice	lice	lice	body-health						субтитры #340
+paziti	paziti	paziti	common-verbs						субтитры #341
+promeniti	promeniti	promeniti	common-verbs	menjati					субтитры #345; пара: вручную
+platiti	platiti	platiti	basic-verbs,shop-money	plaćati					субтитры #346; пара: вручную
+mlad	mlad	mlad	qualities						субтитры #347
+gde-vi-živite	Gde vi živite?		conversation,home-rent					Tatoeba #1312278 (Dimitrije)	перевод Tatoeba: «Где вы живёте?»; все слова — формы лексикона
+takođe	takođe	takođe	connectors						нет в частотах субтитров; место в порядке задано вручную; пометки Викисловаря: Serbia
+nazvati	nazvati	nazvati	common-verbs						субтитры #353
+verovatno	verovatno	verovatno	connectors						субтитры #355; пометки Викисловаря: Serbia
+dozvoliti	dozvoliti	dozvoliti	common-verbs						субтитры #357
+krv	krv	krv	body-health,doctor						субтитры #358
+muškarac	muškarac	muškarac	people-family						субтитры #359
+jutro	jutro	jutro	time						субтитры #362
+čudan	čudan	čudan	qualities,false-friends		yes				субтитры #363
+pisati	pisati	pisati	basic-verbs	napisati		assets/images/words/pisati.jpg	Wikimedia Commons, Writing-1209121 1920.jpg, Free-Photos, CC0		субтитры #365; пара: вручную
+četiri	četiri	četiri	numbers-time						субтитры #510
+knjiga	knjiga	knjiga	work-study						субтитры #368
+odlaziti	odlaziti	odlaziti	basic-verbs	otići					субтитры #373; пара: Викисловарь
+glup	glup	glup	qualities						субтитры #376
+pas-noun	pas	pas-noun	weather-nature						субтитры #378
+živ	živ	živ	qualities						субтитры #379
+bojati-verb	bojati	bojati-verb	common-verbs						субтитры #381
+film	film	film	common-nouns						субтитры #382
+briga	briga	briga	common-nouns						субтитры #383
+naučiti	naučiti	naučiti	basic-verbs,work-study	učiti					субтитры #384; пара: вручную
+noga	noga	noga	body-health						субтитры #386
+proveriti	proveriti	proveriti	common-verbs						субтитры #387
+praviti	praviti	praviti	common-verbs,false-friends	napraviti	yes				субтитры #388; пара: вручную
+voziti	voziti	voziti	common-verbs,city-transport						субтитры #389
+gospođa	gospođa	gospođa	people-family						субтитры #391
+rano	rano	rano	time						субтитры #395
+telefon	telefon	telefon	work-study						субтитры #397
+hrana	hrana	hrana	food-shop						субтитры #398
+smeti	smeti	smeti	common-verbs						субтитры #399
+srećno	Srećno!		greetings					Tatoeba #8888711 (Lebad)	все слова — формы лексикона; тот же текст в Tatoeba #5003608
+ne-govorim-srpski	Ne govorim srpski.		conversation					Wikivoyage: Serbian phrasebook	Викигид: «I can't speak Serbian.»; все слова — формы лексикона
+koliko-ovo-košta	Koliko ovo košta?		shop-money					Wikivoyage: Serbian phrasebook	Викигид: «How much is this?»; все слова — формы лексикона; тот же текст в Tatoeba #8906746
+sreća	sreća	sreća	common-nouns						субтитры #400
+gore-adverb	gore	gore-adverb	connectors,false-friends		yes				субтитры #9631
+veče	veče	veče	time						нет в частотах субтитров; место в порядке задано вручную; пометки Викисловаря: Bosnia, Serbia
+stajati-verb	stajati	stajati-verb	basic-verbs						субтитры #402
+iza	iza	iza	connectors						субтитры #405
+poruka	poruka	poruka	work-study						субтитры #406
+lak-adjective	lak	lak-adjective	qualities,false-friends		yes				субтитры #408
+divan-adjective	divan	divan-adjective	qualities,false-friends		yes				субтитры #411
+pun	pun	pun	qualities						субтитры #412
+šef	šef	šef	work-study						субтитры #414
+tačno	tačno	tačno	connectors						субтитры #415; пометки Викисловаря: Serbia
+javiti	javiti	javiti	common-verbs						субтитры #418
+muž	muž	muž	people-family						субтитры #422
+krevet	krevet	krevet	home-rent						субтитры #423
+izlaziti	izlaziti	izlaziti	common-verbs	izaći					субтитры #429; пара: Викисловарь
+baciti	baciti	baciti	common-verbs						субтитры #432
+blizu-adverb	blizu	blizu-adverb	connectors,city-transport						субтитры #433
+mir	mir	mir	common-nouns						субтитры #435
+piti	piti	piti	basic-verbs	popiti					субтитры #436; пара: Викисловарь
+sastanak	sastanak	sastanak	work-study						субтитры #439
+roditelj	roditelj	roditelj	people-family						субтитры #440
+uskoro	uskoro	uskoro	time						субтитры #441
+beba	beba	beba	people-family						субтитры #443
+odlučiti	odlučiti	odlučiti	common-verbs						субтитры #444
+govorite-li-engleski	Govorite li engleski?		conversation					Wikivoyage: Serbian phrasebook	Викигид: «Do you speak English?»; все слова — формы лексикона; тот же текст в Tatoeba #3382591
+probati	probati	probati	common-verbs						субтитры #450
+igra	igra	igra	common-nouns						субтитры #452
+sačekati	sačekati	sačekati	basic-verbs	čekati					субтитры #455; пара: вручную
+ponekad	ponekad	ponekad	time						субтитры #457
+moguć	moguć	moguć	qualities						субтитры #459
+ulica	ulica	ulica	city-transport						субтитры #461
+između	između	između	connectors						субтитры #466
+jak-adjective	jak	jak-adjective	qualities						субтитры #470
+vest	vest	vest	common-nouns						субтитры #471
+bolnica	bolnica	bolnica	doctor,city-transport						субтитры #478
+čuvati	čuvati	čuvati	common-verbs						субтитры #479
+nedostajati	nedostajati	nedostajati	common-verbs						субтитры #481
+izbor	izbor	izbor	common-nouns						субтитры #483
+glavni	glavni	glavni	qualities						субтитры #485
+piće	piće	piće	food-shop,cafe						субтитры #487
+pored	pored	pored	connectors,false-friends		yes				субтитры #491
+zatvoriti	zatvoriti	zatvoriti	basic-verbs	zatvarati					субтитры #493; пара: Викисловарь
+smejati	smejati	smejati	common-verbs						субтитры #495
+slobodan	slobodan	slobodan	qualities						субтитры #496
+večera	večera	večera	food-shop						субтитры #498
+kasnije	kasnije	kasnije	time						субтитры #9257
+gubiti	gubiti	gubiti	common-verbs,false-friends	izgubiti	yes				субтитры #503; пара: вручную
+napisati	napisati	napisati	basic-verbs	pisati		assets/images/words/napisati.jpg	Wikimedia Commons, Man writing on paper (Unsplash).jpg, Olu Eletu flenjoore, CC0		субтитры #504; пара: вручную
+prilika	prilika	prilika	common-nouns						субтитры #505
+težak-adjective	težak	težak-adjective	qualities						субтитры #506
+polako	polako	polako	connectors						субтитры #509
+pet	pet	pet	numbers-time						субтитры #366
+šta	šta	šta	pronouns,first-words						субтитры #511; пометки Викисловаря: Bosnia, Croatia, Serbia, informal
+odakle-si	Odakle si?		conversation					Tatoeba #3334516 (neron)	перевод Tatoeba: «Откуда ты?»; все слова — формы лексикона
+odakle	odakle	odakle	connectors						субтитры #513
+počinjati	počinjati	počinjati	common-verbs	početi					субтитры #515; пара: вручную
+stan	stan	stan	home-rent,first-words,false-friends		yes				субтитры #517
+prošli	prošli	prošli	qualities						субтитры #518
+dečak	dečak	dečak	people-family						субтитры #521
+policajac	policajac	policajac	help						субтитры #523
+dug-adjective	dug	dug-adjective	qualities						субтитры #526
+objasniti	objasniti	objasniti	common-verbs						субтитры #527
+nemam-pojma	Nemam pojma.		conversation					Tatoeba #5874173 (dzoja)	перевод Tatoeba: «Понятия не имею.»; все слова — формы лексикона; тот же текст в Tatoeba #396750
+crn	crn	crn	colors						субтитры #531
+greška	greška	greška	common-nouns						субтитры #532
+sto-numeral	sto	sto-numeral	numbers-time						субтитры #533
+sto-noun	sto	sto-noun	home-rent,cafe						субтитры #533; пометки Викисловаря: Bosnia, Serbia
+milion	milion	milion	numbers-time						субтитры #534
+probuditi	probuditi	probuditi	common-verbs	buditi					субтитры #535; пара: вручную
+dom	dom	dom	home-rent						субтитры #536
+pametan	pametan	pametan	qualities,false-friends		yes				субтитры #537
+poziv	poziv	poziv	work-study						субтитры #539
+prodati	prodati	prodati	common-verbs,shop-money	prodavati					субтитры #540; пара: вручную
+rad-noun	rad	rad-noun	work-study,false-friends		yes				субтитры #543
+odgovor	odgovor	odgovor	common-nouns						субтитры #544
+čitati	čitati	čitati	basic-verbs	pročitati					субтитры #548; пара: Викисловарь
+uživati	uživati	uživati	common-verbs						субтитры #550
+smetati	smetati	smetati	common-verbs						субтитры #552
+važi	Važi.		conversation					Tatoeba #8846156 (Lebad)	Tatoeba, англ.: «Alright.»; все слова — формы лексикона
+odličan	odličan	odličan	qualities						субтитры #555
+pesma	pesma	pesma	common-nouns						субтитры #556
+početak	početak	početak	common-nouns						субтитры #561
+šest	šest	šest	numbers-time						субтитры #563
+skinuti	skinuti	skinuti	common-verbs						субтитры #564
+avion	avion	avion	city-transport						субтитры #565
+gotov	gotov	gotov	qualities						субтитры #570
+poznat	poznat	poznat	qualities						субтитры #572
+ozbiljan	ozbiljan	ozbiljan	qualities						субтитры #573
+sladak	sladak	sladak	qualities						субтитры #576
+ćerka	ćerka	ćerka	people-family						субтитры #581
+gde-mogu-da-kupim-kartu	Gde mogu da kupim kartu?		city-transport					Wikivoyage: Serbian phrasebook	Викигид: «Where can I buy tickets?»; все слова — формы лексикона; тот же текст в Tatoeba #3424523
+karta	karta	karta	city-transport						субтитры #583
+pismo	pismo	pismo	documents-bank						субтитры #588
+ključ	ključ	ključ	home-rent						субтитры #591
+ulaziti	ulaziti	ulaziti	common-verbs						субтитры #593
+kući	kući	kući	connectors						субтитры #595
+visok	visok	visok	qualities						субтитры #596
+ispred	ispred	ispred	connectors						субтитры #598
+ja-vrlo-malo-govorim-srpski	Ja vrlo malo govorim srpski.		conversation					Wikivoyage: Serbian phrasebook	Викигид: «I speak very little Serbian.»; все слова — формы лексикона
+pomagati	pomagati	pomagati	basic-verbs	pomoći					субтитры #600; пара: вручную
+popiti	popiti	popiti	basic-verbs	piti					субтитры #605; пара: Викисловарь
+bol	bol	bol	doctor						субтитры #606
+informacija	informacija	informacija	common-nouns						субтитры #607
+račun-molim	Račun, molim.		cafe					Wikivoyage: Serbian phrasebook	Викигид: «The check, please.»; все слова — формы лексикона; тот же текст в Tatoeba #5003535
+račun	račun	račun	documents-bank,cafe,shop-money,home-rent						субтитры #615
+setiti	setiti	setiti	common-verbs						субтитры #618
+odgovoriti	odgovoriti	odgovoriti	basic-verbs	odgovarati					субтитры #619; пара: Викисловарь
+situacija	situacija	situacija	common-nouns						субтитры #620
+pravilo	pravilo	pravilo	common-nouns						субтитры #623
+izabrati	izabrati	izabrati	common-verbs	birati					субтитры #624; пара: Викисловарь
+kafa	kafa	kafa	food-shop,first-words,cafe						субтитры #626; пометки Викисловаря: Serbia, regional
+kafu-moliću	Kafu, moliću.		cafe					Tatoeba #3791383 (Ricardo14)	перевод Tatoeba: «Кофе, пожалуйста.»; все слова — формы лексикона
+primiti	primiti	primiti	common-verbs						субтитры #629
+brz	brz	brz	qualities						субтитры #631
+sresti	sresti	sresti	common-verbs						субтитры #637
+kancelarija	kancelarija	kancelarija	work-study						субтитры #642
+pojesti	pojesti	pojesti	basic-verbs	jesti					субтитры #643; пара: Викисловарь
+vrat	vrat	vrat	body-health						субтитры #644
+crven-adjective	crven	crven-adjective	colors						субтитры #645
+sedam	sedam	sedam	numbers-time						субтитры #862
+pročitati	pročitati	pročitati	basic-verbs	čitati					субтитры #647; пара: Викисловарь
+učim-srpski	Učim srpski.		conversation					Tatoeba #13629540 (cafoc64474)	Tatoeba, англ.: «I am learning Serbian.»; все слова — формы лексикона
+bolestan	bolestan	bolestan	qualities,doctor						субтитры #652
+opasan	opasan	opasan	qualities						субтитры #653
+odluka	odluka	odluka	common-nouns						субтитры #657
+životinja	životinja	životinja	weather-nature						субтитры #658
+smešan	smešan	smešan	qualities						субтитры #659
+hotel	hotel	hotel	city-transport						субтитры #660
+uzimati	uzimati	uzimati	basic-verbs	uzeti					субтитры #662; пара: Викисловарь
+stanica	stanica	stanica	city-transport						субтитры #663
+kosa-noun	kosa	kosa-noun	body-health,false-friends		yes				субтитры #671
+lek-noun	lek	lek-noun	doctor						субтитры #674
+sesti	sesti	sesti	common-verbs						субтитры #675
+čist	čist	čist	qualities						субтитры #677
+brak	brak	brak	people-family						субтитры #678
+boleti	boleti	boleti	common-verbs,doctor						субтитры #679
+boli-me-glava	Boli me glava.		doctor,body-health					Tatoeba #3243462 (neron)	перевод Tatoeba: «У меня болит голова.»; все слова — формы лексикона; тот же текст в Tatoeba #8842698
+sunce	sunce	sunce	weather-nature						субтитры #681
+odgovarati	odgovarati	odgovarati	basic-verbs	odgovoriti					субтитры #687; пара: Викисловарь
+ostajati	ostajati	ostajati	common-verbs	ostati					субтитры #695; пара: вручную
+srećan-put	Srećan put	srećan-put	greetings,city-transport						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #3244087, #8854736, #8888739
+molim-pričajte-sporije	Molim, pričajte sporije.		conversation					Tatoeba #6879917 (dzoja)	перевод Tatoeba: «Пожалуйста, говорите медленно.»; все слова — формы лексикона; тот же текст в Tatoeba #6879913
+još-jedno-molim	Još jedno, molim.		cafe					Wikivoyage: Serbian phrasebook	Викигид: «One more, please.»; все слова — формы лексикона
+učiti	učiti	učiti	basic-verbs,work-study	naučiti					субтитры #701; пара: вручную
+zgrada	zgrada	zgrada	home-rent						субтитры #703
+zid	zid	zid	home-rent						субтитры #707
+devojčica	devojčica	devojčica	people-family						субтитры #708
+često	često	često	time						субтитры #714
+prst	prst	prst	body-health						субтитры #716
+poklon	poklon	poklon	common-nouns						субтитры #717
+more-noun	more	more-noun	weather-nature						субтитры #718
+menjati	menjati	menjati	common-verbs	promeniti					субтитры #719; пара: вручную
+prozor	prozor	prozor	home-rent						субтитры #721
+ljut	ljut	ljut	qualities						субтитры #723
+cena	cena	cena	shop-money						субтитры #725
+pogrešan	pogrešan	pogrešan	qualities						субтитры #727
+hiljada	hiljada	hiljada	numbers-time						субтитры #729; пометки Викисловаря: Bosnia, Croatia, Serbia
+podići-verb	podići	podići-verb	common-verbs,documents-bank						субтитры #734
+odeća	odeća	odeća	clothes						субтитры #737
+riba	riba	riba	food-shop						субтитры #738
+obično	obično	obično	time						субтитры #744
+ustati	ustati	ustati	common-verbs	ustajati					субтитры #745; пара: Викисловарь
+pivo	pivo	pivo	food-shop,cafe						субтитры #754
+prijateljica	prijateljica	prijateljica	people-family						субтитры #757
+stizati	stizati	stizati	common-verbs						субтитры #761
+muzika	muzika	muzika	common-nouns						субтитры #762
+kutija	kutija	kutija	shop-money						субтитры #765
+pevati	pevati	pevati	common-verbs						субтитры #771
+promena	promena	promena	common-nouns						субтитры #774
+strah	strah	strah	common-nouns						субтитры #776
+normalan	normalan	normalan	qualities						субтитры #777
+dobijati	dobijati	dobijati	common-verbs	dobiti					субтитры #779; пара: Викисловарь
+usta	usta	usta	body-health						субтитры #782
+plakati	plakati	plakati	common-verbs						субтитры #783
+centar	centar	centar	city-transport						субтитры #786
+plaćati	plaćati	plaćati	basic-verbs,shop-money	platiti					субтитры #793; пара: вручную
+treći	treći	treći	numbers-time						субтитры #794
+minut	minut	minut	time						субтитры #795; пометки Викисловаря: Bosnia, Serbia
+čas	čas	čas	work-study						субтитры #796
+slati	slati	slati	common-verbs	poslati					субтитры #797; пара: вручную
+gde-je-toalet	Gde je toalet?		conversation,city-transport					Wikivoyage: Serbian phrasebook	Викигид: «Where is the toilet?»; все слова — формы лексикона; тот же текст в Tatoeba #3424674, #4238392
+u-redu-uzimam	U redu, uzimam.		shop-money					Wikivoyage: Serbian phrasebook	Викигид: «OK, I'll take it.»; все слова — формы лексикона
+leđa	leđa	leđa	body-health						субтитры #800
+nebo	nebo	nebo	weather-nature						субтитры #815
+baka	baka	baka	people-family						субтитры #816
+crkva	crkva	crkva	city-transport						субтитры #820
+država	država	država	city-transport						субтитры #821
+napolju	napolju	napolju	connectors						субтитры #830
+hladan	hladan	hladan	qualities,weather-nature						субтитры #831
+gladan	gladan	gladan	qualities						субтитры #836
+običan	običan	običan	qualities						субтитры #840
+juče	juče	juče	time						субтитры #841; пометки Викисловаря: Montenegro, Serbia
+banka	banka	banka	documents-bank						субтитры #842
+nesreća	nesreća	nesreća	help						субтитры #848
+popraviti	popraviti	popraviti	common-verbs,home-rent						субтитры #849
+ručak	ručak	ručak	food-shop						субтитры #850
+trajati	trajati	trajati	common-verbs						субтитры #851
+preći	preći	preći	common-verbs						субтитры #852
+okej-interjection	okej	okej-interjection	conversation						субтитры #853; пометки Викисловаря: colloquial
+potpisati	potpisati	potpisati	common-verbs,documents-bank						субтитры #855
+nijedan	nijedan	nijedan	pronouns						субтитры #857
+jezik	jezik	jezik	work-study,body-health						субтитры #859
+opasnost	opasnost	opasnost	help						субтитры #861
+osam	osam	osam	numbers-time						субтитры #953
+srećan-rođendan	Srećan rođendan	srećan-rođendan	greetings,people-family						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #398928, #3328704
+rođendan	rođendan	rođendan	people-family						субтитры #863
+zanimljiv	zanimljiv	zanimljiv	qualities						субтитры #864
+trčati	trčati	trčati	common-verbs						субтитры #865
+hodati	hodati	hodati	common-verbs						субтитры #870
+jaje	jaje	jaje	food-shop						субтитры #871
+drugačiji	drugačiji	drugačiji	qualities						субтитры #872
+svideti	svideti	svideti	common-verbs	sviđati					субтитры #875; пара: вручную
+profesor	profesor	profesor	work-study						субтитры #877
+vazduh	vazduh	vazduh	weather-nature						субтитры #878; пометки Викисловаря: Bosnia, Montenegro, Serbia
+umoran	umoran	umoran	qualities						субтитры #881
+papir	papir	papir	work-study						субтитры #882
+brava	brava	brava	home-rent						субтитры #883
+želja	želja	želja	common-nouns						субтитры #886
+zadatak	zadatak	zadatak	work-study						субтитры #889
+čiji	čiji	čiji	pronouns						субтитры #890
+vino	vino	vino	food-shop,cafe						субтитры #895
+srećna-nova-godina	Srećna Nova godina	srećna-nova-godina	greetings,time						фраза из en.wiktionary; все слова — формы лексикона; тот же текст в Tatoeba #3290645, #5778682
+selo-noun	selo	selo-noun	city-transport						субтитры #902
+obući	obući	obući	common-verbs						субтитры #907
+odmor	odmor	odmor	work-study						субтитры #910
+hitan	hitan	hitan	qualities,help						субтитры #912
+hitno-je	Hitno je.		help,doctor					Wikivoyage: Serbian phrasebook	Викигид: «It's an emergency.»; все слова — формы лексикона; тот же текст в Tatoeba #8876812
+cipela	cipela	cipela	clothes						субтитры #916
+zub	zub	zub	body-health						субтитры #918
+spremiti	spremiti	spremiti	common-verbs	spremati					субтитры #920; пара: Викисловарь
+primer	primer	primer	common-nouns						субтитры #924
+plav	plav	plav	colors						субтитры #925
+pokazivati	pokazivati	pokazivati	common-verbs	pokazati					субтитры #928; пара: Викисловарь
+čestitati	čestitati	čestitati	common-verbs						субтитры #929
+restoran	restoran	restoran	cafe						субтитры #936
+prijaviti	prijaviti	prijaviti	common-verbs,documents-bank						субтитры #939
+gost	gost	gost	people-family						субтитры #941
+putovanje	putovanje	putovanje	city-transport						субтитры #946
+granica	granica	granica	city-transport						субтитры #948
+bogat	bogat	bogat	qualities						субтитры #949
+devet	devet	devet	numbers-time						субтитры #1332
+sir	sir	sir	food-shop						субтитры #961
+voz	voz	voz	city-transport,false-friends		yes				субтитры #965
+nož	nož	nož	home-rent						субтитры #969
+ptica	ptica	ptica	weather-nature						субтитры #970
+miran	miran	miran	qualities						субтитры #971
+drvo	drvo	drvo	weather-nature						субтитры #973
+čaj	čaj	čaj	food-shop,cafe						субтитры #975
+kratak	kratak	kratak	qualities						субтитры #976
+pripremiti	pripremiti	pripremiti	common-verbs						субтитры #980
+nos	nos	nos	body-health						субтитры #982
+dozvola	dozvola	dozvola	documents-bank						субтитры #990
+torba	torba	torba	clothes						субтитры #991
+vikend	vikend	vikend	time						субтитры #994
+šuma	šuma	šuma	weather-nature,false-friends		yes				субтитры #996
+gde-mogu-promeniti-novac	Gde mogu promeniti novac?		documents-bank					Wikivoyage: Serbian phrasebook	Викигид: «Where can I get money changed?»; все слова — формы лексикона
+park	park	park	city-transport						субтитры #1005
+putovati	putovati	putovati	common-verbs,city-transport						субтитры #1015
+adresa	adresa	adresa	documents-bank,home-rent						субтитры #1020
+prljav	prljav	prljav	qualities						субтитры #1026
+neko-pronoun	neko	neko-pronoun	pronouns						субтитры #1029; пометки Викисловаря: Bosnia, Serbia
+haljina	haljina	haljina	clothes						субтитры #1030
+bolest	bolest	bolest	doctor						субтитры #1031
+komad	komad	komad	shop-money						субтитры #1033
+dodati	dodati	dodati	common-verbs						субтитры #1035
+meso	meso	meso	food-shop						субтитры #1040
+uključiti	uključiti	uključiti	common-verbs						субтитры #1048
+zahvaliti	zahvaliti	zahvaliti	common-verbs						субтитры #1058
+ujutru	ujutru	ujutru	time						субтитры #1060
+prazan	prazan	prazan	qualities,false-friends		yes				субтитры #1062
+užasan	užasan	užasan	qualities						субтитры #1063
+iskustvo	iskustvo	iskustvo	work-study,false-friends		yes				субтитры #1064
+kuhinja	kuhinja	kuhinja	home-rent						субтитры #1065
+umeti	umeti	umeti	common-verbs						субтитры #1069
+nada	nada	nada	common-nouns,false-friends		yes				субтитры #1071
+omiljen	omiljen	omiljen	qualities						субтитры #1072
+mašina	mašina	mašina	home-rent						субтитры #1074
+isključiti	isključiti	isključiti	common-verbs						субтитры #1079
+koža	koža	koža	body-health						субтитры #1081
+posetiti	posetiti	posetiti	common-verbs						субтитры #1088
+ugovor	ugovor	ugovor	home-rent						субтитры #1093
+kasniti	kasniti	kasniti	common-verbs,city-transport						субтитры #1096
+pritisak	pritisak	pritisak	doctor						субтитры #1098
+koštati	koštati	koštati	common-verbs,shop-money						субтитры #1103
+planina	planina	planina	weather-nature						субтитры #1108; пометки Викисловаря: Serbia
+debeo	debeo	debeo	qualities						субтитры #1111
+upaliti	upaliti	upaliti	common-verbs						субтитры #1118
+ponoviti	ponoviti	ponoviti	common-verbs						субтитры #1119
+pozdraviti	pozdraviti	pozdraviti	common-verbs						субтитры #1131
+supruga	supruga	supruga	people-family						субтитры #1138
+ležati	ležati	ležati	common-verbs	leći-verb					субтитры #1142; пара: Викисловарь
+vlasnik	vlasnik	vlasnik	home-rent						субтитры #1143
+zelen-adjective	zelen	zelen-adjective	colors						субтитры #1147
+zaraditi	zaraditi	zaraditi	common-verbs						субтитры #1149
+mačka	mačka	mačka	weather-nature						субтитры #1151
+prodavati	prodavati	prodavati	common-verbs,shop-money	prodati					субтитры #1155; пара: вручную
+pola-adverb	pola	pola-adverb	numbers-time						субтитры #1163
+pušiti	pušiti	pušiti	common-verbs						субтитры #1172
+tužan	tužan	tužan	qualities						субтитры #1175
+pamet	pamet	pamet	common-nouns,false-friends		yes				субтитры #1179
+zaključati	zaključati	zaključati	common-verbs,home-rent						субтитры #1180
+vredan	vredan	vredan	qualities,false-friends		yes				субтитры #1184
+kartica	kartica	kartica	documents-bank,shop-money						субтитры #1191
+zameniti	zameniti	zameniti	common-verbs						субтитры #1195
+halo-interjection	halo	halo-interjection	conversation						нет в частотах субтитров; место в порядке задано вручную
+dogodila-se-nesreća	Dogodila se nesreća!		help					Wikivoyage: Serbian phrasebook	Викигид: «There's been an accident!»; все слова — формы лексикона
+kupovati	kupovati	kupovati	basic-verbs,shop-money	kupiti-verb					субтитры #1203; пара: вручную
+spremati	spremati	spremati	common-verbs	spremiti					субтитры #1207; пара: Викисловарь
+otvarati	otvarati	otvarati	common-verbs	otvoriti					субтитры #1211; пара: вручную
+radnja	radnja	radnja	shop-money						субтитры #1226
+most	most	most	city-transport						субтитры #1233
+priroda	priroda	priroda	weather-nature						субтитры #1235
+kiša	kiša	kiša	weather-nature						субтитры #1237
+slab	slab	slab	qualities						субтитры #1238
+trudan	trudan	trudan	qualities,false-friends		yes				субтитры #1240
+taksi	taksi	taksi	city-transport						субтитры #1245
+dokument	dokument	dokument	documents-bank						субтитры #1250
+vetar	vetar	vetar	weather-nature						субтитры #1252
+osiguranje	osiguranje	osiguranje	documents-bank,doctor						субтитры #1264
+firma	firma	firma	work-study						субтитры #1276
+autobus	autobus	autobus	city-transport						субтитры #1281
+doručak	doručak	doručak	food-shop						субтитры #1284
+cveće	cveće	cveće	weather-nature						субтитры #1294
+birati	birati	birati	common-verbs	izabrati					субтитры #1298; пара: Викисловарь
+grozan	grozan	grozan	qualities,false-friends		yes				субтитры #1305
+otvoren	otvoren	otvoren	qualities						субтитры #1308
+vozač	vozač	vozač	city-transport						субтитры #1310
+zahtev	zahtev	zahtev	documents-bank						субтитры #1312
+utorak	utorak	utorak	time						субтитры #2153
+doviđenja	doviđenja	doviđenja	greetings						субтитры #1321
+stolica	stolica	stolica	false-friends,home-rent		yes				субтитры #1322
+topao	topao	topao	qualities,weather-nature						субтитры #1326
+skup-adjective	skup	skup-adjective	qualities,shop-money,false-friends		yes				субтитры #1330
+suviše-je-skupo	Suviše je skupo.		shop-money					Wikivoyage: Serbian phrasebook	Викигид: «That's too expensive.»; все слова — формы лексикона
+deset	deset	deset	numbers-time						субтитры #646
+nažalost	nažalost	nažalost	connectors						субтитры #1345
+čaša	čaša	čaša	cafe,home-rent						субтитры #1346
+radnik	radnik	radnik	work-study						субтитры #1356
+zahvalan	zahvalan	zahvalan	qualities						субтитры #1357
+gas	gas	gas	home-rent						субтитры #1358
+sprat	sprat	sprat	home-rent						субтитры #1362
+stran	stran	stran	qualities						субтитры #1367
+mleko	mleko	mleko	food-shop						субтитры #1368
+popodne	popodne	popodne	time						субтитры #1375
+lopov	lopov	lopov	help						субтитры #1380
+ugasiti	ugasiti	ugasiti	common-verbs						субтитры #1382
+naručiti	naručiti	naručiti	common-verbs						субтитры #1392
+kompjuter	kompjuter	kompjuter	work-study						субтитры #1399
+struja	struja	struja	home-rent						субтитры #1401
+jelo	jelo	jelo	food-shop						субтитры #1406
+ugao	ugao	ugao	city-transport						субтитры #1408
+kolega	kolega	kolega	work-study						субтитры #1411
+sedeti-verb	sedeti	sedeti-verb	basic-verbs						субтитры #1415
+kupatilo	kupatilo	kupatilo	home-rent						субтитры #1427
+ružan	ružan	ružan	qualities						субтитры #1429
+rok-noun	rok	rok-noun	time,false-friends		yes				субтитры #1435
+dosadan	dosadan	dosadan	qualities,false-friends		yes				субтитры #1436
+jezero	jezero	jezero	weather-nature						субтитры #1442
+upomoć	upomoć	upomoć	conversation,help						субтитры #1446
+odmoriti	odmoriti	odmoriti	common-verbs	odmarati					субтитры #1449; пара: вручную
+učitelj	učitelj	učitelj	work-study						субтитры #1451
+stranac	stranac	stranac	people-family						субтитры #1452
+jednostavan	jednostavan	jednostavan	qualities						субтитры #1456
+stomak	stomak	stomak	body-health						субтитры #1457
+koleno	koleno	koleno	body-health						субтитры #1462
+očistiti	očistiti	očistiti	common-verbs,home-rent	čistiti					субтитры #1475; пара: вручную
+prodavnica	prodavnica	prodavnica	shop-money,first-words						субтитры #1486; пометки Викисловаря: Bosnia, Serbia
+luk-noun	luk	luk-noun	food-shop						субтитры #1490
+živeli	živeli	živeli	greetings,cafe						нет в частотах субтитров; место в порядке задано вручную
+zauzet	zauzet	zauzet	qualities						нет в частотах субтитров; место в порядке задано вручную
+kada-zatvarate	Kada zatvarate?		shop-money					Wikivoyage: Serbian phrasebook	Викигид: «When is closing time?»; все слова — формы лексикона
+gde-je-policijska-stanica	Gde je policijska stanica?		help,city-transport					Wikivoyage: Serbian phrasebook	Викигид: «Where is the police station?»; все слова — формы лексикона
+sreda	sreda	sreda	time						субтитры #1843
+otkaz	otkaz	otkaz	work-study						субтитры #1514
+ustajati	ustajati	ustajati	common-verbs	ustati					субтитры #1525; пара: Викисловарь
+kolač	kolač	kolač	food-shop						субтитры #1531
+imate-li-ovo-u-mojoj-veličini	Imate li ovo u mojoj veličini?		shop-money,clothes					Wikivoyage: Serbian phrasebook	Викигид: «Do you have this in my size?»; все слова — формы лексикона
+veličina	veličina	veličina	clothes,shop-money						субтитры #1532
+aerodrom	aerodrom	aerodrom	city-transport						субтитры #1538
+januar	januar	januar	time						субтитры #4110
+lekar	lekar	lekar	doctor						субтитры #1553; пометки Викисловаря: Serbia
+uveče	uveče	uveče	time						субтитры #1554; пометки Викисловаря: Serbia
+internet	internet	internet	work-study,home-rent						субтитры #1564
+ulaz	ulaz	ulaz	home-rent						субтитры #1567
+pantalone	pantalone	pantalone	clothes						субтитры #1568; пометки Викисловаря: Bosnia, Serbia
+desno	desno	desno	city-transport						субтитры #1570
+skrenite-desno	Skrenite desno.		city-transport					Wikivoyage: Serbian phrasebook	Викигид: «Turn right.»; все слова — формы лексикона; тот же текст в Tatoeba #6535587
+levo	levo	levo	city-transport						субтитры #1581
+skrenite-levo	Skrenite levo.		city-transport					Wikivoyage: Serbian phrasebook	Викигид: «Turn left.»; все слова — формы лексикона; тот же текст в Tatoeba #6535580
+žuriti	žuriti	žuriti	common-verbs,false-friends		yes				субтитры #1585
+grudi	grudi	grudi	body-health						субтитры #1586
+ljubazan	ljubazan	ljubazan	qualities						субтитры #1587
+potrošiti	potrošiti	potrošiti	common-verbs	trošiti					субтитры #1601; пара: вручную
+gazda	gazda	gazda	home-rent						субтитры #1604
+stopalo	stopalo	stopalo	body-health						субтитры #1615
+nizak	nizak	nizak	qualities						субтитры #1625
+zakasniti	zakasniti	zakasniti	common-verbs						субтитры #1628
+svež	svež	svež	qualities						субтитры #1630
+požar	požar	požar	help						субтитры #1632
+sekund	sekund	sekund	time						субтитры #1633; пометки Викисловаря: Serbia
+rame	rame	rame	body-health						субтитры #1634
+povreda	povreda	povreda	doctor						субтитры #1636
+smeće	smeće	smeće	home-rent						субтитры #1638
+pošta	pošta	pošta	city-transport						субтитры #1641
+završavati	završavati	završavati	common-verbs	završiti					субтитры #1652; пара: Викисловарь
+pauza	pauza	pauza	work-study						субтитры #1654
+student	student	student	work-study						субтитры #1661
+vruć	vruć	vruć	qualities,weather-nature						субтитры #1674
+preseliti	preseliti	preseliti	common-verbs,home-rent						субтитры #1690
+leći-verb	leći	leći-verb	common-verbs	ležati					субтитры #1696; пара: Викисловарь
+zdravlje	zdravlje	zdravlje	doctor,body-health						субтитры #1701
+imam-temperaturu	Imam temperaturu.		doctor					Tatoeba #12403906 (Lebad)	Tatoeba, англ.: «I have a fever.»; все слова — формы лексикона
+temperatura	temperatura	temperatura	doctor						субтитры #1710
+svako	svako	svako	pronouns						нет в частотах субтитров; место в порядке задано вручную; пометки Викисловаря: Bosnia, Serbia, regional
+sok	sok	sok	food-shop,cafe						субтитры #1723
+šećer	šećer	šećer	food-shop						субтитры #1755
+četvrtak	četvrtak	četvrtak	time						субтитры #2384
+oprati	oprati	oprati	common-verbs	prati					субтитры #1761; пара: Викисловарь
+lekcija	lekcija	lekcija	work-study						субтитры #1773
+četvrti	četvrti	četvrti	numbers-time						субтитры #1779
+košulja	košulja	košulja	clothes						субтитры #1780
+tih	tih	tih	qualities						субтитры #1793
+primate-li-kreditne-kartice	Primate li kreditne kartice?		shop-money,documents-bank					Wikivoyage: Serbian phrasebook	Викигид: «Do you accept credit cards?»; нет среди форм лексикона: primate; есть в srLex: primate (primati); тот же текст в Tatoeba #3306776
+majica	majica	majica	clothes						субтитры #1802
+jeftin	jeftin	jeftin	qualities,shop-money						субтитры #1803
+čistiti	čistiti	čistiti	common-verbs,home-rent	očistiti					субтитры #1807; пара: вручную
+šetati	šetati	šetati	common-verbs						субтитры #1815
+sneg	sneg	sneg	weather-nature						субтитры #1820
+trošiti	trošiti	trošiti	common-verbs	potrošiti					субтитры #1821; пара: вручную
+plivati	plivati	plivati	common-verbs						субтитры #1834
+petak	petak	petak	time						субтитры #1316
+sladoled	sladoled	sladoled	food-shop						субтитры #1851
+naročito	naročito	naročito	connectors						субтитры #1855
+paket	paket	paket	documents-bank						субтитры #1862
+kuvati	kuvati	kuvati	common-verbs	skuvati					субтитры #1864; пометки Викисловаря: Bosnia, Serbia; пара: вручную
+bicikl	bicikl	bicikl	city-transport						субтитры #1882
+peti-adjective	peti	peti-adjective	numbers-time						субтитры #1887
+učenik	učenik	učenik	work-study						субтитры #1888
+dvadeset	dvadeset	dvadeset	numbers-time						субтитры #1898
+sedište	sedište	sedište	city-transport						субтитры #1903
+prati	prati	prati	common-verbs	oprati					субтитры #1910; пара: Викисловарь
+fakultet	fakultet	fakultet	work-study						субтитры #1928
+besplatan	besplatan	besplatan	qualities,shop-money						субтитры #1933
+plata	plata	plata	work-study,documents-bank						субтитры #1943; пометки Викисловаря: Bosnia, Serbia
+mapa	mapa	mapa	city-transport						субтитры #1944
+jakna	jakna	jakna	clothes						субтитры #1965
+kaput	kaput	kaput	clothes,false-friends		yes				субтитры #1974
+leto	leto	leto	weather-nature						субтитры #1995
+domaći	domaći	domaći	qualities						субтитры #2000
+mogu-li-dobiti-jelovnik	Mogu li dobiti jelovnik?		cafe					Wikivoyage: Serbian phrasebook	Викигид: «Can I look at the menu, please?»; все слова — формы лексикона
+gde-je-bankomat	Gde je bankomat?		documents-bank					Wikivoyage: Serbian phrasebook	Викигид: «Where is an automatic teller machine (ATM)?»; нет среди форм лексикона: bankomat; есть в srLex: bankomat (bankomat)
+smena	smena	smena	work-study						субтитры #2001
+oblak	oblak	oblak	weather-nature						субтитры #2011
+zima	zima	zima	weather-nature						субтитры #2013
+žut	žut	žut	colors						субтитры #2054
+zatvoren	zatvoren	zatvoren	qualities						субтитры #2075
+hleb	hleb	hleb	food-shop,first-words						субтитры #2077
+grlo	grlo	grlo	body-health						субтитры #2088
+boli-me-grlo	Boli me grlo.		doctor					Tatoeba #3275306 (neron)	перевод Tatoeba: «У меня болит горло.»; все слова — формы лексикона
+datum	datum	datum	documents-bank						субтитры #2091
+ponoć	ponoć	ponoć	time						субтитры #2113
+gužva	gužva	gužva	city-transport						субтитры #2124
+ispit	ispit	ispit	work-study						субтитры #2134
+pristojan	pristojan	pristojan	qualities						субтитры #2143
+subota	subota	subota	time						субтитры #1511
+pregled	pregled	pregled	doctor						субтитры #2161
+intervju	intervju	intervju	work-study						субтитры #2165
+komšija	komšija	komšija	people-family,home-rent						субтитры #2171; пометки Викисловаря: Bosnia, Serbia, regional
+slovo	slovo	slovo	false-friends,work-study		yes	assets/images/words/slovo.jpg	Wikimedia Commons, Alphabet pasta.jpg, Popo le Chien, CC0		субтитры #2187
+ulje	ulje	ulje	food-shop						субтитры #2198
+jabuka	jabuka	jabuka	food-shop						субтитры #2206
+analiza	analiza	analiza	doctor						субтитры #2213
+flaša	flaša	flaša	cafe						субтитры #2216
+lift	lift	lift	home-rent						субтитры #2220
+čokolada	čokolada	čokolada	food-shop						субтитры #2233
+koliki-je-kurs	Koliki je kurs?		documents-bank					Wikivoyage: Serbian phrasebook	Викигид: «What is the exchange rate?»; все слова — формы лексикона
+kurs	kurs	kurs	documents-bank,work-study						субтитры #2240
+ponos	ponos	ponos	false-friends,common-nouns		yes				субтитры #2262
+veš	veš	veš	home-rent						субтитры #2265
+kapa	kapa	kapa	clothes						субтитры #2266
+zatvarati	zatvarati	zatvarati	common-verbs	zatvoriti					субтитры #2297; пара: Викисловарь
+podne	podne	podne	time						субтитры #2302
+prijatno-interjection	prijatno	prijatno-interjection	greetings,cafe						субтитры #2312; пометки Викисловаря: Serbia
+februar	februar	februar	time						субтитры #4360
+praznik	praznik	praznik	work-study						субтитры #2321
+večerati	večerati	večerati	common-verbs						субтитры #2325
+novčanik	novčanik	novčanik	clothes						субтитры #2344
+majstor	majstor	majstor	home-rent						субтитры #2358
+sport	sport	sport	common-nouns						субтитры #2359
+olovka	olovka	olovka	work-study						субтитры #2365
+porez	porez	porez	documents-bank						субтитры #2366
+nula	nula	nula	numbers-time						субтитры #2367
+potpis	potpis	potpis	documents-bank						субтитры #2379
+nedelja	nedelja	nedelja	time						субтитры #297
+toalet	toalet	toalet	home-rent						субтитры #2406
+prezime	prezime	prezime	documents-bank						субтитры #2409
+salata	salata	salata	food-shop						субтитры #2426
+bioskop	bioskop	bioskop	city-transport						субтитры #2448; пометки Викисловаря: Montenegro, Serbia
+šolja	šolja	šolja	cafe,home-rent						субтитры #2484; пометки Викисловаря: regional
+piletina	piletina	piletina	food-shop						субтитры #2500
+so	so	so	food-shop						нет в частотах субтитров; место в порядке задано вручную; пометки Викисловаря: Bosnia, Serbia
+ukusan	ukusan	ukusan	qualities						субтитры #2511
+bilo-je-ukusno	Bilo je ukusno.		cafe					Wikivoyage: Serbian phrasebook	Викигид: «It was delicious.»; все слова — формы лексикона
+čarapa	čarapa	čarapa	clothes						субтитры #2517
+kesa	kesa	kesa	shop-money						субтитры #2535; пометки Викисловаря: regional
+mogu-li-dobiti-kesu	Mogu li dobiti kesu?		shop-money					Wikivoyage: Serbian phrasebook	Викигид: «Can I have a bag?»; все слова — формы лексикона
+tableta	tableta	tableta	doctor						субтитры #2560
+jastuk	jastuk	jastuk	home-rent						субтитры #2565
+lečiti	lečiti	lečiti	common-verbs,doctor						субтитры #2569
+frižider	frižider	frižider	home-rent						субтитры #2584
+lampa	lampa	lampa	home-rent						субтитры #2612
+recept	recept	recept	doctor						субтитры #2615
+prijava	prijava	prijava	documents-bank						субтитры #2618
+odmarati	odmarati	odmarati	common-verbs	odmoriti					субтитры #2628; пара: вручную
+naočare	naočare	naočare	clothes						субтитры #2664; пометки Викисловаря: Bosnia, Serbia
+ormar	ormar	ormar	home-rent						субтитры #2703
+iznajmiti	iznajmiti	iznajmiti	common-verbs,home-rent						субтитры #2708
+mart	mart	mart	time						субтитры #1547; пометки Викисловаря: Bosnia, Serbia
+supa	supa	supa	food-shop						субтитры #2756
+voće	voće	voće	food-shop						субтитры #2779
+pozorište	pozorište	pozorište	city-transport,false-friends		yes				субтитры #2791; пометки Викисловаря: Bosnia, Montenegro, Serbia
+gotovina	gotovina	gotovina	documents-bank,shop-money						субтитры #2817
+potvrda	potvrda	potvrda	documents-bank						субтитры #2840
+pasoš	pasoš	pasoš	documents-bank						субтитры #2848
+tanjir	tanjir	tanjir	home-rent						субтитры #2858; пометки Викисловаря: Bosnia, Serbia
+proleće	proleće	proleće	weather-nature						субтитры #2867
+april	april	april	time						субтитры #2733
+šesti	šesti	šesti	numbers-time						субтитры #2901
+glavobolja	glavobolja	glavobolja	doctor						субтитры #2915
+siv	siv	siv	colors						субтитры #2929
+spor-adjective	spor	spor-adjective	qualities,false-friends		yes				субтитры #2932
+konobar	konobar	konobar	cafe						субтитры #2936
+kafić	kafić	kafić	cafe						субтитры #2943
+sused	sused	sused	people-family,home-rent						субтитры #2952
+trideset	trideset	trideset	numbers-time						субтитры #2965
+krompir	krompir	krompir	food-shop						субтитры #2972; пометки Викисловаря: Bosnia, Montenegro, Serbia
+tuš-noun-2	tuš	tuš-noun-2	home-rent						субтитры #2997
+injekcija	injekcija	injekcija	first-words,doctor			assets/images/words/injekcija.jpg	Wikimedia Commons, Syringe medicine.jpg, Pixabay, CC0		нет в частотах субтитров; место в порядке задано вручную
+rečenica	rečenica	rečenica	work-study						субтитры #3041
+prtljag	prtljag	prtljag	city-transport						субтитры #3054
+obraz	obraz	obraz	body-health,false-friends		yes				субтитры #3110
+žedan	žedan	žedan	qualities						субтитры #3111
+magla	magla	magla	weather-nature						субтитры #3114
+kredit	kredit	kredit	documents-bank						субтитры #3116
+boravak	boravak	boravak	documents-bank						субтитры #3126
+useliti	useliti	useliti	common-verbs,home-rent						субтитры #3137
+sedmi	sedmi	sedmi	numbers-time						субтитры #3138
+maj	maj	maj	time						субтитры #2316
+jun	jun	jun	time						субтитры #2872
+skuvati	skuvati	skuvati	common-verbs	kuvati					субтитры #3253; пометки Викисловаря: Bosnia, Serbia; пара: вручную
+uvo	uvo	uvo	body-health						субтитры #3261; пометки Викисловаря: Serbia
+ručati	ručati	ručati	common-verbs						субтитры #3267
+peškir	peškir	peškir	home-rent						субтитры #3288; пометки Викисловаря: Bosnia, Croatia, Montenegro, Serbia, regional
+četrdeset	četrdeset	četrdeset	numbers-time						субтитры #4465
+jedanaest	jedanaest	jedanaest	numbers-time						субтитры #4236
+kobasica	kobasica	kobasica	food-shop						субтитры #3364
+trg	trg	trg	city-transport						субтитры #3385
+povrće	povrće	povrće	food-shop						субтитры #3430
+dvanaest	dvanaest	dvanaest	numbers-time						субтитры #3359
+konobarica	konobarica	konobarica	cafe						субтитры #3494
+zubar	zubar	zubar	doctor						субтитры #3512
+kilogram	kilogram	kilogram	shop-money						субтитры #3518
+ambasada	ambasada	ambasada	documents-bank,help						субтитры #3550
+krasan	krasan	krasan	qualities,false-friends		yes				субтитры #3572
+popust	popust	popust	shop-money						субтитры #3607
+jul	jul	jul	time						субтитры #3179
+limun	limun	limun	food-shop						субтитры #3639
+suknja	suknja	suknja	clothes						субтитры #3650
+pasulj	pasulj	pasulj	food-shop						субтитры #3671; пометки Викисловаря: Serbia, regional
+televizor	televizor	televizor	home-rent						субтитры #3678
+avgust	avgust	avgust	time						субтитры #3637; пометки Викисловаря: Serbia
+jesen	jesen	jesen	weather-nature						субтитры #3729
+sapun	sapun	sapun	shop-money						субтитры #3730
+lozinka	lozinka	lozinka	documents-bank						субтитры #3732
+kvar	kvar	kvar	home-rent						субтитры #3816
+puter	puter	puter	food-shop						субтитры #3835
+džemper	džemper	džemper	clothes						субтитры #3857
+pijaca	pijaca	pijaca	shop-money						субтитры #3860; пометки Викисловаря: Serbia
+kirija	kirija	kirija	home-rent						субтитры #3876; пометки Викисловаря: regional
+kasa	kasa	kasa	shop-money						субтитры #3908
+septembar	septembar	septembar	time						субтитры #3237; пометки Викисловаря: Bosnia, Serbia
+oktobar	oktobar	oktobar	time						субтитры #3691
+braon	braon	braon	colors						субтитры #3973; пометки Викисловаря: Montenegro, Serbia
+osmi	osmi	osmi	numbers-time						субтитры #3996
+burek	burek	burek	food-shop						нет в частотах субтитров; место в порядке задано вручную
+evro	evro	evro	shop-money						субтитры #4066; пометки Викисловаря: Serbia
+doručkovati	doručkovati	doručkovati	common-verbs						субтитры #4067
+stanar	stanar	stanar	home-rent						субтитры #4069
+ambulanta	ambulanta	ambulanta	doctor						субтитры #4096
+novembar	novembar	novembar	time						субтитры #3966
+govedina	govedina	govedina	food-shop						субтитры #4185
+napojnica	napojnica	napojnica	cafe						субтитры #4195
+naselje	naselje	naselje	city-transport						субтитры #4226
+trinaest	trinaest	trinaest	numbers-time						субтитры #5869
+jagoda	jagoda	jagoda	food-shop,false-friends		yes				субтитры #4248
+kola-noun	kola	kola-noun	city-transport						субтитры #4277
+pečat	pečat	pečat	documents-bank						субтитры #4323
+decembar	decembar	decembar	time						субтитры #3917
+paradajz	paradajz	paradajz	food-shop						субтитры #4362
+kašika	kašika	kašika	home-rent						субтитры #4394; пометки Викисловаря: Bosnia, Croatia, Serbia, regional
+kafana	kafana	kafana	cafe						субтитры #4441
+balkon	balkon	balkon	home-rent						субтитры #4451
+pedeset	pedeset	pedeset	numbers-time						субтитры #3291
+terasa	terasa	terasa	home-rent						субтитры #4497
+kusur	kusur	kusur	shop-money						субтитры #4527
+stanovati	stanovati	stanovati	common-verbs,home-rent						субтитры #4543
+apoteka	apoteka	apoteka	doctor						субтитры #4593
+gde-je-apoteka	Gde je apoteka?		doctor					Tatoeba #12396386 (Lebad)	Tatoeba, англ.: «Where is a pharmacy?»; все слова — формы лексикона
+grožđe	grožđe	grožđe	food-shop						субтитры #4743
+iseliti	iseliti	iseliti	common-verbs,home-rent						субтитры #4777
+deveti	deveti	deveti	numbers-time						субтитры #4822
+viza-noun	viza	viza-noun	documents-bank						субтитры #4905
+kašalj	kašalj	kašalj	doctor						субтитры #4941
+alergija	alergija	alergija	doctor						субтитры #4985
+menjačnica	menjačnica	menjačnica	documents-bank						нет в частотах субтитров; место в порядке задано вручную
+prehlada	prehlada	prehlada	doctor						субтитры #5065
+šargarepa	šargarepa	šargarepa	food-shop						субтитры #5123; пометки Викисловаря: Serbia
+viljuška	viljuška	viljuška	home-rent						субтитры #5153
+ružičast	ružičast	ružičast	colors						субтитры #5159
+deseti	deseti	deseti	numbers-time						субтитры #5183
+vrtić	vrtić	vrtić	work-study						субтитры #5221
+grip	grip	grip	doctor						субтитры #5246; пометки Викисловаря: Serbia
+dinar	dinar	dinar	shop-money						субтитры #5405
+krastavac	krastavac	krastavac	food-shop						субтитры #5428
+svinjetina	svinjetina	svinjetina	food-shop						субтитры #5430
+kupus	kupus	kupus	food-shop						субтитры #5507
+pirinač	pirinač	pirinač	food-shop						субтитры #5519; пометки Викисловаря: Bosnia, Serbia, regional
+ljubičast	ljubičast	ljubičast	colors						субтитры #5589
+pekara	pekara	pekara	shop-money						субтитры #5688
+rakija	rakija	rakija	food-shop,cafe						субтитры #5704
+jelovnik	jelovnik	jelovnik	cafe						субтитры #5858
+četrnaest	četrnaest	četrnaest	numbers-time						субтитры #6257
+kišobran	kišobran	kišobran	clothes						субтитры #5875
+petnaest	petnaest	petnaest	numbers-time						субтитры #3487
+šesnaest	šesnaest	šesnaest	numbers-time						субтитры #5881
+depozit	depozit	depozit	home-rent						субтитры #5992
+trolejbus	trolejbus	trolejbus	city-transport						нет в частотах субтитров; место в порядке задано вручную
+litar-noun	litar	litar-noun	shop-money						субтитры #6022; пометки Викисловаря: Serbia
+opština	opština	opština	documents-bank						субтитры #6096; пометки Викисловаря: Bosnia, Montenegro, Serbia
+sedamnaest	sedamnaest	sedamnaest	numbers-time						субтитры #6211
+slan	slan	slan	qualities						субтитры #6214
+osamnaest	osamnaest	osamnaest	numbers-time						субтитры #5985
+šezdeset	šezdeset	šezdeset	numbers-time						субтитры #6291
+sedamdeset	sedamdeset	sedamdeset	numbers-time						субтитры #6609
+narandžast	narandžast	narandžast	colors						субтитры #6597; пометки Викисловаря: Bosnia, Serbia
+osamdeset	osamdeset	osamdeset	numbers-time						субтитры #6508
+pomorandža	pomorandža	pomorandža	food-shop						субтитры #6771; пометки Викисловаря: Bosnia, Montenegro, Serbia
+imejl	imejl	imejl	work-study						субтитры #6795
+devedeset	devedeset	devedeset	numbers-time						субтитры #6964
+stajalište	stajalište	stajalište	city-transport						субтитры #7116
+tramvaj	tramvaj	tramvaj	city-transport						субтитры #7399
+devetnaest	devetnaest	devetnaest	numbers-time						субтитры #7420
+šalter	šalter	šalter	documents-bank						субтитры #9198
 letter-c-caron	č		letters					project docs (demo set)	
 letter-c-acute	ć		letters					project docs (demo set)	
 letter-dz-caron	dž		letters					project docs (demo set)	
