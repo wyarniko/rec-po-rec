@@ -181,7 +181,8 @@ class _StateChips extends StatelessWidget {
       : ({...options.states}..remove(state));
 }
 
-/// Chip of the design: white with a hairline, plum with a check when on.
+/// Chip of the design: white with a hairline; tonal with a check when on,
+/// not the dark plum of a main button (UX audit, B2).
 class _StateChip extends StatelessWidget {
   const new({
     required this.label,
@@ -205,14 +206,14 @@ class _StateChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: selected ? scheme.onPrimary : scheme.onSurface,
+          color: selected ? scheme.onSecondaryContainer : scheme.onSurface,
         ),
       ),
       selected: selected,
       onSelected: onSelected,
       showCheckmark: true,
-      checkmarkColor: scheme.onPrimary,
-      selectedColor: scheme.primary,
+      checkmarkColor: scheme.onSecondaryContainer,
+      selectedColor: scheme.secondaryContainer,
       backgroundColor: scheme.surfaceContainerLowest,
       side: selected
           ? BorderSide.none
