@@ -2,16 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/widgets/empty_state.dart';
-import 'package:rec_po_rec/domain/learning/session_mode.dart';
 import 'package:rec_po_rec/domain/learning/session_tab.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/session/category_picker_sheet.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/wait_text.dart';
 
-/// An empty session tab: «Новых слова нет» with the choice of categories,
-/// or «Повторять пока нечего» with the time of the next review, «Взять
-/// новые слова» and «Пролистать».
+/// An empty part of the session. It says what comes next and offers one
+/// action that has something behind it: «Новых слов нет» leads to the
+/// reviews waiting or to more categories; «Повторять пока нечего» says when
+/// the next words come and offers new words if there are any, or a look
+/// through the dictionary.
 class SessionEmptyView extends StatelessWidget {
   const new({required this.controller, super.key});
 
@@ -42,15 +43,18 @@ class _NoNewWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (controller.mode == SessionMode.review) {
+    final reviews = controller.reviewsWaiting;
+    if (reviews > 0) {
       return EmptyState(
-        title: 'В этой сессии — только повторение',
-        message: 'Новые слова можно взять сюда же.',
-        actionLabel: 'Взять новые слова',
-        onAction: controller.takeNewWords,
+        icon: Icons.task_alt,
+        title: 'Новых слов нет',
+        message:
+            'Все слова выбранных категорий уже отобраны. Пока можно '
+            'повторить слова, которые пришли на повторение.',
+        actionLabel: 'К повторению · $reviews',
+        onAction: controller.takeReviews,
       );
     }
-    final reviews = controller.countOf(SessionTab.review);
 
     return EmptyState(
       icon: Icons.task_alt,
@@ -60,8 +64,6 @@ class _NoNewWords extends StatelessWidget {
           'категории — и продолжим.',
       actionLabel: 'Выбрать категории',
       onAction: () => unawaited(_pickCategories(context)),
-      secondaryActionLabel: reviews > 0 ? 'К повторению · $reviews' : null,
-      onSecondaryAction: () => controller.switchTab(SessionTab.review),
     );
   }
 
@@ -89,25 +91,23 @@ class _NothingToReview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final outside = controller.reviewsOutside;
-    if (outside > 0) {
+    final message = _message();
+    if (controller.canTakeNewWords) {
       return EmptyState(
-        icon: Icons.replay,
-        title: 'Ждут повторения: $outside',
-        message: 'В эту сессию взяты только новые слова.',
-        actionLabel: 'Начать повторение',
-        onAction: controller.takeReviews,
+        icon: Icons.schedule,
+        title: 'Повторять пока нечего',
+        message: '$message Пока можно взять новые слова.',
+        actionLabel: 'Взять новые слова',
+        onAction: controller.takeNewWords,
       );
     }
 
     return EmptyState(
       icon: Icons.schedule,
       title: 'Повторять пока нечего',
-      message: _message(),
-      actionLabel: 'Взять новые слова',
-      onAction: controller.takeNewWords,
-      secondaryActionLabel: 'Пролистать',
-      onSecondaryAction: () => unawaited(openBrowseSetup(context)),
+      message: '$message Новых слов в выбранных категориях тоже нет.',
+      actionLabel: 'Пролистать слова',
+      onAction: () => unawaited(openBrowseSetup(context)),
     );
   }
 

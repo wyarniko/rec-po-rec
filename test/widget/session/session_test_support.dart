@@ -142,11 +142,13 @@ const letterC = Word(
 const List<Category> categories = [firstWords, letters, falseFriends];
 
 /// Settings of most tests: one category, Latin only, so the Cyrillic line
-/// does not repeat the translation of `voda`.
+/// does not repeat the translation of `voda`; the hint about swipes was
+/// already seen.
 const latinSettings = AppSettings(
   script: ScriptMode.latinOnly,
   selectedCategoryIds: {'first-words'},
   onboardingCompleted: true,
+  gestureHintShown: true,
 );
 
 /// The learning card of [word] in the default direction.
@@ -229,6 +231,25 @@ Future<AppStore> pumpSession(
 /// Flings the session card to [side] and waits for the next card.
 Future<void> swipe(WidgetTester tester, SwipeSide side) async {
   await tester.fling(find.byType(SwipeCard), Offset(side.sign * 300, 0), 2000);
+  await tester.pumpAndSettle();
+}
+
+/// Presses the grade button labelled [label]: the way a swipe grades.
+Future<void> grade(WidgetTester tester, String label) async {
+  await tester.tap(gradeButton(label));
+  await tester.pumpAndSettle();
+}
+
+/// The grade button labelled [label].
+Finder gradeButton(String label) => find.widgetWithText(FilledButton, label);
+
+/// Whether the grade button labelled [label] can be pressed.
+bool gradeEnabled(WidgetTester tester, String label) =>
+    tester.widget<FilledButton>(gradeButton(label)).onPressed != null;
+
+/// Opens a closed learning or review card with «Показать ответ».
+Future<void> showAnswer(WidgetTester tester) async {
+  await tester.tap(find.text('Показать ответ'));
   await tester.pumpAndSettle();
 }
 

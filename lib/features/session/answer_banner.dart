@@ -7,9 +7,9 @@ import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/russian_plural.dart';
 import 'package:rec_po_rec/features/session/script_text.dart';
 
-/// The answer typed or picked, on the open card: a wrong one is struck
-/// through on `errorContainer`; a right one is confirmed. Draws nothing
-/// when the card was opened with «Показать» without an attempt.
+/// The answer typed or picked, on the open card: «Неверно · 3 попытки из 3
+/// · Вы ввели: ~~abc~~» on `errorContainer`, or «Верно · Вы ввели: voda».
+/// Draws nothing when the card was opened without an attempt.
 class AnswerBanner extends StatelessWidget {
   const new({
     required this.answer,
@@ -34,24 +34,45 @@ class AnswerBanner extends StatelessWidget {
     final palette = AppPalette.of(context);
     final color = wrong ? scheme.error : palette.know;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: wrong ? scheme.errorContainer : palette.knowContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          spacing: 10,
-          children: [
-            Icon(wrong ? Icons.close : Icons.check, color: color, size: 20),
-            Expanded(child: _Caption(_caption(), color: color)),
-            Flexible(
-              child: _Given(given, wrong: wrong, color: color, target: target),
-            ),
-          ],
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: wrong ? scheme.errorContainer : palette.knowContainer,
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            spacing: 10,
+            children: [
+              Icon(wrong ? Icons.close : Icons.check, color: color, size: 22),
+              Expanded(
+                child: _texts(given, wrong: wrong, color: color),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  /// «Неверно · 3 попытки из 3» over «Вы ввели: abc».
+  Widget _texts(String given, {required bool wrong, required Color color}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        _Caption(_caption(), color: color),
+        _GivenLine(
+          lead: answer.chosen == null ? 'Вы ввели: ' : 'Вы выбрали: ',
+          text: given,
+          wrong: wrong,
+          color: color,
+          target: target,
+        ),
+      ],
     );
   }
 
@@ -71,10 +92,9 @@ class AnswerBanner extends StatelessWidget {
           ? 'Засчитано без диакритики'
           : 'Верно';
     }
-    if (answer.chosen != null) return 'Ваш ответ';
-    final attempts = answer.wrongAttempts;
+    if (answer.chosen != null) return 'Неверно';
 
-    return 'Ваш ответ · ${countOf(attempts, attemptForms)} '
+    return 'Неверно · ${countOf(answer.wrongAttempts, attemptForms)} '
         'из ${CardAnswer.maxAttempts}';
   }
 }
@@ -95,13 +115,17 @@ class _Caption extends StatelessWidget {
   }
 }
 
-class _Given extends StatelessWidget {
-  const new(
-    this.text, {
+/// «Вы ввели: » and the answer, struck through when wrong.
+class _GivenLine extends StatelessWidget {
+  const new({
+    required this.lead,
+    required this.text,
     required this.wrong,
     required this.color,
     required this.target,
   });
+
+  final String lead;
 
   final String text;
 
@@ -113,21 +137,29 @@ class _Given extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      textAlign: TextAlign.end,
-      semanticsLabel: wrong ? 'неверно: $text' : text,
-      style: TextStyle(
-        fontFamily: target == AnswerTarget.serbian
-            ? AppTheme.serbianFontFamily
-            : null,
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: color,
-        decoration: wrong ? TextDecoration.lineThrough : null,
-        decorationColor: color,
-        decorationThickness: 2,
-      ),
+    final style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontSize: 15, color: color);
+
+    return Row(
+      children: [
+        Text(lead, style: style),
+        Flexible(
+          child: Text(
+            text,
+            semanticsLabel: wrong ? 'неверно: $text' : text,
+            style: style?.copyWith(
+              fontFamily: target == AnswerTarget.serbian
+                  ? AppTheme.serbianFontFamily
+                  : AppTheme.uiFontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              decoration: wrong ? TextDecoration.lineThrough : null,
+              decorationColor: color,
+              decorationThickness: 2,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

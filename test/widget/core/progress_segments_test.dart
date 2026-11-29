@@ -37,5 +37,18 @@ void main() {
 
       expect(find.text('5 из 5'), findsOneWidget);
     });
+
+    testWidgets('leaves the caption to the screen when asked', (tester) async {
+      await pumpThemed(
+        tester,
+        const SizedBox(
+          width: 300,
+          child: ProgressSegments(done: 1, total: 3, showCount: false),
+        ),
+      );
+
+      expect(find.text('1 из 3'), findsNothing);
+      expect(_segmentsOf(scheme.primary), findsOneWidget);
+    });
   });
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/core/widgets/grade_buttons.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
-import 'package:rec_po_rec/core/widgets/swipe_hints.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 
 import 'session_test_support.dart';
@@ -17,15 +17,19 @@ void main() {
     );
   }
 
+  GradeButtonsMode gradeMode(WidgetTester tester) =>
+      tester.widget<GradeButtons>(find.byType(GradeButtons)).mode;
+
   group('Learning by typing', () {
     testWidgets('the right word opens the card', (tester) async {
       await pumpLearning(tester);
-      expect(find.text('ЗАУЧИВАНИЕ'), findsOneWidget);
+      expect(find.text('Заучивание: запомнено 0 из 2'), findsOneWidget);
       expect(find.text('вода'), findsOneWidget);
 
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
       expect(find.text('Сербское слово'), findsOneWidget);
+      expect(find.text('Латиницей или кириллицей'), findsOneWidget);
       expect(find.text('Попытка 1 из 3'), findsOneWidget);
 
       await typeAnswer(tester, 'Voda ');
@@ -35,11 +39,26 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     });
 
-    testWidgets('three wrong answers open the card with the mistake', (
+    testWidgets('«Проверить» checks the answer like the keyboard', (
       tester,
     ) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'abc');
+      await tester.tap(find.text('Проверить'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
+      expect(find.text('Попытка 2 из 3'), findsOneWidget);
+    });
+
+    testWidgets('three wrong answers open the card and advise «не знаю»', (
+      tester,
+    ) async {
+      await pumpLearning(tester);
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
 
       await typeAnswer(tester, 'abc');
@@ -48,43 +67,48 @@ void main() {
       await typeAnswer(tester, 'abc');
       await typeAnswer(tester, 'abc');
 
-      expect(find.text('Ваш ответ · 3 попытки из 3'), findsOneWidget);
+      expect(find.text('Неверно · 3 попытки из 3'), findsOneWidget);
+      expect(find.text('Вы ввели: '), findsOneWidget);
       expect(styleOf(tester, 'abc')?.decoration, TextDecoration.lineThrough);
-      expect(find.text('Похоже, стоит показать ещё'), findsOneWidget);
-      final hints = tester.widget<SwipeHints>(find.byType(SwipeHints));
-      expect(hints.mode, SwipeHintsMode.accentDontKnow);
+      expect(find.text('ПРАВИЛЬНО'), findsOneWidget);
+      expect(gradeMode(tester), GradeButtonsMode.adviseDontKnow);
+      expect(
+        find.text('Ответ неверный — советуем «Показать ещё»'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('«?» puts the next letter', (tester) async {
+    testWidgets('«Подсказка» puts the next letter', (tester) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('?'));
+      await tester.tap(find.text('Подсказка'));
       await tester.pump();
       expect(answerText(tester), 'v');
 
       await tester.enterText(find.byType(TextField), 'vx');
-      await tester.tap(find.text('?'));
+      await tester.tap(find.text('Подсказка'));
       await tester.pump();
       expect(answerText(tester), 'vo');
     });
 
-    testWidgets('swipes do nothing while the field is open', (tester) async {
+    testWidgets('swipes do nothing and the grades hide while typing', (
+      tester,
+    ) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
+      expect(find.byType(GradeButtons), findsNothing);
 
       await swipe(tester, SwipeSide.left);
 
       expect(find.byType(TextField), findsOneWidget);
-      final hints = tester.widget<SwipeHints>(find.byType(SwipeHints));
-      expect(hints.mode, SwipeHintsMode.muted);
     });
 
     testWidgets('special letters follow the script typed', (tester) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
       expect(find.text('š'), findsOneWidget);
 
@@ -108,15 +132,14 @@ void main() {
       );
       // «Буквы» first: it is the more frequent word.
       expect(find.text('проверка'), findsOneWidget);
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
       await typeAnswer(tester, 'abc');
       expect(find.text('Засчитано без диакритики'), findsOneWidget);
 
-      await swipe(tester, SwipeSide.left);
+      await grade(tester, 'Запомнил');
+      // The way of answering is kept for the next card.
       expect(find.text('ч'), findsOneWidget);
-      await tester.tap(find.text('Ввести'));
-      await tester.pumpAndSettle();
       await typeAnswer(tester, 'c');
       expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
       await typeAnswer(tester, 'č');
@@ -125,15 +148,15 @@ void main() {
   });
 
   group('Learning by other ways', () {
-    testWidgets('«Показать» opens the card at once', (tester) async {
+    testWidgets('«Показать ответ» opens the card at once', (tester) async {
       await pumpLearning(tester);
 
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await showAnswer(tester);
 
       expect(find.text('Перевод: вода'), findsOneWidget);
       expect(find.text('voda'), findsOneWidget);
       expect(find.text('Верно'), findsNothing);
+      expect(find.text('ПРАВИЛЬНО'), findsNothing);
     });
 
     testWidgets('a wrong option opens the card and is struck through', (
@@ -141,7 +164,7 @@ void main() {
     ) async {
       await pumpLearning(tester);
 
-      await tester.tap(find.text('Варианты'));
+      await tester.tap(find.text('Выбрать'));
       await tester.pumpAndSettle();
       for (final serbian in ['voda', 'ruka', 'ponos', 'stolica']) {
         expect(find.text(serbian), findsOneWidget);
@@ -150,38 +173,38 @@ void main() {
       await tester.tap(find.text('ruka'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Ваш ответ'), findsOneWidget);
+      expect(find.text('Неверно'), findsOneWidget);
+      expect(find.text('Вы выбрали: '), findsOneWidget);
       expect(styleOf(tester, 'ruka')?.decoration, TextDecoration.lineThrough);
       expect(find.text('Перевод: вода'), findsOneWidget);
     });
 
     testWidgets('the right option is confirmed', (tester) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Варианты'));
+      await tester.tap(find.text('Выбрать'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('voda'));
       await tester.pumpAndSettle();
 
       expect(find.text('Верно'), findsOneWidget);
-      expect(find.text('Похоже, стоит показать ещё'), findsNothing);
+      expect(gradeMode(tester), GradeButtonsMode.normal);
     });
   });
 
-  group('Learning swipes', () {
+  group('Learning grades', () {
     testWidgets('«запомнил» sends the card to review', (tester) async {
       final store = await pumpSession(
         tester,
         progress: [learning(voda), learning(ruka)],
       );
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await showAnswer(tester);
 
       await swipe(tester, SwipeSide.left);
 
       expect(store.stateOf('voda'), LearningState.reviewing);
       expect(find.text('рука'), findsOneWidget);
-      expect(find.text('1 из 2'), findsOneWidget);
+      expect(find.text('Заучивание: запомнено 1 из 2'), findsOneWidget);
       expect(store.dailyProgress().memorized, 1);
     });
 
@@ -191,14 +214,13 @@ void main() {
         words: const [voda],
         progress: [learning(voda)],
       );
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await showAnswer(tester);
 
-      await swipe(tester, SwipeSide.right);
+      await grade(tester, 'Показать ещё');
 
       expect(store.stateOf('voda'), LearningState.learning);
       expect(find.text('вода'), findsOneWidget);
-      expect(find.text('Показать'), findsOneWidget);
+      expect(find.text('Показать ответ'), findsOneWidget);
     });
 
     testWidgets('a memorized portion leaves «Новых слов нет»', (tester) async {
@@ -207,13 +229,12 @@ void main() {
         words: const [voda],
         progress: [learning(voda)],
       );
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await showAnswer(tester);
 
-      await swipe(tester, SwipeSide.left);
+      await grade(tester, 'Запомнил');
 
       expect(find.text('Новых слов нет'), findsOneWidget);
-      expect(find.text('Новые слова · 0'), findsOneWidget);
+      expect(find.text('Новые слова'), findsOneWidget);
     });
   });
 }

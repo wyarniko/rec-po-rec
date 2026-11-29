@@ -86,7 +86,7 @@ final List<_Case> _cases = [
     settings: latinSettings,
     progress: const [],
     serbianShown: true,
-    reveal: 'Нажмите, чтобы открыть перевод',
+    reveal: 'Показать перевод',
   ),
   (
     name: 'selection in Russian',
@@ -96,7 +96,7 @@ final List<_Case> _cases = [
     ),
     progress: const [],
     serbianShown: false,
-    reveal: 'Нажмите, чтобы открыть слово',
+    reveal: 'Показать слово',
   ),
   (
     name: 'learning by production',
@@ -104,7 +104,7 @@ final List<_Case> _cases = [
     settings: latinSettings,
     progress: [_card(Direction.production, state: LearningState.learning)],
     serbianShown: false,
-    reveal: 'Показать',
+    reveal: 'Показать ответ',
   ),
   (
     name: 'learning by recognition',
@@ -114,7 +114,7 @@ final List<_Case> _cases = [
     ),
     progress: [_card(Direction.recognition, state: LearningState.learning)],
     serbianShown: true,
-    reveal: 'Показать',
+    reveal: 'Показать ответ',
   ),
   (
     name: 'review by production',
@@ -128,7 +128,7 @@ final List<_Case> _cases = [
       ),
     ],
     serbianShown: false,
-    reveal: 'Показать',
+    reveal: 'Показать ответ',
   ),
   (
     name: 'review by recognition',
@@ -144,7 +144,7 @@ final List<_Case> _cases = [
       ),
     ],
     serbianShown: true,
-    reveal: 'Показать',
+    reveal: 'Показать ответ',
   ),
 ];
 
@@ -200,11 +200,11 @@ void main() {
         ((card - 2 * CardScrollBody.padding) * 3).round(),
       );
 
-      await tester.tap(find.text('Варианты'));
+      await tester.tap(find.text('Выбрать'));
       await tester.pumpAndSettle();
       expect(_height(tester), inInclusiveRange(160, 200));
 
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
       expect(_height(tester), lessThan(160));
     });
@@ -215,7 +215,7 @@ void main() {
         words: [_withPhoto],
         progress: [_card(Direction.production, state: LearningState.learning)],
       );
-      await tester.tap(find.text('Показать'));
+      await tester.tap(find.text('Показать ответ'));
       await tester.pumpAndSettle();
 
       expect(_height(tester), inInclusiveRange(180, 200));
@@ -223,7 +223,7 @@ void main() {
 
     testWidgets('is large on the open selection card', (tester) async {
       await pumpSession(tester, words: [_withPhoto]);
-      await tester.tap(find.text('Нажмите, чтобы открыть перевод'));
+      await tester.tap(find.text('Показать перевод'));
       await tester.pumpAndSettle();
 
       expect(_height(tester), inInclusiveRange(180, 200));

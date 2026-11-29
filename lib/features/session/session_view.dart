@@ -2,27 +2,35 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/session_top_bar.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
-import 'package:rec_po_rec/core/widgets/swipe_hints.dart';
 import 'package:rec_po_rec/domain/learning/session_card.dart';
+import 'package:rec_po_rec/domain/learning/session_mode.dart';
 import 'package:rec_po_rec/domain/learning/session_tab.dart';
+import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/script/answer_attempt.dart';
-import 'package:rec_po_rec/features/session/card_answer.dart';
-import 'package:rec_po_rec/features/session/card_notes.dart';
+import 'package:rec_po_rec/features/session/card_grades.dart';
 import 'package:rec_po_rec/features/session/goal_done_view.dart';
 import 'package:rec_po_rec/features/session/input_letters_bar.dart';
+import 'package:rec_po_rec/features/session/last_action_bar.dart';
 import 'package:rec_po_rec/features/session/overload_dialog.dart';
 import 'package:rec_po_rec/features/session/phase_header.dart';
 import 'package:rec_po_rec/features/session/review_outlook.dart';
+import 'package:rec_po_rec/features/session/script_text.dart';
 import 'package:rec_po_rec/features/session/session_card_view.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/session_empty_view.dart';
+import 'package:rec_po_rec/features/session/swipe_coach.dart';
 import 'package:rec_po_rec/features/session/swipe_labels.dart';
 
-/// The session screen over a [SessionController]: tabs, the phase line,
-/// the swipe card with its meanings, or an empty tab; «Цель выполнена»
-/// when the daily target is reached; the overload warning once a day.
+/// The session screen over a [SessionController]: the heading (tabs only
+/// when both parts have cards), the step in words, the last grade with
+/// «Отменить», the swipe card with its grade buttons, or an empty part;
+/// the hint about swipes on the first card of the first session; «Цель дня
+/// выполнена» when the daily target is reached; the overload warning once a
+/// day.
 class SessionView extends StatefulWidget {
   const new({required this.controller, super.key});
 
@@ -113,7 +121,8 @@ class _SessionViewState extends State<SessionView> {
     }
   }
 
-  /// A swipe from code: screen reader actions.
+  /// A swipe from code: the grade buttons and screen reader actions. It
+  /// takes the path of a swipe, animation included.
   void _swipeTo(SwipeSide side) {
     _touched();
     unawaited(_swipe.swipe(side));
@@ -148,26 +157,83 @@ class _SessionLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = state._controller;
     final card = controller.card;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          SafeArea(child: _SessionColumn(state: state)),
+          if (card != null && controller.showsGestureHint)
+            Positioned.fill(
+              child: SwipeCoach(
+                phase: card.phase,
+                labels: _labelsOf(controller, card),
+                cardText: _CardFaceText(card: card),
+                onDone: controller.dismissGestureHint,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Meanings of the swipes of [card], on the sides from the settings.
+SwipeLabels _labelsOf(SessionController controller, SessionCard card) =>
+    SwipeLabels.of(
+      card.phase,
+      inverted: controller.store.settings.invertSwipes,
+    );
+
+class _SessionColumn extends StatelessWidget {
+  const new({required this.state});
+
+  final _SessionViewState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = state._controller;
+    final card = controller.card;
     final typingSerbian =
         controller.answer.isTyping && controller.target == AnswerTarget.serbian;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _TopBar(state: state),
-            Expanded(
-              child: card == null
-                  ? SessionEmptyView(controller: controller)
-                  : _CardArea(state: state, card: card),
-            ),
-            if (typingSerbian)
-              InputLettersBar(
-                controller: state._input,
-                fallback: controller.defaultScript,
-              ),
-          ],
+    return Column(
+      children: [
+        _TopBar(state: state),
+        if (card != null) _PhaseLine(controller: controller, card: card),
+        _LastAction(state: state),
+        Expanded(
+          child: card == null
+              ? SessionEmptyView(controller: controller)
+              : _CardArea(state: state, card: card),
         ),
+        if (typingSerbian)
+          InputLettersBar(
+            controller: state._input,
+            fallback: controller.defaultScript,
+          ),
+      ],
+    );
+  }
+}
+
+/// «voda — начать учить · Отменить» while there is a grade to undo.
+class _LastAction extends StatelessWidget {
+  const new({required this.state});
+
+  final _SessionViewState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = state._controller;
+    final last = controller.lastSwipe;
+    if (last == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: LastActionBar(
+        swipe: last,
+        script: controller.store.settings.script,
+        onUndo: state._undo,
       ),
     );
   }
@@ -183,8 +249,9 @@ class _TopBar extends StatelessWidget {
     final controller = state._controller;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: SessionTopBar(
+        title: _title(controller),
         tab: controller.tab,
         newWordsCount: controller.countOf(SessionTab.newWords),
         reviewCount: controller.countOf(SessionTab.review),
@@ -194,9 +261,48 @@ class _TopBar extends StatelessWidget {
       ),
     );
   }
+
+  /// The heading when only one part of the session has cards: the part on
+  /// screen, or «Занятие» when a mixed session has run out of cards.
+  static String _title(SessionController controller) {
+    if (controller.mode == SessionMode.mixed && controller.card == null) {
+      return 'Занятие';
+    }
+
+    return _partOf(controller) == SessionTab.newWords
+        ? 'Новые слова'
+        : 'Повторение';
+  }
+
+  static SessionTab _partOf(SessionController controller) =>
+      switch (controller.mode) {
+        SessionMode.newWords => SessionTab.newWords,
+        SessionMode.review => SessionTab.review,
+        SessionMode.mixed => controller.tab,
+      };
 }
 
-/// The phase line, the card and the meanings of its swipes.
+/// The step of the session in words.
+class _PhaseLine extends StatelessWidget {
+  const new({required this.controller, required this.card});
+
+  final SessionController controller;
+
+  final SessionCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    return PhaseHeader(
+      phase: card.phase,
+      portion: controller.portion,
+      recalled: controller.recalledCount,
+      reviewLeft: controller.reviewLeft,
+    );
+  }
+}
+
+/// The card and its grade buttons; the buttons give way to the keyboard
+/// while the answer is typed.
 class _CardArea extends StatelessWidget {
   const new({required this.state, required this.card});
 
@@ -207,75 +313,40 @@ class _CardArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = state._controller;
+    final answer = controller.answer;
+    final labels = _labelsOf(controller, card);
 
     return Column(
       children: [
-        PhaseHeader(
-          phase: card.phase,
-          portion: controller.portion,
-          recalled: controller.recalledCount,
-          reviewLeft: controller.reviewLeft,
-        ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: _CardWithHints(
-              state: state,
-              card: card,
-              labels: SwipeLabels.of(
-                card.phase,
-                inverted: controller.store.settings.invertSwipes,
-              ),
-            ),
+            padding: EdgeInsets.fromLTRB(20, 12, 20, answer.isTyping ? 12 : 0),
+            child: _Card(state: state, labels: labels),
           ),
         ),
+        if (!answer.isTyping)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: CardGrades(
+              card: card,
+              answer: answer,
+              labels: labels,
+              onGrade: state._swipeTo,
+            ),
+          ),
       ],
     );
   }
 }
 
-class _CardWithHints extends StatelessWidget {
-  const new({required this.state, required this.card, required this.labels});
-
-  final _SessionViewState state;
-
-  final SessionCard card;
-
-  final SwipeLabels labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final answer = state._controller.answer;
-
-    return Column(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: _Card(state: state, labels: labels),
-        ),
-        SwipeHints(
-          leftLabel: labels.left,
-          rightLabel: labels.right,
-          mode: _hintsMode(answer),
-          inverted: labels.inverted,
-        ),
-        CardNotes(card: card, answer: answer, labels: labels),
-      ],
-    );
-  }
-
-  static SwipeHintsMode _hintsMode(CardAnswer answer) {
-    if (answer.isTyping) return SwipeHintsMode.muted;
-
-    return answer.revealed && answer.isWrong
-        ? SwipeHintsMode.accentDontKnow
-        : SwipeHintsMode.normal;
-  }
-}
-
-/// The swipe card; screen readers get the two swipes as actions.
+/// The swipe card; screen readers get the two swipes as actions. A closed
+/// card in learning and review is not graded yet: a swipe opens it, and its
+/// tint says so.
 class _Card extends StatelessWidget {
   const new({required this.state, required this.labels});
+
+  /// Tint of a swipe that opens the card instead of grading it.
+  static const _opens = 'Показать ответ';
 
   final _SessionViewState state;
 
@@ -285,15 +356,16 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = state._controller;
     final typing = controller.answer.isTyping;
+    final grades = controller.canGrade;
 
     return Semantics(
-      customSemanticsActions: typing ? null : _actions(),
+      customSemanticsActions: typing ? null : _actions(grades: grades),
       child: Listener(
         onPointerDown: (_) => state._touched(),
         child: SwipeCard(
           controller: state._swipe,
-          leftLabel: labels.left,
-          rightLabel: labels.right,
+          leftLabel: grades ? labels.left : _opens,
+          rightLabel: grades ? labels.right : _opens,
           inverted: labels.inverted,
           enabled: !typing,
           canSwipe: (side) => controller.allows(knew: labels.knewOn(side)),
@@ -312,11 +384,44 @@ class _Card extends StatelessWidget {
     );
   }
 
-  Map<CustomSemanticsAction, VoidCallback> _actions() => {
-    for (final side in SwipeSide.values)
-      CustomSemanticsAction(
-        label: side == SwipeSide.left ? labels.left : labels.right,
-      ): () =>
-          state._swipeTo(side),
-  };
+  Map<CustomSemanticsAction, VoidCallback> _actions({required bool grades}) {
+    if (!grades) {
+      return {
+        const CustomSemanticsAction(label: _opens): state._controller.reveal,
+      };
+    }
+
+    return {
+      for (final side in SwipeSide.values)
+        CustomSemanticsAction(
+          label: side == SwipeSide.left ? labels.left : labels.right,
+        ): () =>
+            state._swipeTo(side),
+    };
+  }
+}
+
+/// What the card on screen shows first, for the picture in the hint.
+class _CardFaceText extends StatelessWidget {
+  const new({required this.card});
+
+  final SessionCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final serbian = card.direction == Direction.recognition;
+    final script = AppStoreScope.read(context).settings.script;
+
+    return Text(
+      serbian ? inScript(card.word.serbian, script) : card.word.translation,
+      style: TextStyle(
+        fontFamily: serbian
+            ? AppTheme.serbianFontFamily
+            : AppTheme.uiFontFamily,
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
+    );
+  }
 }

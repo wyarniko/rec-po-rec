@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/app/app_store.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
 import 'package:rec_po_rec/data/memory/memory_app_services.dart';
 import 'package:rec_po_rec/domain/learning/new_words_stage.dart';
 import 'package:rec_po_rec/domain/learning/session_mode.dart';
+import 'package:rec_po_rec/domain/model/app_settings.dart';
+import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/grammar.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -34,15 +35,16 @@ final List<Word> _six = [
 Future<SessionController> _controller({
   List<Word> words = const [voda, ruka],
   int dailyGoal = 10,
+  List<CardProgress> progress = const [],
 }) async {
-  final store = AppStore(
-    memoryAppServices(
-      words: words,
-      categories: categories,
-      settings: latinSettings.copyWith(dailyGoal: dailyGoal),
-      clock: FixedClock(t0),
-    ),
+  final services = memoryAppServices(
+    words: words,
+    categories: categories,
+    settings: latinSettings.copyWith(dailyGoal: dailyGoal),
+    clock: FixedClock(t0),
   );
+  await services.progress.save(progress);
+  final store = AppStore(services);
   await store.load();
 
   return SessionController(store: store, mode: SessionMode.newWords);
@@ -125,6 +127,62 @@ void main() {
 
       session.reveal();
       expect(session.allows(knew: true), isTrue);
+    });
+
+    test('a closed learning card is graded only once it is open', () async {
+      final session = await _controller(
+        progress: [learning(voda), learning(ruka)],
+      );
+
+      expect(session.allows(knew: true), isFalse);
+      expect(session.allows(knew: false), isFalse);
+      // A refused swipe opens the card instead of grading it.
+      session.refuse();
+      expect(session.answer.revealed, isTrue);
+      expect(session.allows(knew: true), isTrue);
+      expect(session.allows(knew: false), isTrue);
+    });
+
+    test('the way of answering is remembered for the next card', () async {
+      final session = await _controller(
+        progress: [learning(voda), learning(ruka)],
+      );
+      expect(session.answer.mode, isNull);
+
+      session.chooseMode(AnswerMode.choices);
+      expect(session.store.settings.answerMode, AnswerMode.choices);
+      session
+        ..reveal()
+        ..swiped(knew: true);
+
+      expect(session.answer.mode, AnswerMode.choices);
+      expect(session.answer.isChoosing, isTrue);
+      expect(session.answer.options, contains(ruka));
+    });
+
+    test('the last swipe is named until it is undone', () async {
+      final session = await _controller();
+      expect(session.lastSwipe, isNull);
+
+      session.swiped(knew: false);
+      expect(session.lastSwipe?.card.word, voda);
+      expect(session.lastSwipe?.knew, isFalse);
+
+      session.undo();
+      expect(session.lastSwipe, isNull);
+    });
+
+    test('the hint about swipes waits for «Понятно»', () async {
+      final session = await _controller();
+      await session.store.updateSettings(
+        session.store.settings.copyWith(gestureHintShown: false),
+      );
+      expect(session.showsGestureHint, isTrue);
+
+      session.dismissGestureHint();
+
+      expect(session.showsGestureHint, isFalse);
+      expect(session.store.settings.gestureHintShown, isTrue);
     });
   });
 }

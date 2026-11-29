@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/core/widgets/grade_buttons.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
 import 'package:rec_po_rec/domain/learning/session_mode.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
@@ -8,7 +9,7 @@ import 'session_test_support.dart';
 
 void main() {
   group('Review', () {
-    testWidgets('shows the review number and counts recalled words', (
+    testWidgets('shows which review it is and counts recalled words', (
       tester,
     ) async {
       final store = await pumpSession(
@@ -17,14 +18,18 @@ void main() {
         progress: [dueCard(voda, reviewNumber: 3)],
       );
 
-      expect(find.text('Повторение 3'), findsOneWidget);
-      expect(find.text('повторено 0 слов'), findsOneWidget);
+      expect(find.text('Повторение'), findsOneWidget);
+      // Due an hour ago, half an hour after the last answer.
+      expect(find.text('3-й раз · прошло 1 ч 30 мин'), findsOneWidget);
+      expect(find.text('Повторено 0 из 1'), findsOneWidget);
       expect(find.text('осталось 1'), findsOneWidget);
+      expect(find.text('ВСПОМНИТЕ ПО-СЕРБСКИ'), findsOneWidget);
       expect(find.text('вода'), findsOneWidget);
-      expect(find.text('← Вспомнил'), findsOneWidget);
-      expect(find.text('Не вспомнил →'), findsOneWidget);
+      expect(gradeButton('Вспомнил'), findsOneWidget);
+      expect(gradeButton('Не вспомнил'), findsOneWidget);
 
-      await swipe(tester, SwipeSide.left);
+      await showAnswer(tester);
+      await grade(tester, 'Вспомнил');
 
       final card = store.cardOf(const CardKey('voda', Direction.production));
       expect(card.reviewNumber, 4);
@@ -49,29 +54,38 @@ void main() {
       );
       expect(find.text('вода'), findsOneWidget);
 
+      await showAnswer(tester);
       await swipe(tester, SwipeSide.right);
       expect(find.text('рука'), findsOneWidget);
-      expect(find.text('Повторение · 2'), findsOneWidget);
+      expect(find.text('Повторено 0 из 2'), findsOneWidget);
 
+      await showAnswer(tester);
       await swipe(tester, SwipeSide.left);
       expect(find.text('вода'), findsOneWidget);
-      expect(find.text('повторено 1 слово'), findsOneWidget);
+      expect(find.text('Повторено 1 из 2'), findsOneWidget);
     });
 
-    testWidgets('a wrong answer suggests «не вспомнил»', (tester) async {
+    testWidgets('a wrong answer advises «не вспомнил»', (tester) async {
       await pumpSession(
         tester,
         mode: SessionMode.review,
         progress: [dueCard(voda)],
       );
-      await tester.tap(find.text('Ввести'));
+      await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
 
       for (var attempt = 0; attempt < 3; attempt++) {
         await typeAnswer(tester, 'abc');
       }
 
-      expect(find.text('Похоже, стоит повторить ещё раз'), findsOneWidget);
+      expect(
+        tester.widget<GradeButtons>(find.byType(GradeButtons)).mode,
+        GradeButtonsMode.adviseDontKnow,
+      );
+      expect(
+        find.text('Ответ неверный — советуем «Не вспомнил»'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('nothing to review says when the next words come', (
@@ -81,6 +95,7 @@ void main() {
       await pumpSession(
         tester,
         mode: SessionMode.review,
+        words: const [voda],
         progress: [
           CardProgress(
             key: later.key,
@@ -96,21 +111,24 @@ void main() {
         find.textContaining('через 2 ч 40 мин — сегодня около 12:40'),
         findsOneWidget,
       );
-      expect(find.text('Пролистать'), findsOneWidget);
+      // No new words either: the one action left is a look through words.
+      expect(find.text('Взять новые слова'), findsNothing);
+      expect(find.text('Пролистать слова'), findsOneWidget);
     });
 
     testWidgets('«Взять новые слова» starts selection in a review session', (
       tester,
     ) async {
       await pumpSession(tester, mode: SessionMode.review);
-      expect(find.text('Новые слова · 0'), findsOneWidget);
+      expect(find.text('Повторение'), findsOneWidget);
+      expect(find.text('Пролистать слова'), findsNothing);
 
       await tester.tap(find.text('Взять новые слова'));
       await tester.pumpAndSettle();
 
-      expect(find.text('ОТБОР · ПОРЦИЯ'), findsOneWidget);
+      expect(find.text('Отбор: выберите 2 слова, чтобы учить'), findsOneWidget);
       expect(find.text('voda'), findsOneWidget);
-      expect(find.text('Новые слова · 2'), findsOneWidget);
+      expect(find.text('Новые слова'), findsOneWidget);
     });
 
     testWidgets('the mixed mode reviews first, then selects new words', (
@@ -121,11 +139,12 @@ void main() {
         mode: SessionMode.mixed,
         progress: [dueCard(voda)],
       );
-      expect(find.text('Повторение 2'), findsOneWidget);
+      expect(find.text('2-й раз · прошло 1 ч 30 мин'), findsOneWidget);
 
+      await showAnswer(tester);
       await swipe(tester, SwipeSide.left);
 
-      expect(find.text('ОТБОР · ПОРЦИЯ'), findsOneWidget);
+      expect(find.text('Отбор: выберите 1 слово, чтобы учить'), findsOneWidget);
       expect(find.text('ruka'), findsOneWidget);
     });
 
@@ -133,14 +152,11 @@ void main() {
       tester,
     ) async {
       await pumpSession(tester, words: const [voda], progress: [dueCard(voda)]);
+      expect(find.text('Новых слов нет'), findsOneWidget);
 
-      await tester.tap(find.text('Повторение · 0'));
+      await tester.tap(find.text('К повторению · 1'));
       await tester.pumpAndSettle();
-      expect(find.text('Ждут повторения: 1'), findsOneWidget);
-
-      await tester.tap(find.text('Начать повторение'));
-      await tester.pumpAndSettle();
-      expect(find.text('Повторение 2'), findsOneWidget);
+      expect(find.text('2-й раз · прошло 1 ч 30 мин'), findsOneWidget);
     });
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
 
@@ -5,13 +6,12 @@ import 'session_test_support.dart';
 
 void main() {
   Future<void> memorizeShown(WidgetTester tester) async {
-    await tester.tap(find.text('Показать'));
-    await tester.pumpAndSettle();
+    await showAnswer(tester);
     await swipe(tester, SwipeSide.left);
   }
 
   group('Daily goal', () {
-    testWidgets('reaching the goal shows «Цель выполнена»', (tester) async {
+    testWidgets('reaching the goal shows «Цель дня выполнена»', (tester) async {
       final store = await pumpSession(
         tester,
         settings: latinSettings.copyWith(dailyGoal: 1),
@@ -20,12 +20,17 @@ void main() {
 
       await memorizeShown(tester);
 
-      expect(find.text('Цель выполнена'), findsOneWidget);
+      expect(find.text('Цель дня выполнена'), findsOneWidget);
       expect(find.text('Серия продлена: 1 день'), findsOneWidget);
       expect(find.text('Рекорд — 1 день'), findsOneWidget);
       expect(find.text('Завтра — 1 повторение'), findsOneWidget);
 
-      await tester.tap(find.text('Ещё 5'));
+      // «Готово на сегодня» is the main action, «Ещё 5» the second one.
+      expect(
+        find.widgetWithText(FilledButton, 'Готово на сегодня'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Ещё 5 новых слов'));
       await tester.pumpAndSettle();
 
       expect(store.dailyProgress().target, 6);
@@ -42,10 +47,10 @@ void main() {
         progress: [learning(voda), learning(ruka)],
       );
       await memorizeShown(tester);
-      expect(find.text('Цель выполнена'), findsNothing);
+      expect(find.text('Цель дня выполнена'), findsNothing);
     });
 
-    testWidgets('«На сегодня хватит» closes the session', (tester) async {
+    testWidgets('«Готово на сегодня» closes the session', (tester) async {
       await pumpSession(
         tester,
         settings: latinSettings.copyWith(dailyGoal: 1),
@@ -54,7 +59,7 @@ void main() {
       );
       await memorizeShown(tester);
 
-      await tester.tap(find.text('На сегодня хватит'));
+      await tester.tap(find.text('Готово на сегодня'));
       await tester.pumpAndSettle();
 
       expect(launcher, findsOneWidget);

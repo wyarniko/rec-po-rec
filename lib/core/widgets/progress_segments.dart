@@ -3,12 +3,20 @@ import 'package:flutter/material.dart';
 /// Bar of [total] segments with [done] of them filled and the caption
 /// «done из total»: progress through a portion of 1–5 words.
 class ProgressSegments extends StatelessWidget {
-  const new({required this.done, required this.total, super.key})
-    : assert(total > 0, 'A portion has at least one word');
+  const new({
+    required this.done,
+    required this.total,
+    this.showCount = true,
+    super.key,
+  }) : assert(total > 0, 'A portion has at least one word');
 
   final int done;
 
   final int total;
+
+  /// Whether the caption «done из total» follows the bar; the screen may
+  /// say it in its own words.
+  final bool showCount;
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +35,13 @@ class ProgressSegments extends StatelessWidget {
             ],
           ),
         ),
-        Text(
-          '$filled из $total',
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        if (showCount)
+          Text(
+            '$filled из $total',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
       ],
     );
   }

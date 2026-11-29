@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/card_surface.dart';
+import 'package:rec_po_rec/core/widgets/grade_buttons.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
-import 'package:rec_po_rec/core/widgets/swipe_hints.dart';
 
 /// Screen of the swipe perf test: a [SwipeCard] over a card with a large
 /// word, laid out like the session screen. Every swipe shows the next word.
@@ -52,7 +52,12 @@ class _CardSwipePerfAppState extends State<CardSwipePerfApp> {
                     child: _WordCard(serbian, russian, stress),
                   ),
                 ),
-                const SwipeHints(leftLabel: 'знаю', rightLabel: 'не знаю'),
+                GradeButtons(
+                  leftLabel: 'знаю',
+                  rightLabel: 'не знаю',
+                  onPressed: _next,
+                  caption: 'или смахните карточку',
+                ),
               ],
             ),
           ),

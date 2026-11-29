@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
+import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/domain/script/answer_check.dart';
 
@@ -51,7 +51,8 @@ class CardAnswer {
   /// [chosen] is the right word.
   final bool chosenCorrect;
 
-  /// A «знаю» swipe of a false friend was refused before the reveal.
+  /// A «знаю» swipe of a false friend was refused before the reveal: the
+  /// line under the grade buttons says what to do.
   final bool blocked;
 
   /// The input field is open: swipes do nothing.

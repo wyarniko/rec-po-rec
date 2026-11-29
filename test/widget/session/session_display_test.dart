@@ -70,8 +70,7 @@ void main() {
       );
       expect(speech.spoken, isEmpty);
 
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await showAnswer(tester);
       expect(speech.spoken, ['voda']);
     });
   });
@@ -85,8 +84,7 @@ void main() {
       expect(find.byType(WordImage), findsOneWidget);
       expect(find.byType(FormsBlock), findsNothing);
 
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await showAnswer(tester);
 
       expect(find.byType(WordImage), findsOneWidget);
       expect(find.text('Показать перевод'), findsOneWidget);
@@ -101,8 +99,7 @@ void main() {
         progress: [learning(_full)],
         settings: latinSettings.copyWith(imageTiming: ImageTiming.never),
       );
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await showAnswer(tester);
 
       expect(find.byType(WordImage), findsNothing);
     });
@@ -111,7 +108,7 @@ void main() {
       await pumpSession(tester, words: [_full]);
       expect(find.byType(WordImage), findsNothing);
 
-      await tester.tap(find.text('Нажмите, чтобы открыть перевод'));
+      await tester.tap(find.text('Показать перевод'));
       await tester.pumpAndSettle();
       expect(find.byType(WordImage), findsOneWidget);
     });

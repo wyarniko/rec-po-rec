@@ -11,17 +11,20 @@ import 'package:rec_po_rec/features/session/answer_input.dart';
 import 'package:rec_po_rec/features/session/auto_speak.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/card_label.dart';
+import 'package:rec_po_rec/features/session/card_menu_button.dart';
 import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
 import 'package:rec_po_rec/features/session/card_word_text.dart';
 import 'package:rec_po_rec/features/session/choice_list.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
+import 'package:rec_po_rec/features/session/review_label.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/short_grammar.dart';
 
-/// A closed card in learning and review: the side of its direction and the
-/// three ways to answer (`docs/product/learning.md`, «Заучивание»).
+/// A closed card in learning and review: what to recall («ВСПОМНИТЕ
+/// ПО-СЕРБСКИ»), the side of its direction and the ways to answer
+/// (`docs/product/learning.md`, «Заучивание»).
 class PromptCard extends StatelessWidget {
   const new({
     required this.controller,
@@ -46,7 +49,7 @@ class PromptCard extends StatelessWidget {
 
     return CardScrollBody(
       children: [
-        _PromptHeader(card: card),
+        _PromptHeader(card: card, controller: controller),
         _PromptFace(card: card, photoHeight: CardPhotoSize.closed(answer)),
         _AnswerArea(owner: this, answer: answer),
       ],
@@ -54,7 +57,43 @@ class PromptCard extends StatelessWidget {
   }
 }
 
-/// The photo, by «когда показывать картинку», and the side shown.
+/// «2-й раз · прошло 3 ч» on review and the card menu.
+class _PromptHeader extends StatelessWidget {
+  const new({required this.card, required this.controller});
+
+  final SessionCard card;
+
+  final SessionController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 8,
+      children: [
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: card.phase == LearningPhase.review
+                ? CardLabel(
+                    reviewLabel(
+                      card.reviewNumber,
+                      now: controller.store.now(),
+                      lastAnsweredAt: controller.lastAnsweredAt,
+                    ),
+                    state: LearningState.reviewing,
+                    icon: Icons.replay,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+        CardMenuButton(word: card.word),
+      ],
+    );
+  }
+}
+
+/// The photo, by «когда показывать картинку», what to recall and the side
+/// shown.
 class _PromptFace extends StatelessWidget {
   const new({required this.card, required this.photoHeight});
 
@@ -75,44 +114,29 @@ class _PromptFace extends StatelessWidget {
       spacing: 12,
       children: [
         if (image) WordImage(path: card.word.imageAsset, height: photoHeight),
+        _Task(serbian ? 'ВСПОМНИТЕ ПЕРЕВОД' : 'ВСПОМНИТЕ ПО-СЕРБСКИ'),
         if (serbian) _SerbianPrompt(card: card) else _Translation(card),
       ],
     );
   }
 }
 
-/// «Повторение N» and the direction of the card.
-class _PromptHeader extends StatelessWidget {
-  const new({required this.card});
+/// What to recall, above the word.
+class _Task extends StatelessWidget {
+  const new(this.text);
 
-  final SessionCard card;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final review = card.phase == LearningPhase.review;
 
-    return Row(
-      spacing: 8,
-      children: [
-        if (review)
-          CardLabel(
-            'Повторение ${card.reviewNumber}',
-            filled: true,
-            icon: Icons.replay,
-          ),
-        Expanded(
-          child: Text(
-            card.direction == Direction.recognition
-                ? 'сербский → русский'
-                : 'русский → сербский',
-            textAlign: review ? TextAlign.end : TextAlign.start,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.labelMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }
@@ -124,7 +148,8 @@ class _SerbianPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = AppStoreScope.read(context).settings;
+    final store = AppStoreScope.read(context);
+    final settings = store.settings;
     final word = card.word;
 
     return AutoSpeak(
@@ -140,11 +165,9 @@ class _SerbianPrompt extends StatelessWidget {
           ),
           GrammarLine(
             word: word,
-            aspectPair: AppStoreScope.read(context).catalog.aspectPair(word.id),
+            aspectPair: store.catalog.aspectPair(word.id),
             script: settings.script,
           ),
-          if (card.phase == LearningPhase.review)
-            const _Caption('вспомните перевод'),
           SpeakButton(onPressed: SessionVoice.of(context).action(word.serbian)),
         ],
       ),
@@ -161,36 +184,22 @@ class _Translation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final caption = [
-      ?shortGrammar(card.word),
-      if (card.phase == LearningPhase.review) 'вспомните слово по-сербски',
-    ].join(' · ');
+    final theme = Theme.of(context);
+    final grammar = shortGrammar(card.word);
 
     return Column(
-      spacing: 8,
+      spacing: 6,
       children: [
         CardWordText(card.word.translation),
-        if (caption.isNotEmpty) _Caption(caption),
+        if (grammar != null)
+          Text(
+            grammar,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
       ],
-    );
-  }
-}
-
-class _Caption extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      text,
-      textAlign: TextAlign.center,
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
     );
   }
 }
