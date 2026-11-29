@@ -2,7 +2,7 @@
 
 **Status:** in-progress
 
-Решение — [ADR 0002](../../docs/adr/0002-first-dictionary-1000-words.md); правила качества и источники — ADR 0001, решение 7; формат словаря и что показывает карточка — `docs/product/dictionary.md`; термины — `CONTEXT.md`.
+Решение — [ADR 0003](../../docs/adr/0003-first-dictionary-1000-words.md); правила качества и источники — ADR 0001, решение 7; формат словаря и что показывает карточка — `docs/product/dictionary.md`; термины — `CONTEXT.md`.
 
 ## Главные правила
 

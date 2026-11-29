@@ -3,7 +3,7 @@
 **Status:** ready-for-agent
 **Blocked by:** 13
 
-Прочитай `.scratch/dictionary-1000/spec.md`, ADR 0001 (решения 1, 7), ADR 0002, `docs/product/dictionary.md` («Категории», «Ложные друзья»), `docs/product/overview.md` («Для кого»), `dictionary/curated/README.md` (форматы), `tool/dictionary/README.md` (покрытие источников).
+Прочитай `.scratch/dictionary-1000/spec.md`, ADR 0001 (решения 1, 7), ADR 0003, `docs/product/dictionary.md` («Категории», «Ложные друзья»), `docs/product/overview.md` («Для кого»), `dictionary/curated/README.md` (форматы), `tool/dictionary/README.md` (покрытие источников).
 
 Вход: `build/dictionary-work/candidates.tsv`, `phrases.tsv`, `lexicon.jsonl` (пути — в отчёте задачи 13; если в твоём worktree их нет — запусти скрипты `tool/dictionary/` по README, данные кэшируются в `build/`).
 

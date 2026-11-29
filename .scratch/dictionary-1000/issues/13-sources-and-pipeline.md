@@ -3,7 +3,7 @@
 **Status:** ready-for-agent
 **Blocked by:** None
 
-Прочитай `.scratch/dictionary-1000/spec.md`, ADR 0001 (решение 7) и ADR 0002, `docs/product/dictionary.md` (что такое формы, строка грамматики, ударение), текущий `assets/dictionary/dictionary.json` и кодек `lib/data/dictionary/dictionary_json.dart` (формат, который должен получиться).
+Прочитай `.scratch/dictionary-1000/spec.md`, ADR 0001 (решение 7) и ADR 0003, `docs/product/dictionary.md` (что такое формы, строка грамматики, ударение), текущий `assets/dictionary/dictionary.json` и кодек `lib/data/dictionary/dictionary_json.dart` (формат, который должен получиться).
 
 ## Твои файлы
 
