@@ -1,26 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/features/browse/browse_setup_screen.dart';
+import 'package:rec_po_rec/features/dictionary/category_words_screen.dart';
+import 'package:rec_po_rec/features/dictionary/error_reports_screen.dart';
+import 'package:rec_po_rec/features/dictionary/hidden_words_screen.dart';
+import 'package:rec_po_rec/features/dictionary/import_screen.dart';
+import 'package:rec_po_rec/features/dictionary/word_details_screen.dart';
+import 'package:rec_po_rec/features/dictionary/word_editor_screen.dart';
+import 'package:rec_po_rec/features/dictionary/word_search_screen.dart';
 
-/// Opens the card of a word. Placeholder until task 07 replaces it; keep
-/// the signatures of all functions in this file.
+/// Opens the card of a word.
 Future<void> openWordDetails(BuildContext context, String wordId) =>
-    _placeholder(context, 'Карточка слова');
+    _push(context, WordDetailsScreen(wordId: wordId));
 
 /// Opens the editor of an own word, or of a built-in word with [wordId].
-Future<void> openWordEditor(BuildContext context, {String? wordId}) =>
-    _placeholder(context, 'Своё слово');
+/// Without [wordId] it adds an own word to «Свои слова».
+Future<void> openWordEditor(BuildContext context, {String? wordId}) {
+  final word = wordId == null
+      ? null
+      : AppStoreScope.read(context).catalog.wordById(wordId);
+
+  return _push(context, WordEditorScreen(word: word));
+}
 
 /// Opens the list of words marked with «пометить ошибку».
 Future<void> openErrorReports(BuildContext context) =>
-    _placeholder(context, 'Помеченные ошибки');
+    _push(context, const ErrorReportsScreen());
 
 /// Opens the setup of «Пролистать».
 Future<void> openBrowseSetup(BuildContext context) =>
-    _placeholder(context, 'Пролистать');
+    _push(context, const BrowseSetupScreen());
 
-Future<void> _placeholder(BuildContext context, String title) {
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (context) => Scaffold(appBar: AppBar(title: Text(title))),
-    ),
-  );
-}
+/// Adds an own word, starting from [serbian] and [categoryId] («Свои слова»
+/// when `null`).
+Future<void> openNewWord(
+  BuildContext context, {
+  String serbian = '',
+  String? categoryId,
+}) => _push(
+  context,
+  WordEditorScreen(initialSerbian: serbian, categoryId: categoryId),
+);
+
+/// Opens the dictionary search.
+Future<void> openWordSearch(BuildContext context) =>
+    _push(context, const WordSearchScreen());
+
+/// Opens the words of a category.
+Future<void> openCategoryWords(BuildContext context, String categoryId) =>
+    _push(context, CategoryWordsScreen(categoryId: categoryId));
+
+/// Replaces the current screen with the words of a category.
+Future<void> replaceWithCategoryWords(
+  BuildContext context,
+  String categoryId,
+) => Navigator.of(context).pushReplacement(
+  MaterialPageRoute<void>(
+    builder: (_) => CategoryWordsScreen(categoryId: categoryId),
+  ),
+);
+
+/// Opens the import of words from a CSV or TXT file.
+Future<void> openImport(BuildContext context) =>
+    _push(context, const ImportScreen());
+
+/// Opens the built-in words the person deleted, to bring them back.
+Future<void> openHiddenWords(BuildContext context) =>
+    _push(context, const HiddenWordsScreen());
+
+Future<void> _push(BuildContext context, Widget screen) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
