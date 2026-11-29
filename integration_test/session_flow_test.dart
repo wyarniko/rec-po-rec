@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:rec_po_rec/app/app_store.dart';
+import 'package:rec_po_rec/app/rec_po_rec_app.dart';
+import 'package:rec_po_rec/app/speech_service.dart';
+import 'package:rec_po_rec/core/widgets/swipe_card.dart';
+import 'package:rec_po_rec/data/app_services_factory.dart';
+import 'package:rec_po_rec/domain/learning/session_mode.dart';
+import 'package:rec_po_rec/domain/model/app_settings.dart';
+import 'package:rec_po_rec/domain/model/card_progress.dart';
+import 'package:rec_po_rec/domain/model/learning.dart';
+import 'package:rec_po_rec/features/session/session_screen.dart';
+
+/// One portion of «Первые слова» through selection and learning, on the
+/// real databases and the shipped dictionary. Onboarding is skipped by
+/// settings written before the start; progress of earlier runs is wiped.
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('a portion goes through selection and learning', (tester) async {
+    final store = await _freshStore();
+    await tester.pumpWidget(
+      RecPoRecApp(store: store, speech: SilentSpeechService()),
+    );
+    await tester.pumpAndSettle();
+    final candidates = [for (final word in store.newCandidates()) word.id];
+    expect(candidates, isNotEmpty);
+
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (context) =>
+                const SessionScreen(mode: SessionMode.newWords),
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(find.text('ОТБОР · ПОРЦИЯ'), findsOneWidget);
+
+    // «Начать учить» for the whole portion.
+    for (final _ in candidates) {
+      await _swipe(tester, SwipeSide.right);
+    }
+    expect(find.text('ЗАУЧИВАНИЕ'), findsOneWidget);
+
+    // «Показать», then «Запомнил» for every card.
+    while (find.text('Показать').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Показать'));
+      await tester.pumpAndSettle();
+      await _swipe(tester, SwipeSide.left);
+    }
+
+    expect(find.text('Новых слов нет'), findsOneWidget);
+    for (final id in candidates) {
+      expect(store.stateOf(id), LearningState.reviewing);
+    }
+  });
+}
+
+const _settings = AppSettings(
+  selectedCategoryIds: {'first-words'},
+  dailyGoal: 20,
+  onboardingCompleted: true,
+);
+
+/// A store on the device databases with onboarding done and no progress or
+/// answers left from earlier runs.
+Future<AppStore> _freshStore() async {
+  final services = await openAppServices();
+  await services.settings.save(_settings);
+  final words = await services.dictionary.words();
+  await services.progress.remove([
+    for (final word in words)
+      for (final direction in Direction.values) CardKey(word.id, direction),
+  ]);
+  final store = AppStore(services);
+  await store.load();
+
+  return store;
+}
+
+Future<void> _swipe(WidgetTester tester, SwipeSide side) async {
+  await tester.fling(find.byType(SwipeCard), Offset(side.sign * 300, 0), 2000);
+  await tester.pumpAndSettle();
+}

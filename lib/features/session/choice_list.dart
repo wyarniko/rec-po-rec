@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/domain/model/app_settings.dart';
+import 'package:rec_po_rec/domain/model/word.dart';
+import 'package:rec_po_rec/domain/script/answer_attempt.dart';
+import 'package:rec_po_rec/domain/script/transliterator.dart';
+import 'package:rec_po_rec/features/session/script_text.dart';
+
+/// «Варианты»: four options as pills; any choice opens the card.
+class ChoiceList extends StatelessWidget {
+  const new({
+    required this.options,
+    required this.target,
+    required this.script,
+    required this.onChosen,
+    super.key,
+  });
+
+  final List<Word> options;
+
+  /// What an option shows: the Serbian word or the translation.
+  final AnswerTarget target;
+
+  final ScriptMode script;
+
+  final ValueChanged<Word> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        for (final option in options)
+          _Option(
+            key: ValueKey(option.id),
+            option: option,
+            target: target,
+            script: script,
+            onChosen: onChosen,
+          ),
+        Text(
+          'Любой выбор откроет карточку',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Option extends StatelessWidget {
+  const new({
+    required this.option,
+    required this.target,
+    required this.script,
+    required this.onChosen,
+    super.key,
+  });
+
+  static final _style = ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(Size(0, 60)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
+    alignment: Alignment.centerLeft,
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    ),
+  );
+
+  final Word option;
+
+  final AnswerTarget target;
+
+  final ScriptMode script;
+
+  final ValueChanged<Word> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: () => onChosen(option),
+      style: _style,
+      child: target == AnswerTarget.serbian
+          ? _SerbianOption(latin: option.serbian, script: script)
+          : Text(
+              option.translation,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+    );
+  }
+}
+
+/// The word in the main script, with Cyrillic on the right for
+/// [ScriptMode.both].
+class _SerbianOption extends StatelessWidget {
+  const new({required this.latin, required this.script});
+
+  final String latin;
+
+  final ScriptMode script;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: Text(
+            inScript(latin, script),
+            style: TextStyle(
+              fontFamily: AppTheme.serbianFontFamily,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
+            ),
+          ),
+        ),
+        if (script == ScriptMode.both)
+          Text(
+            Transliterator.toCyrillic(latin),
+            style: TextStyle(
+              fontFamily: AppTheme.serbianFontFamily,
+              fontSize: 14,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+  }
+}
