@@ -10,4 +10,4 @@
 | 19 | [Примеры при повторении](issues/19-examples-in-review.md) | needs-triage |
 | 20 | [Тренировка форм слова](issues/20-form-drills.md) | needs-info |
 | 21 | [Справочный экран «Как устроена фраза»](issues/21-phrase-guide.md) | needs-triage |
-| 22 | [Только сербские примеры](issues/22-serbian-only-examples.md) | needs-triage |
+| 22 | [Только сербские примеры](issues/22-serbian-only-examples.md) — разовая проверка: чисто | needs-triage |
