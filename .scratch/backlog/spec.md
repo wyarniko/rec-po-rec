@@ -6,3 +6,4 @@
 |---|---|---|
 | 18 | [Форма слова в примерах и пояснение к ней](issues/18-word-form-in-examples.md) | needs-triage |
 | 19 | [Примеры при повторении](issues/19-examples-in-review.md) | needs-triage |
+| 20 | [Тренировка форм слова](issues/20-form-drills.md) | needs-info |
