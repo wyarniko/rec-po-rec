@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:rec_po_rec/app/flutter_tts_platform.dart';
+import 'package:rec_po_rec/app/ready_speech.dart';
 import 'package:rec_po_rec/app/russian_voice_text.dart';
 import 'package:rec_po_rec/app/speech_cache.dart';
 import 'package:rec_po_rec/app/speech_choice.dart';
@@ -27,7 +28,11 @@ import 'package:rec_po_rec/domain/script/transliterator.dart';
 /// engine. An engine that writes no file, fails, or takes longer than
 /// [synthesisLimit] speaks the text by itself, as without the cache; one
 /// that wrote no file or ran out of time speaks by itself until the engines
-/// are looked through again. Each request to speak gets a number: a sound
+/// are looked through again.
+///
+/// A word with ready speech ([ReadySpeech]) plays its recording, with or
+/// without an engine; the engine speaks the rest. Each request to speak
+/// gets a number: a sound
 /// ready only after a later request or [stop] is not played, but stays in
 /// the cache.
 class SystemSpeechService extends ChangeNotifier
@@ -36,9 +41,11 @@ class SystemSpeechService extends ChangeNotifier
   new({
     SpeechPlatform? platform,
     SpeechCache? cache,
+    ReadySpeech? readySpeech,
     this.synthesisLimit = const Duration(seconds: 20),
   }) : _platform = platform ?? FlutterTtsPlatform(),
-       _cache = cache ?? SpeechCache();
+       _cache = cache ?? SpeechCache(),
+       _ready = readySpeech;
 
   static const _serbianLanguages = ['sr-RS', 'sr-Latn-RS', 'sr-Cyrl-RS', 'sr'];
 
@@ -56,6 +63,9 @@ class SystemSpeechService extends ChangeNotifier
   final SpeechPlatform _platform;
 
   final SpeechCache _cache;
+
+  /// Recordings that come with the app; `null` — none.
+  final ReadySpeech? _ready;
 
   /// Engine calls run one after another: a scan switches engines, and an
   /// engine writes one file at a time.
@@ -115,13 +125,15 @@ class SystemSpeechService extends ChangeNotifier
   @override
   ValueListenable<SpeechStatus> get status => _status;
 
-  /// Looks through the engines now and whenever the app comes back from the
-  /// background; call once after the first frame.
+  /// Reads the ready speech and looks through the engines now and whenever
+  /// the app comes back from the background; call once after the first
+  /// frame.
   Future<void> init() {
     if (!_watching) {
       WidgetsBinding.instance.addObserver(this);
       _watching = true;
     }
+    unawaited(_ready?.load());
 
     return rescan();
   }
@@ -147,6 +159,7 @@ class SystemSpeechService extends ChangeNotifier
     String? voiceName,
   }) async {
     final number = ++_request;
+    if (await _playReady(latin, number)) return;
     final utterance = _utterance(latin, rate, voiceName);
     if (utterance == null) return;
     final request = (number: number, latin: latin, utterance: utterance);
@@ -161,9 +174,11 @@ class SystemSpeechService extends ChangeNotifier
     double rate = 0.5,
     String? voiceName,
   }) async {
-    final utterance = _utterance(latin, rate, voiceName);
-    if (utterance == null || _speakingItself.contains(utterance.engine)) return;
     final batch = _preparation;
+    final utterance = _utterance(latin, rate, voiceName);
+    // Copies a recording out of the app, so that it plays at once.
+    if (await _ready?.find(latin) != null) return;
+    if (utterance == null || _speakingItself.contains(utterance.engine)) return;
     await _queue.runLater(
       () => batch == _preparation && !_disposed
           ? _synthesize(utterance)
@@ -390,6 +405,28 @@ class SystemSpeechService extends ChangeNotifier
     _show(SpeechStatus.idle, request.number);
   }
 
+  /// Plays the ready speech of [latin] for request [number]; `false` when
+  /// there is none or it does not play, and the engine is to speak.
+  Future<bool> _playReady(String latin, int number) async {
+    final file = await _ready?.find(latin);
+    if (file == null) return false;
+    await _silence();
+    if (!_isLatest(number)) return true;
+    _show(SpeechStatus(sounding: latin), number);
+    try {
+      await _platform.playFile(file.path);
+    } on Object catch (error) {
+      debugPrint('Ready speech did not play: $error');
+      _ready?.reject(latin);
+
+      return false;
+    } finally {
+      _show(SpeechStatus.idle, number);
+    }
+
+    return true;
+  }
+
   /// The engine speaks [request] by itself, without a file.
   Future<void> _engineSpeak(_Request request) => _serial(() async {
     if (!_isCurrent(request)) return;
@@ -441,7 +478,9 @@ class SystemSpeechService extends ChangeNotifier
     }
   }
 
-  bool _isCurrent(_Request request) => request.number == _request && !_disposed;
+  bool _isCurrent(_Request request) => _isLatest(request.number);
+
+  bool _isLatest(int number) => number == _request && !_disposed;
 
   /// Shows [next] unless a later request or [stop] came after [number].
   void _show(SpeechStatus next, int number) {

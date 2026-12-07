@@ -47,8 +47,14 @@ class FakeSpeechPlatform implements SpeechPlatform {
   /// [playFile] throws.
   bool failPlaying = false;
 
+  /// When set, [playFile] plays until it completes or [stopFile] is called.
+  Completer<void>? playGate;
+
   /// Texts of the files played, in order.
   final played = <String>[];
+
+  /// A file plays: [playGate] holds it.
+  var _playing = false;
 
   FakeEngine get _engine => installed[current] ?? FakeEngine();
 
@@ -124,10 +130,17 @@ class FakeSpeechPlatform implements SpeechPlatform {
     calls.add('play');
     if (failPlaying) throw PlatformException(code: 'play');
     played.add(textOf(path));
+    _playing = true;
+    await playGate?.future;
+    _playing = false;
   }
 
   @override
-  Future<void> stopFile() async => calls.add('stop file');
+  Future<void> stopFile() async {
+    calls.add('stop file');
+    final gate = playGate;
+    if (_playing && gate != null && !gate.isCompleted) gate.complete();
+  }
 
   /// The text written into the sound file at [path].
   static String textOf(String path) {

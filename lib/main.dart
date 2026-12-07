@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store.dart';
+import 'package:rec_po_rec/app/ready_speech.dart';
 import 'package:rec_po_rec/app/rec_po_rec_app.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/app/system_speech_service.dart';
@@ -13,7 +14,7 @@ Future<void> main() async {
   registerFontLicenses();
   final services = await openAppServices();
   final store = AppStore(services);
-  final speech = SystemSpeechService();
+  final speech = SystemSpeechService(readySpeech: ReadySpeech());
   runApp(RecPoRecApp(store: store, speech: speech));
   // Data and voices load after the first frame; the shell waits for them.
   // Voices are looked for once the saved speech engine is known.
