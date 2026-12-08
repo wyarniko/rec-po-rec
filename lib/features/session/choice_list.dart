@@ -64,10 +64,14 @@ class _Option extends StatelessWidget {
 
   static final _style = ButtonStyle(
     minimumSize: const WidgetStatePropertyAll(Size(0, 60)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+    ),
     alignment: Alignment.centerLeft,
+    // A fixed radius, half the minimum height: a one-line option is a pill,
+    // a phrase that wraps stays a rounded rectangle instead of an ellipse.
     shape: WidgetStatePropertyAll(
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     ),
   );
 
@@ -98,7 +102,8 @@ class _Option extends StatelessWidget {
 }
 
 /// The word in the main script, with Cyrillic on the right for
-/// [ScriptMode.both].
+/// [ScriptMode.both]. Both sides wrap, so a long phrase never squeezes the
+/// main script into a column of syllables.
 class _SerbianOption extends StatelessWidget {
   const new({required this.latin, required this.script});
 
@@ -125,12 +130,15 @@ class _SerbianOption extends StatelessWidget {
           ),
         ),
         if (script == ScriptMode.both)
-          Text(
-            Transliterator.toCyrillic(latin),
-            style: TextStyle(
-              fontFamily: AppTheme.serbianFontFamily,
-              fontSize: 14,
-              color: scheme.onSurfaceVariant,
+          Flexible(
+            child: Text(
+              Transliterator.toCyrillic(latin),
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontFamily: AppTheme.serbianFontFamily,
+                fontSize: 14,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
       ],
