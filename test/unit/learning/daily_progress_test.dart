@@ -125,6 +125,20 @@ void main() {
     });
   });
 
+  group('portion', () {
+    test('takes every word left to the goal at once', () {
+      expect(const DailyProgress(memorized: 0, goal: 10).portionSize, 10);
+      expect(const DailyProgress(memorized: 3, goal: 10).portionSize, 7);
+    });
+
+    test('is five words once the target is reached', () {
+      const reached = DailyProgress(memorized: 10, goal: 10);
+
+      expect(reached.portionSize, 5);
+      expect(reached.withExtraPortion().portionSize, 5);
+    });
+  });
+
   group('overload', () {
     test('starts at 30 new words a day', () {
       final below = DailyProgress.fromLog(

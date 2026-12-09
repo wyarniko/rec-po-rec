@@ -70,6 +70,10 @@ class DailyProgress {
   /// Words left to the [target].
   int get remaining => max(0, target - memorized);
 
+  /// Words in the next portion: all the words left to the [target] at
+  /// once, or [extraPortionSize] once it is reached.
+  int get portionSize => remaining > 0 ? remaining : extraPortionSize;
+
   bool get isOverloaded => memorized >= overloadThreshold;
 
   /// Whether to show the overload warning; it is shown once a day, so the

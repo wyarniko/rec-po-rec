@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/grade_buttons.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
-import 'package:rec_po_rec/domain/learning/session_config.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/session/swipe_labels.dart';
 
@@ -295,9 +294,7 @@ _CoachTexts _coachTexts(LearningPhase phase) => switch (phase) {
   LearningPhase.selection => (
     title: 'Как отбирать слова',
     know: 'Слово отмечено знакомым и не придёт на заучивание.',
-    dontKnow:
-        'Наберёте ${const SessionConfig().portionSize} слов — начнётся '
-        'заучивание.',
+    dontKnow: 'Наберёте слова на сегодня — начнётся заучивание.',
     footer: _buttonsNote,
   ),
   LearningPhase.learning => (

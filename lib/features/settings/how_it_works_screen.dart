@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
-import 'package:rec_po_rec/domain/learning/session_config.dart';
 import 'package:rec_po_rec/features/settings/grade_meanings.dart';
 import 'package:rec_po_rec/features/shell/numbered_step.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
@@ -113,9 +112,10 @@ class _WordWay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mastery = AppStoreScope.of(context).settings.masteryThresholdDays;
+    final settings = AppStoreScope.of(context).settings;
+    final mastery = settings.masteryThresholdDays;
     final steps = [
-      ('Отбор', _selection(const SessionConfig().portionSize)),
+      ('Отбор', _selection(settings.dailyGoal)),
       ('Заучивание', _learning),
       ('Повторение', _review),
       ('Освоено', _mastered(mastery)),
@@ -131,10 +131,11 @@ class _WordWay extends StatelessWidget {
     );
   }
 
-  static String _selection(int portion) =>
+  static String _selection(int goal) =>
       'Новые слова из выбранных категорий приходят по одному. Знакомое '
       'отметьте «Уже знаю» — оно больше не придёт. Незнакомое — «Начать '
-      'учить». Когда набралось ${wordsText(portion)}, начинается заучивание.';
+      'учить». Когда набраны все слова цели дня (${wordsText(goal)}), '
+      'начинается заучивание.';
 
   static String _mastered(int days) =>
       'Когда пауза дошла до ${daysText(days)}, слово освоено и больше не '

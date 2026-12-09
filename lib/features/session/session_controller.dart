@@ -53,8 +53,6 @@ class SessionController extends ChangeNotifier {
     _answers = {tab: _freshAnswer()};
   }
 
-  static const config = SessionConfig();
-
   final AppStore store;
 
   final Random _random;
@@ -146,7 +144,7 @@ class SessionController extends ChangeNotifier {
       return (done: total - _engine.learningCardsLeft, total: total);
     }
     final done = _engine.portionWordCount;
-    final reachable = min(config.portionSize, done + _engine.selectionLeft);
+    final reachable = min(_engine.portionSize, done + _engine.selectionLeft);
 
     return (done: done, total: max(1, max(done, reachable)));
   }
@@ -286,6 +284,7 @@ class SessionController extends ChangeNotifier {
     _save(store.applyAnswer(result));
     _trackPortion(before, consumed: knew && current.phase.isLearning);
     _checkGoal(result, goalPending: goalPending);
+    _resizePortion();
     _answers = {..._answers}..remove(answered);
     _showAfresh();
   }
@@ -301,6 +300,7 @@ class SessionController extends ChangeNotifier {
     _answers = {..._answers, swipe.tab: swipe.answer};
     _portionCards = swipe.portionCards;
     _goalReached = false;
+    _resizePortion();
     _showAfresh();
 
     return swipe.knew;
@@ -310,6 +310,7 @@ class SessionController extends ChangeNotifier {
   void continueAfterGoal() {
     store.addExtraPortion();
     _goalReached = false;
+    _resizePortion();
     notifyListeners();
   }
 
@@ -416,6 +417,10 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  /// The next portion takes the words left to today's target.
+  void _resizePortion() =>
+      _engine.resizePortion(store.dailyProgress().portionSize);
+
   void _restart(SessionMode next, SessionTab show) {
     _engine = _engineFor(store, next, _random)..switchTab(show);
     _history.clear();
@@ -450,6 +455,7 @@ class SessionController extends ChangeNotifier {
         dueCards: store.dueCards(),
         words: {for (final word in store.catalog.words) word.id: word},
         progress: store.progress,
+        config: SessionConfig(portionSize: store.dailyProgress().portionSize),
         random: random,
       ),
     );

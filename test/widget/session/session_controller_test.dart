@@ -52,8 +52,21 @@ Future<SessionController> _controller({
 
 void main() {
   group('SessionController', () {
+    test('a goal of six words is learned as one portion of six', () async {
+      final session = await _controller(words: _six, dailyGoal: 6);
+      expect(session.portion, (done: 0, total: 6));
+
+      for (var i = 0; i < 5; i++) {
+        session.swiped(knew: false);
+      }
+      expect(session.newWordsStage, NewWordsStage.selection);
+      session.swiped(knew: false);
+      expect(session.newWordsStage, NewWordsStage.learning);
+      expect(session.portion, (done: 0, total: 6));
+    });
+
     test('counts the portion through selection and learning', () async {
-      final session = await _controller(words: _six);
+      final session = await _controller(words: _six, dailyGoal: 5);
       expect(session.portion, (done: 0, total: 5));
 
       for (var i = 0; i < 5; i++) {
@@ -98,21 +111,23 @@ void main() {
 
     test('the goal is reached once, again after «ещё 5»', () async {
       final session = await _controller(words: _six, dailyGoal: 1);
-      for (var i = 0; i < 5; i++) {
-        session.swiped(knew: false);
-      }
-
-      session.swiped(knew: true);
+      // A goal of one word is a portion of one.
+      session
+        ..swiped(knew: false)
+        ..swiped(knew: true);
       expect(session.goalReached, isTrue);
       session.continueAfterGoal();
       expect(session.goalReached, isFalse);
 
+      // «Ещё 5»: the next portion takes the five other words.
+      for (var i = 0; i < 5; i++) {
+        session.swiped(knew: false);
+      }
+      expect(session.portion, (done: 0, total: 5));
       for (var i = 0; i < 4; i++) {
         session.swiped(knew: true);
         expect(session.goalReached, isFalse);
       }
-      // The sixth word: five more after «ещё 5».
-      session.swiped(knew: false);
       session.swiped(knew: true);
       expect(session.goalReached, isTrue);
     });

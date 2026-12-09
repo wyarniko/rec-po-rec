@@ -34,10 +34,13 @@ class FirstDayCard extends StatelessWidget {
         children: [
           const _Heading(),
           const SizedBox(height: 18),
-          _Steps(masteryDays: settings.masteryThresholdDays),
+          _Steps(
+            masteryDays: settings.masteryThresholdDays,
+            portion: plan.progress.portionSize,
+          ),
           const SizedBox(height: 22),
           _StartButton(
-            newWords: plan.newWords,
+            first: min(plan.newWords, plan.progress.portionSize),
             onChooseCategories: onChooseCategories,
           ),
           const SizedBox(height: 12),
@@ -83,9 +86,12 @@ class _Heading extends StatelessWidget {
 
 /// Selection, learning and review in a sentence each.
 class _Steps extends StatelessWidget {
-  const new({required this.masteryDays});
+  const new({required this.masteryDays, required this.portion});
 
   final int masteryDays;
+
+  /// Words of the first portion.
+  final int portion;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +104,7 @@ class _Steps extends StatelessWidget {
           title: 'Отбор',
           text:
               'Смотрите новые слова. Знакомые смахиваете, незнакомые берёте '
-              'учить — по ${HomePlan.portionSize} за раз.',
+              'учить — ${countText(portion, 'слово', 'слова', 'слов')} за раз.',
         ),
         const NumberedStep(
           number: 2,
@@ -120,22 +126,21 @@ class _Steps extends StatelessWidget {
 /// «Отобрать первые 5 слов», or «Выбрать категории» when there are no new
 /// words to select.
 class _StartButton extends StatelessWidget {
-  const new({required this.newWords, required this.onChooseCategories});
+  const new({required this.first, required this.onChooseCategories});
 
-  final int newWords;
+  /// Words of the first portion; 0 when there are no new words.
+  final int first;
 
   final VoidCallback? onChooseCategories;
 
   @override
   Widget build(BuildContext context) {
-    if (newWords == 0) {
+    if (first == 0) {
       return FilledButton(
         onPressed: onChooseCategories,
         child: const Text('Выбрать категории'),
       );
     }
-    final first = min(newWords, HomePlan.portionSize);
-
     return FilledButton(
       onPressed: () => openSession(context, SessionMode.newWords),
       child: Text(

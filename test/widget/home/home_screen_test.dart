@@ -95,7 +95,7 @@ void main() {
       for (final step in ['Отбор', 'Заучивание', 'Повторение']) {
         expect(find.text(step), findsOneWidget, reason: step);
       }
-      expect(find.textContaining('по 5 за раз'), findsOneWidget);
+      expect(find.textContaining('10 слов за раз'), findsOneWidget);
       expect(find.textContaining('дойдёт до 60 дней'), findsOneWidget);
       expect(
         find.text('Цель дня — 10 новых слов. Можно поменять в настройках.'),

@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/domain/learning/daily_progress.dart';
-import 'package:rec_po_rec/domain/learning/session_config.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/home/home_stage.dart';
 import 'package:rec_po_rec/features/home/review_outlook.dart';
@@ -36,9 +35,6 @@ class HomePlan {
     );
   }
 
-  /// Words in a portion of new words.
-  static int get portionSize => const SessionConfig().portionSize;
-
   /// Words due for review now and the next wave.
   final ReviewOutlook review;
 
@@ -64,9 +60,10 @@ class HomePlan {
     return hasWork ? HomeStage.today : HomeStage.done;
   }
 
-  /// New words today's session takes: a portion while the goal is not
-  /// reached.
-  int get freshWords => progress.targetReached ? 0 : min(newWords, portionSize);
+  /// New words today's session takes: all the words left to the goal in
+  /// one portion, none once it is reached.
+  int get freshWords =>
+      progress.targetReached ? 0 : min(newWords, progress.portionSize);
 
   /// «Начать занятие» has something to show.
   bool get hasWork => dueWords > 0 || learningWords > 0 || freshWords > 0;

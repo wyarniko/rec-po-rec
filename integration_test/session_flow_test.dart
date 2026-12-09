@@ -50,11 +50,12 @@ void main() {
       }
       selected += 1;
     }
-    expect(selected, greaterThan(0));
+    // The whole daily goal is one portion.
+    expect(selected, greaterThanOrEqualTo(_settings.dailyGoal));
     expect(find.textContaining('Заучивание: запомнено 0'), findsOneWidget);
 
     // «Показать ответ» when the card is closed, then «Запомнил», until the
-    // next portion's selection. The answer mode is remembered, so later
+    // goal is reached. The answer mode is remembered, so later
     // cards may open already revealed.
     for (var step = 0; step < 30 && !_portionDone(); step++) {
       final reveal = find.text('Показать ответ').hitTestable();
@@ -75,14 +76,16 @@ void main() {
 bool _selecting() =>
     find.textContaining('Отбор: выберите').evaluate().isNotEmpty;
 
-/// The portion is memorized: the next portion's selection or the end of the
-/// new words is on screen.
+/// The portion is memorized: «цель дня выполнена», the next portion's
+/// selection or the end of the new words is on screen.
 bool _portionDone() =>
-    _selecting() || find.text('Новых слов нет').evaluate().isNotEmpty;
+    find.text('Цель дня выполнена').evaluate().isNotEmpty ||
+    _selecting() ||
+    find.text('Новых слов нет').evaluate().isNotEmpty;
 
 const _settings = AppSettings(
   selectedCategoryIds: {'first-words'},
-  dailyGoal: 20,
+  dailyGoal: 6,
   onboardingCompleted: true,
   gestureHintShown: true,
 );

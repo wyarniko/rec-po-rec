@@ -33,7 +33,9 @@ import 'package:rec_po_rec/domain/model/word.dart';
 ///
 /// - selection, a word at a time: «уже знаю» (`knew: true`) makes the word
 ///   familiar, «начать учить» (`knew: false`) puts it into the portion;
-/// - portions of five words (the verbs of an aspect pair stay together);
+/// - a portion takes the words left to the daily goal
+///   ([SessionConfig.portionSize], see [resizePortion]); the verbs of an
+///   aspect pair stay together;
 ///   when a portion is complete or new words run out, it is learned;
 /// - learning: «запомнил» (`knew: true`) sends the card to review,
 ///   «показать ещё» (`knew: false`) brings it back after three other cards
@@ -64,7 +66,7 @@ class SessionEngine {
 
   new _(this._setup, this._progress, this._tabs);
 
-  final _Setup _setup;
+  _Setup _setup;
 
   final Map<CardKey, CardProgress> _progress;
 
@@ -73,6 +75,9 @@ class SessionEngine {
   _Tabs _tabs;
 
   SessionMode get mode => _setup.mode;
+
+  /// Words in a portion selected from now on.
+  int get portionSize => _setup.config.portionSize;
 
   SessionTab get activeTab => _tabs.active;
 
@@ -130,6 +135,21 @@ class SessionEngine {
     _progress.values.where((card) => !_tabs.review.queue.contains(card.key)),
     after: now,
   );
+
+  /// Sets the size of the portions selected from now on: the daily goal
+  /// moves as words are memorized and «ещё 5» is pressed. A portion that is
+  /// being learned keeps its words.
+  void resizePortion(int size) {
+    final setup = _setup;
+    _setup = (
+      mode: setup.mode,
+      settings: setup.settings,
+      config: setup.config.withPortionSize(size),
+      scheduler: setup.scheduler,
+      words: setup.words,
+      sides: setup.sides,
+    );
+  }
 
   void switchTab(SessionTab tab) {
     _tabs = (active: tab, newWords: _tabs.newWords, review: _tabs.review);

@@ -26,7 +26,7 @@ void main() {
   test('the plan names the parts in the order the session shows them', () {
     expect(
       _plan(due: 18, fresh: 52).headline,
-      '18 слов на повторение, затем 5 новых',
+      '18 слов на повторение, затем 8 новых',
     );
     expect(_plan(fresh: 3).headline, '3 новых слова');
     expect(_plan(fresh: 1).headline, '1 новое слово');
@@ -35,6 +35,18 @@ void main() {
       _plan(due: 1, learning: 2, fresh: 1).headline,
       '1 слово на повторение, затем 2 слова на заучивание и 1 новое',
     );
+  });
+
+  test('new words are all the words left to the goal', () {
+    expect(_plan(fresh: 52).freshWords, 8);
+    expect(
+      _plan(
+        fresh: 52,
+        progress: const DailyProgress(memorized: 0, goal: 10),
+      ).freshWords,
+      10,
+    );
+    expect(_plan(fresh: 3).freshWords, 3);
   });
 
   test('once the goal is met new words leave the plan', () {

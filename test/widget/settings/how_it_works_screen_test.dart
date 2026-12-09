@@ -29,7 +29,7 @@ void main() {
       await _scrollTo(tester, found);
       expect(found, findsOneWidget, reason: step);
     }
-    expect(find.textContaining('Когда набралось 5 слов'), findsOneWidget);
+    expect(find.textContaining('цели дня (10 слов)'), findsOneWidget);
     expect(find.textContaining('пауза дошла до 90 дней'), findsOneWidget);
   });
 
