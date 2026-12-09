@@ -150,13 +150,15 @@ def fits(cell: Cell, features: dict[str, set[str]]) -> bool:
 
 
 # Words that share one table with other words of the dictionary drill only
-# their own part of it: `on` the masculine singular, `oni` the plural. Values:
+# their own part of it: `on` the masculine singular, `oni` the plural, `ja`
+# the singular (the plural is under `mi`). Values:
 # (table title or None for any, column or None for any).
 CELL_SLICES = {
     "on": ("Единственное число", "м. р."),
     "ona": ("Единственное число", "ж. р."),
     "ono": ("Единственное число", "ср. р."),
     "oni": ("Множественное число", None),
+    "ja-pronoun": (None, "ед. ч."),
     "ti-pronoun": (None, "ед. ч."),
     "vi": (None, "мн. ч."),
 }
