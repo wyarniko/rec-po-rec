@@ -1,8 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/data/dictionary/dictionary_data.dart';
 import 'package:rec_po_rec/data/dictionary/dictionary_json.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
+import 'package:rec_po_rec/domain/model/form_cell.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/grammar.dart';
 
 import '../fixtures.dart';
@@ -74,6 +77,41 @@ void main() {
       expect(data.sources['ruka'], isEmpty);
     });
 
+    test('reads the form sentences of a word, with their cells', () {
+      final data = DictionaryJson.decode(
+        _dictionary([
+          _minimalWord({
+            'formSentences': [
+              {
+                'form': 'vode',
+                'cells': [
+                  [0, 1, 0],
+                  [0, 0, 1],
+                ],
+                'serbian': 'Nemamo vode.',
+                'russian': 'У нас нет воды.',
+              },
+            ],
+          }),
+          _minimalWord({'id': 'ruka'}),
+        ]),
+      );
+
+      expect(data.formSentences, {
+        'voda': const [
+          FormSentence(
+            form: 'vode',
+            cells: [
+              FormCell(table: 0, row: 1, column: 0),
+              FormCell(table: 0, row: 0, column: 1),
+            ],
+            serbian: 'Nemamo vode.',
+            russian: 'У нас нет воды.',
+          ),
+        ],
+      });
+    });
+
     test('reads enums by their Dart names', () {
       final word = DictionaryJson.wordFromJson(
         _minimalWord({
@@ -133,6 +171,28 @@ void main() {
       );
     });
 
+    test('a form sentence cell that is not three indices', () {
+      final json = _dictionary([
+        _minimalWord({
+          'formSentences': [
+            {
+              'form': 'vode',
+              'cells': [
+                [0, 1],
+              ],
+              'serbian': 'Nemamo vode.',
+              'russian': 'У нас нет воды.',
+            },
+          ],
+        }),
+      ]);
+
+      expect(
+        () => DictionaryJson.decode(json),
+        throwsA(_formatError('a cell must be [table, row, column]')),
+      );
+    });
+
     test('a file that is not a JSON object', () {
       expect(() => DictionaryJson.decode('[]'), throwsFormatException);
       expect(() => DictionaryJson.decode('{'), throwsFormatException);
@@ -159,6 +219,7 @@ void main() {
         'stress': null,
         'forms': isEmpty,
         'examples': isEmpty,
+        'formSentences': isEmpty,
         'image': null,
         'falseFriend': false,
         'unverified': false,
@@ -171,6 +232,27 @@ void main() {
         'sortOrder': 80,
         'group': 'Группа',
       });
+    });
+
+    test('form sentences survive a round trip', () {
+      const sentence = FormSentence(
+        form: 'pišem',
+        cells: [FormCell(table: 0, row: 0, column: 0)],
+        serbian: 'Pišem pismo.',
+        russian: 'Я пишу письмо.',
+      );
+      const data = DictionaryData(
+        version: 1,
+        categories: [],
+        words: [pisati],
+        formSentences: {
+          'pisati': [sentence],
+        },
+      );
+
+      final decoded = DictionaryJson.decode(DictionaryJson.encode(data));
+
+      expect(decoded.formSentences, data.formSentences);
     });
 
     test('a category survives a round trip', () {

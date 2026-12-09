@@ -19,15 +19,18 @@ text is Latin and comes from the lexicon or a named source, stress points at
 a vowel (or syllabic r) of the word, categories exist, aspect pairs link two
 verbs of different aspects (a pair named on one of them is completed on the
 other), examples are at most three per word and eight words long and come
-from one file per word.
+from one file per word. Form sentences (form-sentences*.tsv, ADR 0004) name a
+form of the word's tables and the cells that hold it, contain that form once
+as a word, are at most eight words long, at most three per form, and serve
+one form of a word only.
 
 `--check-selection` checks the word list without translations and examples:
 categories, ids, lexicon keys, Serbian text, stress, pairs and photos.
 
 Where the Serbian text came from goes to the word's `sources`: `text`
 (`text_source` of words.tsv, e.g. a Tatoeba sentence with its author) and
-`examples` (Tatoeba ids and authors of the example sentences and of their
-translations), next to `translation`, `forms`, `stress` and `image`.
+`examples` and `formSentences` (Tatoeba ids and authors of the sentences and
+of their translations), next to `translation`, `forms`, `stress` and `image`.
 """
 
 from __future__ import annotations
@@ -40,6 +43,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from form_sentences import MAX_PER_FORM, form_cells  # noqa: E402
 from shared import (  # noqa: E402
     ASSET,
     CURATED,
@@ -132,6 +136,7 @@ def build(curated: Path, lexicon_path: Path, current: dict | None,
     if not selection_only:
         _add_translations(built_words, read_parts(curated, "translations"), problems)
         _add_examples(built_words, read_parts(curated, "examples"), lexicon, words, problems)
+        _add_form_sentences(built_words, read_parts(curated, "form-sentences"), problems)
     _apply_overrides(built_words, read_tsv_if_exists(curated / "overrides.tsv"), problems)
     _check_ids(built_words, current, allow_removed, problems)
     _complete_pairs(built_words)
@@ -235,6 +240,7 @@ def _word(position: int, row: dict, lexicon: dict, categories: set[str],
         "stress": record["stress"] if record and _same_text(serbian, record) else None,
         "forms": record["forms"] if record else [],
         "examples": [],
+        "formSentences": [],
         "image": image,
         "falseFriend": row.get("false_friend") == "yes",
         "unverified": False,
@@ -388,8 +394,96 @@ def has_form(words: list[str], forms: set[str]) -> bool:
 
 
 def _ordered_sources(sources: dict[str, str]) -> dict[str, str]:
-    order = ["translation", "text", "forms", "stress", "examples", "image"]
+    order = ["translation", "text", "forms", "stress", "examples", "formSentences", "image"]
     return {key: sources[key] for key in order if key in sources}
+
+
+# --- Form sentences ------------------------------------------------------------------
+
+
+def _add_form_sentences(words: list[dict], rows: list[dict], problems: list[str]) -> None:
+    """Adds `formSentences` to the words: each with its form, the cells that
+    hold it as [table, row, column] indices into `forms`, and the sentence.
+    Sentences of a word go in the order of its tables, then of the files."""
+    by_id = {word["id"]: word for word in words}
+    added: dict[str, list[tuple[tuple, dict, str]]] = {}
+    for row in rows:
+        word = by_id.get(row.get("id", ""))
+        if word is None:
+            problems.append(f"{row.get('_file')}: form sentence for unknown word {row.get('id')!r}")
+            continue
+        sentence = _form_sentence(word, row, problems)
+        if sentence is not None:
+            attribution = f"{row['serbian_source']}, перевод: {row['russian_source']}"
+            added.setdefault(word["id"], []).append((sentence["cells"][0], sentence, attribution))
+    for word_id, items in added.items():
+        _check_form_counts(word_id, [sentence for _, sentence, _ in items], problems)
+        items.sort(key=lambda item: item[0])
+        by_id[word_id]["formSentences"] = [sentence for _, sentence, _ in items]
+        by_id[word_id]["sources"]["formSentences"] = " | ".join(item[2] for item in items)
+
+
+def _form_sentence(word: dict, row: dict, problems: list[str]) -> dict | None:
+    form, serbian = row.get("form", ""), row.get("serbian", "")
+    where = f"word {word['id']}: form sentence {serbian!r}"
+    cells = form_cells(word["forms"], word["serbian"]).get(form)
+    if cells is None:
+        problems.append(f"{where}: {form!r} is not a form of the word's tables "
+                        "(or is the dictionary form)")  # fmt: skip
+        return None
+    labels = {cell.label(): cell for cell in cells}
+    named = [label.strip() for label in row.get("cells", "").split(";") if label.strip()]
+    unknown = [label for label in named if label not in labels]
+    if not named or unknown:
+        problems.append(f"{where}: cells {unknown or row.get('cells')!r} are not cells of "
+                        f"{form!r}; they are: {'; '.join(labels)}")  # fmt: skip
+        return None
+    words = _WORD.findall(serbian.lower())
+    if not words or has_cyrillic(serbian) or not all(is_serbian_latin(w) for w in words):
+        problems.append(f"{where} is not Serbian Latin text")
+    if len(words) > MAX_EXAMPLE_WORDS:
+        problems.append(f"{where} has more than {MAX_EXAMPLE_WORDS} words")
+    if words.count(form) != 1:
+        problems.append(f"{where} must hold {form!r} once as a word")
+    if not row.get("russian"):
+        problems.append(f"{where} has no Russian translation")
+    if not re.fullmatch(r"Tatoeba #\d+ \(.+\)", row.get("serbian_source", "")):
+        problems.append(f"{where}: serbian_source must be 'Tatoeba #id (author)'")
+    if not row.get("russian_source"):
+        problems.append(f"{where}: no russian_source")
+    return {
+        "form": form,
+        "cells": sorted(_cell_index(word["forms"], labels[label]) for label in dict.fromkeys(named)),
+        "serbian": serbian,
+        "russian": row.get("russian", ""),
+    }
+
+
+def _cell_index(tables: list[dict], cell) -> list[int]:
+    for t, table in enumerate(tables):
+        if table["title"] != cell.table:
+            continue
+        for r, row in enumerate(table["rows"]):
+            if row["label"] == cell.row:
+                return [t, r, table["columns"].index(cell.column)]
+    raise AssertionError(f"cell {cell.label()} is not in the tables")
+
+
+def _check_form_counts(word_id: str, sentences: list[dict], problems: list[str]) -> None:
+    per_form: dict[str, int] = {}
+    used: dict[str, str] = {}
+    for sentence in sentences:
+        per_form[sentence["form"]] = per_form.get(sentence["form"], 0) + 1
+        other = used.get(sentence["serbian"])
+        used[sentence["serbian"]] = sentence["form"]
+        if other == sentence["form"]:
+            problems.append(f"word {word_id}: {sentence['serbian']!r} twice for {other!r}")
+        elif other is not None:
+            problems.append(f"word {word_id}: {sentence['serbian']!r} serves two forms, "
+                            f"{other!r} and {sentence['form']!r}")  # fmt: skip
+    for form, count in per_form.items():
+        if count > MAX_PER_FORM:
+            problems.append(f"word {word_id}: more than {MAX_PER_FORM} sentences for {form!r}")
 
 
 # --- Grammar overrides -------------------------------------------------------------

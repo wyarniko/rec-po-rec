@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:rec_po_rec/data/dictionary/dictionary_data.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/example.dart';
+import 'package:rec_po_rec/domain/model/form_cell.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/form_table.dart';
 import 'package:rec_po_rec/domain/model/grammar.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -20,7 +22,9 @@ import 'package:rec_po_rec/domain/model/word.dart';
 ///     "firstPerson": null, "stress": 1,
 ///     "forms": [{"title": "…", "columns": ["…"],
 ///                "rows": [{"label": "…", "values": ["…"]}]}],
-///     "examples": [{"serbian": "…", "russian": "…"}], "image": null,
+///     "examples": [{"serbian": "…", "russian": "…"}],
+///     "formSentences": [{"form": "…", "cells": [[0, 1, 0]],
+///                        "serbian": "…", "russian": "…"}], "image": null,
 ///     "falseFriend": false, "unverified": false,
 ///     "categories": ["first-words"], "sources": {"translation": "…"}
 ///   }]
@@ -31,7 +35,8 @@ import 'package:rec_po_rec/domain/model/word.dart';
 /// `serbian`, `translation`, `rank` of a word. Everything else may be
 /// absent or `null`. Enums are written by their Dart names (`noun`,
 /// `feminine`, `imperfective`); `stress` is the index of the stressed vowel
-/// in `serbian`; `pair` is the id of the other verb of the aspect pair.
+/// in `serbian`; `pair` is the id of the other verb of the aspect pair;
+/// a cell of a form sentence is `[table, row, column]`, indices into `forms`.
 /// Decoding is strict: a missing required field, a value of the wrong type
 /// or an unknown enum name throws a [FormatException] that names the word
 /// or category.
@@ -51,6 +56,12 @@ abstract final class DictionaryJson {
       sources: {
         for (final word in words) word.string('id'): word.stringMap('sources'),
       },
+      formSentences: {
+        for (final word in words)
+          if (formSentencesFromJson(word.value<List<Object?>?>('formSentences'))
+              case final sentences when sentences.isNotEmpty)
+            word.string('id'): sentences,
+      },
     );
   }
 
@@ -63,7 +74,11 @@ abstract final class DictionaryJson {
       ],
       'words': [
         for (final word in data.words)
-          wordToJson(word, sources: data.sources[word.id] ?? const {}),
+          wordToJson(
+            word,
+            sources: data.sources[word.id] ?? const {},
+            formSentences: data.formSentences[word.id] ?? const [],
+          ),
       ],
     };
 
@@ -94,6 +109,7 @@ abstract final class DictionaryJson {
   static Map<String, Object?> wordToJson(
     Word word, {
     Map<String, String> sources = const {},
+    List<FormSentence> formSentences = const [],
   }) => {
     'id': word.id,
     'serbian': word.serbian,
@@ -107,6 +123,7 @@ abstract final class DictionaryJson {
     'stress': word.stressIndex,
     'forms': formsToJson(word.forms),
     'examples': examplesToJson(word.examples),
+    'formSentences': formSentencesToJson(formSentences),
     'image': word.imageAsset,
     'falseFriend': word.isFalseFriend,
     'unverified': word.isTranslationUnverified,
@@ -144,6 +161,45 @@ abstract final class DictionaryJson {
     for (final example in examples)
       {'serbian': example.serbian, 'russian': example.russian},
   ];
+
+  /// Decodes a JSON list of form sentences, as stored in the
+  /// `formSentences` field.
+  static List<FormSentence> formSentencesFromJson(Object? json) => [
+    for (final sentence in _JsonObject.list(json, 'formSentences'))
+      FormSentence(
+        form: sentence.string('form'),
+        cells: [
+          for (final cell in sentence.value<List<Object?>>('cells'))
+            _formCell(cell),
+        ],
+        serbian: sentence.string('serbian'),
+        russian: sentence.string('russian'),
+      ),
+  ];
+
+  static List<Object?> formSentencesToJson(List<FormSentence> sentences) => [
+    for (final sentence in sentences)
+      {
+        'form': sentence.form,
+        'cells': [
+          for (final cell in sentence.cells)
+            [cell.table, cell.row, cell.column],
+        ],
+        'serbian': sentence.serbian,
+        'russian': sentence.russian,
+      },
+  ];
+
+  static FormCell _formCell(Object? json) => switch (json) {
+    [final int table, final int row, final int column] => FormCell(
+      table: table,
+      row: row,
+      column: column,
+    ),
+    _ => throw FormatException(
+      'formSentences: a cell must be [table, row, column], got $json',
+    ),
+  };
 
   static Category _category(_JsonObject json) {
     final context = json.named('category ${json.string('id')}');

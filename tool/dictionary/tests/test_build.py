@@ -34,11 +34,15 @@ EXAMPLES = (
     "voda\tAbc voda.\tАбв вода.\tTatoeba #1 (someone)\tTatoeba #2 (someone else)\t\n"
 )
 NOUN_TABLE = [{"title": "Падежи", "columns": ["ед. ч."],
-               "rows": [{"label": "винительный", "values": ["abu"]}]}]  # fmt: skip
+               "rows": [{"label": "родительный", "values": ["abe"]},
+                        {"label": "винительный", "values": ["abu, voda"]}]}]  # fmt: skip
+FORM_SENTENCES = "id\tform\tcells\tserbian\trussian\tserbian_source\trussian_source\tnote\n" + (
+    "voda\tabu\tПадежи: винительный, ед. ч.\tAbu abc.\tАбу абв.\tTatoeba #3 (someone)\tTatoeba #4 (someone else)\t\n"
+)
 LEXICON = [
     {"key": "voda", "lemma": "voda", "pos": "noun", "gender": "feminine", "aspect": None,
      "firstPerson": None, "stress": 1, "accented": "vòda", "forms": NOUN_TABLE,
-     "inflections": ["voda", "abu"], "sources": {"entry": "en.wiktionary: voda", "forms": "en.wiktionary"}},
+     "inflections": ["voda", "abe", "abu"], "sources": {"entry": "en.wiktionary: voda", "forms": "en.wiktionary"}},
     {"key": "pisati", "lemma": "pisati", "pos": "verb", "gender": None, "aspect": "imperfective",
      "firstPerson": "abem", "stress": None, "accented": None, "forms": [],
      "inflections": ["pisati"], "sources": {}},
@@ -88,7 +92,7 @@ class BuildTest(unittest.TestCase):
         })  # fmt: skip
         self.assertEqual(list(voda), [
             "id", "serbian", "translation", "rank", "pos", "gender", "aspect", "pair",
-            "firstPerson", "stress", "forms", "examples", "image", "falseFriend",
+            "firstPerson", "stress", "forms", "examples", "formSentences", "image", "falseFriend",
             "unverified", "categories", "sources",
         ])  # fmt: skip
         self.assertEqual((voda["pos"], voda["gender"], voda["stress"]), ("noun", "feminine", 1))
@@ -114,6 +118,56 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(self.run_build(current=first)["version"], 7)
         self.files["translations.tsv"] = TRANSLATIONS.replace("вода\t", "водичка\t")
         self.assertEqual(self.run_build(current=first)["version"], 8)
+
+    def test_adds_form_sentences_with_their_cells(self):
+        self.files["form-sentences-part1.tsv"] = FORM_SENTENCES + (
+            "voda\tabe\tПадежи: родительный, ед. ч.\tAbc abe.\tАбв.\tTatoeba #5 (someone)"
+            "\tClaude, from English Tatoeba #6 (someone else)\t\n"
+        )
+        voda = self.run_build()["words"][0]
+
+        self.assertEqual(voda["formSentences"], [
+            {"form": "abe", "cells": [[0, 0, 0]], "serbian": "Abc abe.", "russian": "Абв."},
+            {"form": "abu", "cells": [[0, 1, 0]], "serbian": "Abu abc.", "russian": "Абу абв."},
+        ], "in the order of the table")  # fmt: skip
+        self.assertEqual(voda["sources"]["formSentences"],
+                         "Tatoeba #5 (someone), перевод: Claude, from English Tatoeba #6 (someone else) | "
+                         "Tatoeba #3 (someone), перевод: Tatoeba #4 (someone else)")  # fmt: skip
+        self.assertEqual(self.run_build()["words"][1]["formSentences"], [])
+
+    def test_checks_form_sentences(self):
+        rows = [
+            "voda\tvoda\tПадежи: винительный, ед. ч.\tAbc voda.\tАбв.\tTatoeba #1 (a)\tTatoeba #2 (b)\t",
+            "voda\tabu\tПадежи: родительный, ед. ч.\tAbc abu.\tАбв.\tTatoeba #1 (a)\tTatoeba #2 (b)\t",
+            "voda\tabu\tПадежи: винительный, ед. ч.\tAbu abu.\tАбв.\tTatoeba #1 (a)\tTatoeba #2 (b)\t",
+            "voda\tabe\tПадежи: родительный, ед. ч.\tAbc abe.\t\tsomewhere\t\t",
+            "pisati\tabu\tПадежи: винительный, ед. ч.\tAbu.\tАбв.\tTatoeba #1 (a)\tTatoeba #2 (b)\t",
+        ]
+        self.files["form-sentences.tsv"] = FORM_SENTENCES + "\n".join(rows) + "\n"
+        problems = self.problems()
+
+        self.assertIn("'voda' is not a form of the word's tables (or is the dictionary form)", problems)
+        self.assertIn("cells ['Падежи: родительный, ед. ч.'] are not cells of 'abu'", problems)
+        self.assertIn("must hold 'abu' once as a word", problems)
+        self.assertIn("'Abc abe.' has no Russian translation", problems)
+        self.assertIn("serbian_source must be 'Tatoeba #id (author)'", problems)
+        self.assertIn("'Abc abe.': no russian_source", problems)
+        self.assertIn("form sentence 'Abu.': 'abu' is not a form", problems)
+
+    def test_limits_form_sentences(self):
+        row = "voda\t{form}\tПадежи: {case}, ед. ч.\t{text}\tАбв.\tTatoeba #1 (a)\tTatoeba #2 (b)\t"
+        rows = [row.format(form="abu", case="винительный", text=f"Abu {text}.")
+                for text in ("abd", "abf", "abg", "abe")] + [
+            row.format(form="abe", case="родительный", text="Abu abe."),
+            row.format(form="abe", case="родительный", text="Abc abe."),
+            row.format(form="abe", case="родительный", text="Abc abe."),
+        ]  # fmt: skip
+        self.files["form-sentences.tsv"] = FORM_SENTENCES.splitlines()[0] + "\n" + "\n".join(rows) + "\n"
+        problems = self.problems()
+
+        self.assertIn("word voda: more than 3 sentences for 'abu'", problems)
+        self.assertIn("'Abu abe.' serves two forms, 'abu' and 'abe'", problems)
+        self.assertIn("'Abc abe.' twice for 'abe'", problems)
 
     def test_refuses_without_selected_words(self):
         self.files["words.tsv"] = WORDS_HEADER
