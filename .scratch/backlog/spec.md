@@ -8,7 +8,7 @@
 |---|---|---|
 | 18 | [Формы слова в примерах и пояснение к ним](issues/18-word-form-in-examples.md) | needs-triage |
 | 19 | [Примеры при повторении](issues/19-examples-in-review.md) | needs-triage |
-| 20 | [Тренировка форм слова](issues/20-form-drills.md) | needs-info |
+| 20 | [Тренировка форм слова](issues/20-form-drills.md) → [`form-drills`](../form-drills/spec.md) | ready-for-agent |
 | 21 | [Справочный экран «Как устроена фраза»](issues/21-phrase-guide.md) | needs-triage |
 | 22 | [Только сербские примеры](issues/22-serbian-only-examples.md) — разовая проверка: чисто | needs-triage |
 | 23 | [Каверзные варианты ответа](issues/23-harder-choices.md) | needs-info |
