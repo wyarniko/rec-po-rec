@@ -36,31 +36,76 @@ class ChoiceList extends StatelessWidget {
         for (final option in options)
           _Option(
             key: ValueKey(option.id),
-            option: option,
-            target: target,
-            script: script,
-            onChosen: onChosen,
+            onPressed: () => onChosen(option),
+            child: target == AnswerTarget.serbian
+                ? _SerbianOption(latin: option.serbian, script: script)
+                : Text(
+                    option.translation,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
           ),
-        Text(
-          'Любой выбор откроет карточку',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
+        const _ChoiceNote(),
       ],
     );
   }
 }
 
-class _Option extends StatelessWidget {
+/// «Варианты» of a form card (ADR 0004): forms of the word as pills.
+class FormChoiceList extends StatelessWidget {
   const new({
-    required this.option,
-    required this.target,
+    required this.forms,
     required this.script,
     required this.onChosen,
     super.key,
   });
+
+  /// Forms in lower case, in Latin script.
+  final List<String> forms;
+
+  final ScriptMode script;
+
+  final ValueChanged<String> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        for (final form in forms)
+          _Option(
+            key: ValueKey(form),
+            onPressed: () => onChosen(form),
+            child: _SerbianOption(latin: form, script: script),
+          ),
+        const _ChoiceNote(),
+      ],
+    );
+  }
+}
+
+class _ChoiceNote extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Text(
+      'Любой выбор откроет карточку',
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _Option extends StatelessWidget {
+  const new({required this.onPressed, required this.child, super.key});
 
   static final _style = ButtonStyle(
     minimumSize: const WidgetStatePropertyAll(Size(0, 60)),
@@ -75,29 +120,13 @@ class _Option extends StatelessWidget {
     ),
   );
 
-  final Word option;
+  final VoidCallback onPressed;
 
-  final AnswerTarget target;
-
-  final ScriptMode script;
-
-  final ValueChanged<Word> onChosen;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: () => onChosen(option),
-      style: _style,
-      child: target == AnswerTarget.serbian
-          ? _SerbianOption(latin: option.serbian, script: script)
-          : Text(
-              option.translation,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-    );
+    return OutlinedButton(onPressed: onPressed, style: _style, child: child);
   }
 }
 

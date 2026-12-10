@@ -14,7 +14,9 @@ import 'package:rec_po_rec/domain/model/word.dart';
 ///
 /// - Words already learning before the session (for example after «начать
 ///   учить» in the word list) fill a portion first, without selection; so
-///   do the form cards of a word (ADR 0004), one entry per word.
+///   do the form cards of a word (ADR 0004), one entry per word. A portion
+///   with form cards is learned at once: forms do not count toward the
+///   daily goal, so they never wait for new words to be selected.
 /// - A portion is complete at [SessionConfig.portionSize] words, or earlier
 ///   when new words run out. It grows past the size only to take the other
 ///   verb of an aspect pair: candidates keep aspect pairs side by side.
@@ -142,10 +144,13 @@ class NewWordsTab {
 
   bool _isComplete(int portionSize) {
     if (portion.isEmpty) return false;
-    if (selection.isEmpty) return true;
+    if (selection.isEmpty || _hasForms) return true;
 
     return portion.length >= portionSize && !_pairsWithPortion(selection.first);
   }
+
+  bool get _hasForms =>
+      portion.any((item) => item.cards.any((card) => card.isForm));
 
   bool _pairsWithPortion(Word word) => portion.any(
     (item) =>

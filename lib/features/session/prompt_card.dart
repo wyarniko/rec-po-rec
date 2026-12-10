@@ -10,14 +10,12 @@ import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/session/answer_input.dart';
 import 'package:rec_po_rec/features/session/auto_speak.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
-import 'package:rec_po_rec/features/session/card_label.dart';
-import 'package:rec_po_rec/features/session/card_menu_button.dart';
 import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
 import 'package:rec_po_rec/features/session/card_word_text.dart';
 import 'package:rec_po_rec/features/session/choice_list.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
-import 'package:rec_po_rec/features/session/review_label.dart';
+import 'package:rec_po_rec/features/session/prompt_header.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/short_grammar.dart';
@@ -49,44 +47,9 @@ class PromptCard extends StatelessWidget {
 
     return CardScrollBody(
       children: [
-        _PromptHeader(card: card, controller: controller),
+        PromptHeader(card: card, controller: controller),
         _PromptFace(card: card, photoHeight: CardPhotoSize.closed(answer)),
         _AnswerArea(owner: this, answer: answer),
-      ],
-    );
-  }
-}
-
-/// «2-й раз · прошло 3 ч» on review and the card menu.
-class _PromptHeader extends StatelessWidget {
-  const new({required this.card, required this.controller});
-
-  final SessionCard card;
-
-  final SessionController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: card.phase == LearningPhase.review
-                ? CardLabel(
-                    reviewLabel(
-                      card.reviewNumber,
-                      now: controller.store.now(),
-                      lastAnsweredAt: controller.lastAnsweredAt,
-                    ),
-                    state: LearningState.reviewing,
-                    icon: Icons.replay,
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ),
-        CardMenuButton(word: card.word),
       ],
     );
   }

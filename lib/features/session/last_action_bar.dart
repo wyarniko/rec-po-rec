@@ -74,7 +74,7 @@ class _Summary extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(
-            text: inScript(card.word.serbian, script),
+            text: inScript(card.form?.form ?? card.word.serbian, script),
             style: TextStyle(
               color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.w600,

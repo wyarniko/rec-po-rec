@@ -82,21 +82,37 @@ void main() {
       expect(result.log.single.stateBefore, LearningState.learning);
     });
 
-    test('forms join the portion of new words', () {
+    test('forms are learned before new words are selected', () {
       final [sam, smo, ...] = bitiForms();
       final engine = session(
         candidates: [voda],
         forms: deck(toLearn: [sam, smo]),
       );
+
+      final shown = answerAll(engine, knew: true, limit: 2);
+
+      expect([for (final card in shown) card.form], [sam, smo]);
       expect(engine.current?.word, voda);
       expect(engine.current?.phase, LearningPhase.selection);
+    });
 
-      engine.answer(knew: false, now: t0);
-      final shown = answerAll(engine, knew: true);
+    test('words learning since earlier share the portion of forms', () {
+      final sam = bitiForms().first;
+      final learning = CardProgress(
+        key: production(voda),
+        state: LearningState.learning,
+      );
+      final engine = session(
+        candidates: [ruka],
+        words: [voda],
+        progress: {learning.key: learning},
+        forms: deck(toLearn: [sam]),
+      );
 
-      expect([
-        for (final card in shown) card.form?.form ?? card.word.id,
-      ], unorderedEquals(['sam', 'smo', 'voda']));
+      final shown = answerAll(engine, knew: true, limit: 2);
+
+      expect([for (final card in shown) card.key], [learning.key, sam.key]);
+      expect(engine.current?.word, ruka);
     });
 
     test('a word card learning is not mistaken for a form', () {
@@ -159,7 +175,7 @@ void main() {
       expect(shown.first.reviewNumber, 1);
     });
 
-    test('recalled forms are not counted as words', () {
+    test('recalled forms count in the review progress', () {
       final sam = bitiForms().first;
       final engine = session(
         mode: SessionMode.review,
@@ -170,7 +186,7 @@ void main() {
 
       answerAll(engine, knew: true);
 
-      expect(engine.recalledCount, 1);
+      expect(engine.recalledCount, 2);
     });
 
     test('a new-words session reviews no forms', () {

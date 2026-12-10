@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/domain/learning/form_choice_options.dart';
 import 'package:rec_po_rec/domain/learning/form_deck.dart';
 import 'package:rec_po_rec/domain/learning/form_explanation.dart';
 import 'package:rec_po_rec/domain/learning/forms_unlocked.dart';
@@ -57,6 +60,62 @@ void main() {
         FormCard.spellingsIn(biti, bitiSentence('sam', [(0, 0)]).cells.first),
         ['jesam', 'sam'],
       );
+    });
+  });
+
+  group('FormSentence.gap', () {
+    test('finds the form as a whole word, whatever its case', () {
+      final sentence = bitiSentence('sam', [(0, 0)], serbian: 'Sam, sami.');
+
+      expect(sentence.gap, (before: '', form: 'Sam', after: ', sami.'));
+    });
+
+    test('is null when the form is not a word of the sentence', () {
+      expect(bitiSentence('sam', [(0, 0)], serbian: 'Sami.').gap, isNull);
+    });
+  });
+
+  group('formChoiceOptions', () {
+    test('offers other forms of the word, never another right one', () {
+      final card = bitiForms().first;
+      final explanation = FormExplanation.of(card, card.sentences.first);
+
+      for (var seed = 0; seed < 20; seed++) {
+        final options = formChoiceOptions(
+          card: card,
+          explanation: explanation,
+          random: Random(seed),
+        );
+
+        expect(options, hasLength(4));
+        expect(options, contains('sam'));
+        expect(options, isNot(contains('jesam')));
+        expect(options.toSet(), hasLength(4));
+      }
+    });
+
+    test('offers fewer when the word has few forms', () {
+      final card = FormCard.allOf(biti, [
+        bitiSentence('je', [(2, 0)]),
+      ]).single;
+      final explanation = FormExplanation.of(card, card.sentences.first);
+
+      final options = formChoiceOptions(
+        card: card,
+        explanation: explanation,
+        random: Random(1),
+        count: 10,
+      );
+
+      expect(options.toSet(), {
+        'je',
+        'jesam',
+        'sam',
+        'smo',
+        'si',
+        'abc',
+        'abd',
+      });
     });
   });
 

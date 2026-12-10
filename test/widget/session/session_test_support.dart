@@ -12,6 +12,7 @@ import 'package:rec_po_rec/domain/model/answer_log_entry.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/grammar.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -211,6 +212,7 @@ Future<AppStore> pumpSession(
   AppSettings settings = latinSettings,
   List<CardProgress> progress = const [],
   List<AnswerLogEntry> log = const [],
+  Map<String, List<FormSentence>> formSentences = const {},
   SpeechService? speech,
 }) async {
   tester.view
@@ -220,6 +222,7 @@ Future<AppStore> pumpSession(
   final services = memoryAppServices(
     words: words,
     categories: categories,
+    formSentences: formSentences,
     settings: settings,
     clock: FixedClock(t0),
   );

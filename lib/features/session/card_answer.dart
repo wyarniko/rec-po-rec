@@ -20,6 +20,8 @@ class CardAnswer {
     this.verdict,
     this.options = const [],
     this.chosen,
+    this.formOptions = const [],
+    this.chosenForm,
     this.chosenCorrect = false,
     this.blocked = false,
   });
@@ -42,13 +44,20 @@ class CardAnswer {
   /// Verdict on [typed].
   final AnswerVerdict? verdict;
 
-  /// Options of «Варианты», with the right one among them.
+  /// Options of «Варианты» of a word card, with the right one among them.
   final List<Word> options;
 
-  /// The option picked.
+  /// The option picked on a word card.
   final Word? chosen;
 
-  /// [chosen] is the right word.
+  /// Options of «Варианты» of a form card: forms of its word, the right one
+  /// among them.
+  final List<String> formOptions;
+
+  /// The form picked on a form card.
+  final String? chosenForm;
+
+  /// The option picked is right.
   final bool chosenCorrect;
 
   /// A «знаю» swipe of a false friend was refused before the reveal: the
@@ -58,42 +67,41 @@ class CardAnswer {
   /// The input field is open: swipes do nothing.
   bool get isTyping => mode == AnswerMode.typing && !revealed;
 
+  /// An option was picked, on a word card or a form card.
+  bool get hasChosen => chosen != null || chosenForm != null;
+
   /// The answer given was wrong: the revealed card shows it and suggests
   /// «не знаю».
   bool get isWrong {
-    if (chosen != null) return !chosenCorrect;
+    if (hasChosen) return !chosenCorrect;
 
     return verdict == AnswerVerdict.wrong;
   }
 
   /// An answer was typed or picked: the open card shows it.
-  bool get hasGiven => typed != null || chosen != null;
+  bool get hasGiven => typed != null || hasChosen;
 
-  /// [options] are on screen.
+  /// Options are on screen.
   bool get isChoosing => mode == AnswerMode.choices && !revealed;
 
   /// The card is opened at once: a tap on selection or «Показать».
-  CardAnswer reveal() => CardAnswer(
-    mode: mode,
-    revealed: true,
-    wrongAttempts: wrongAttempts,
-    typed: typed,
-    verdict: verdict,
-    options: options,
-    chosen: chosen,
-    chosenCorrect: chosenCorrect,
-    blocked: blocked,
-  );
+  CardAnswer reveal() => _copy(revealed: true);
 
   /// Another way of answering is chosen; «Показать» reveals the card,
-  /// «Варианты» shows [choices].
-  CardAnswer withMode(AnswerMode next, {List<Word> choices = const []}) {
+  /// «Варианты» shows [choices] of a word card or [formChoices] of a form
+  /// card.
+  CardAnswer withMode(
+    AnswerMode next, {
+    List<Word> choices = const [],
+    List<String> formChoices = const [],
+  }) {
     final changed = CardAnswer(
       mode: next,
       wrongAttempts: wrongAttempts,
       typed: typed,
       verdict: verdict,
       options: choices.isEmpty ? options : choices,
+      formOptions: formChoices.isEmpty ? formOptions : formChoices,
       blocked: blocked,
     );
 
@@ -113,33 +121,39 @@ class CardAnswer {
       typed: input,
       verdict: result,
       options: options,
+      formOptions: formOptions,
       blocked: blocked,
     );
   }
 
   /// An option was picked: the card reveals itself.
-  CardAnswer afterChoice(Word option, {required bool correct}) => CardAnswer(
-    mode: mode,
-    revealed: true,
-    wrongAttempts: wrongAttempts,
-    typed: typed,
-    verdict: verdict,
-    options: options,
-    chosen: option,
-    chosenCorrect: correct,
-    blocked: blocked,
-  );
+  CardAnswer afterChoice(Word option, {required bool correct}) =>
+      _copy(revealed: true, chosen: option, chosenCorrect: correct);
+
+  /// A form was picked on a form card: the card reveals itself.
+  CardAnswer afterFormChoice(String form, {required bool correct}) =>
+      _copy(revealed: true, chosenForm: form, chosenCorrect: correct);
 
   /// A «знаю» swipe was refused.
-  CardAnswer refused() => CardAnswer(
+  CardAnswer refused() => _copy(blocked: true);
+
+  CardAnswer _copy({
+    bool? revealed,
+    Word? chosen,
+    String? chosenForm,
+    bool? chosenCorrect,
+    bool? blocked,
+  }) => CardAnswer(
     mode: mode,
-    revealed: revealed,
+    revealed: revealed ?? this.revealed,
     wrongAttempts: wrongAttempts,
     typed: typed,
     verdict: verdict,
     options: options,
-    chosen: chosen,
-    chosenCorrect: chosenCorrect,
-    blocked: true,
+    chosen: chosen ?? this.chosen,
+    formOptions: formOptions,
+    chosenForm: chosenForm ?? this.chosenForm,
+    chosenCorrect: chosenCorrect ?? this.chosenCorrect,
+    blocked: blocked ?? this.blocked,
   );
 }

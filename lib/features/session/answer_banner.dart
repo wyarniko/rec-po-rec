@@ -66,7 +66,7 @@ class AnswerBanner extends StatelessWidget {
       children: [
         _Caption(_caption(), color: color),
         _GivenLine(
-          lead: answer.chosen == null ? 'Вы ввели: ' : 'Вы выбрали: ',
+          lead: answer.hasChosen ? 'Вы выбрали: ' : 'Вы ввели: ',
           text: given,
           wrong: wrong,
           color: color,
@@ -77,6 +77,8 @@ class AnswerBanner extends StatelessWidget {
   }
 
   String? _given() {
+    final form = answer.chosenForm;
+    if (form != null) return inScript(form, script);
     final chosen = answer.chosen;
     if (chosen == null) return answer.typed;
 
@@ -88,11 +90,11 @@ class AnswerBanner extends StatelessWidget {
   String _caption() {
     if (!answer.isWrong) {
       return answer.verdict == AnswerVerdict.correctWithoutDiacritics &&
-              answer.chosen == null
+              !answer.hasChosen
           ? 'Засчитано без диакритики'
           : 'Верно';
     }
-    if (answer.chosen != null) return 'Неверно';
+    if (answer.hasChosen) return 'Неверно';
 
     return 'Неверно · ${countOf(answer.wrongAttempts, attemptForms)} '
         'из ${CardAnswer.maxAttempts}';

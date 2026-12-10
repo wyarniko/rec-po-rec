@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/form_card.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 
@@ -39,6 +40,9 @@ class SessionCard {
   /// The card in learning and review. On selection the answer applies to
   /// the whole word, and this is only the side shown.
   CardKey get key => form?.key ?? CardKey(word.id, direction);
+
+  /// The sentence of a form card: every review shows the next one.
+  FormSentence? get formSentence => form?.sentenceFor(reviewNumber);
 
   (Word, Direction, LearningPhase, int, bool, FormCard?) get _fields =>
       (word, direction, phase, reviewNumber, requiresRevealBeforeKnown, form);

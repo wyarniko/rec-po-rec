@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' hide Category;
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/domain/learning/answer_result.dart';
 import 'package:rec_po_rec/domain/learning/choice_options.dart';
+import 'package:rec_po_rec/domain/learning/form_choice_options.dart';
+import 'package:rec_po_rec/domain/learning/form_explanation.dart';
 import 'package:rec_po_rec/domain/learning/new_words_stage.dart';
 import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/learning/session_config.dart';
@@ -17,6 +19,7 @@ import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/domain/script/answer_attempt.dart';
+import 'package:rec_po_rec/domain/script/answer_check.dart';
 import 'package:rec_po_rec/domain/script/answer_checker.dart';
 import 'package:rec_po_rec/domain/script/input_script.dart';
 import 'package:rec_po_rec/domain/script/letter_hint.dart';
@@ -149,6 +152,9 @@ class SessionController extends ChangeNotifier {
     return (done: done, total: max(1, max(done, reachable)));
   }
 
+  /// What the form of the form card on screen is; `null` for a word card.
+  FormExplanation? get formExplanation => _explanationOf(card);
+
   /// What is typed in answer to the card on screen.
   AnswerTarget get target => card?.direction == Direction.recognition
       ? AnswerTarget.translation
@@ -189,10 +195,7 @@ class SessionController extends ChangeNotifier {
   void chooseMode(AnswerMode next) {
     final current = card;
     if (current == null || answer.revealed) return;
-    final choices = answer.options.isEmpty
-        ? _choicesFor(current, next)
-        : const <Word>[];
-    _setAnswer(answer.withMode(next, choices: choices));
+    _setAnswer(_inMode(answer, current, next));
     _rememberMode(next);
   }
 
@@ -205,8 +208,7 @@ class SessionController extends ChangeNotifier {
   void submitTyped(String input) {
     final current = card;
     if (current == null || input.trim().isEmpty || !answer.isTyping) return;
-    final check = AnswerChecker.check(_attempt(current, input));
-    _setAnswer(answer.afterTyping(input.trim(), check.verdict));
+    _setAnswer(answer.afterTyping(input.trim(), _verdict(current, input)));
   }
 
   /// Content of the input field after «?»: [input] with the next letter of
@@ -225,6 +227,16 @@ class SessionController extends ChangeNotifier {
     final current = card;
     if (current == null || answer.revealed) return;
     _setAnswer(answer.afterChoice(option, correct: option == current.word));
+  }
+
+  /// A form was picked on a form card; another right spelling of its cell
+  /// counts as right.
+  void chooseForm(String form) {
+    final explanation = formExplanation;
+    if (explanation == null || answer.revealed) return;
+    _setAnswer(
+      answer.afterFormChoice(form, correct: explanation.answers.contains(form)),
+    );
   }
 
   /// Whether the card on screen can be graded: always on selection, once it
@@ -350,20 +362,60 @@ class SessionController extends ChangeNotifier {
       return const CardAnswer();
     }
 
-    return const CardAnswer().withMode(
-      mode,
-      choices: _choicesFor(current, mode),
+    return _inMode(const CardAnswer(), current, mode);
+  }
+
+  /// [from] answered the [next] way; «Варианты» draws options once.
+  CardAnswer _inMode(CardAnswer from, SessionCard current, AnswerMode next) {
+    if (next != AnswerMode.choices) return from.withMode(next);
+    final explanation = _explanationOf(current);
+    if (explanation != null) {
+      return from.withMode(
+        next,
+        formChoices: from.formOptions.isNotEmpty
+            ? const []
+            : formChoiceOptions(
+                card: current.form!,
+                explanation: explanation,
+                random: _random,
+              ),
+      );
+    }
+
+    return from.withMode(
+      next,
+      choices: from.options.isNotEmpty
+          ? const []
+          : choiceOptions(
+              correct: current.word,
+              dictionary: store.catalog.words,
+              random: _random,
+            ),
     );
   }
 
-  List<Word> _choicesFor(SessionCard current, AnswerMode mode) =>
-      mode == AnswerMode.choices
-      ? choiceOptions(
-          correct: current.word,
-          dictionary: store.catalog.words,
-          random: _random,
-        )
-      : const [];
+  /// A typed answer to a form card is right in any spelling of its cell.
+  AnswerVerdict _verdict(SessionCard current, String input) {
+    final explanation = _explanationOf(current);
+    final expected = explanation?.answers ?? const <String?>[null];
+    final verdicts = [
+      for (final answer in expected)
+        AnswerChecker.check(_attempt(current, input, expected: answer)).verdict,
+    ];
+
+    return verdicts.reduce(
+      (best, next) => next.index < best.index ? next : best,
+    );
+  }
+
+  static FormExplanation? _explanationOf(SessionCard? current) {
+    final form = current?.form;
+    final sentence = current?.formSentence;
+
+    return form == null || sentence == null
+        ? null
+        : FormExplanation.of(form, sentence);
+  }
 
   void _rememberMode(AnswerMode next) {
     final settings = store.settings;
@@ -371,14 +423,23 @@ class SessionController extends ChangeNotifier {
     _save(store.updateSettings(settings.copyWith(answerMode: next)));
   }
 
-  AnswerAttempt _attempt(SessionCard current, String input) {
+  /// [input] against the card's answer, or against [expected] when given:
+  /// a form card expects its form.
+  AnswerAttempt _attempt(
+    SessionCard current,
+    String input, {
+    String? expected,
+  }) {
     final word = current.word;
     final serbian = target == AnswerTarget.serbian;
     final letter = word.categoryIds.contains(lettersCategoryId);
 
     return AnswerAttempt(
       input: input,
-      expected: serbian ? word.serbian : word.translation,
+      expected:
+          expected ??
+          current.formSentence?.form ??
+          (serbian ? word.serbian : word.translation),
       target: target,
       strict: store.settings.strictCheck || letter,
       // Letters and the user's own words have no part of speech either, but
