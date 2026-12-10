@@ -154,6 +154,7 @@ void main() {
 
     expect(store.formProgress, hasLength(1));
     expect(store.formDeck().isEmpty, isTrue);
+    expect(store.formCounts(), (reviewing: 0, dueToday: 0));
   });
 
   test('resetting all progress forgets the forms too', () async {

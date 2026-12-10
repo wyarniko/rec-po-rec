@@ -170,13 +170,14 @@ class AppStore extends ChangeNotifier {
     );
   }
 
-  /// The form counter: form cards on review, and those due by the end of
-  /// today. Zero while the form drills are off.
+  /// The form counter: open form cards on review, and those due by the end
+  /// of today. Zero while the form drills are off; the forms of a word
+  /// reset or hidden are not counted, as they do not come.
   ({int reviewing, int dueToday}) formCounts() {
     if (!_settings.formDrills) return (reviewing: 0, dueToday: 0);
     final endOfDay = startOfLocalDay(now(), plusDays: 1);
-    final reviewing = _formProgress.values.where(
-      (card) => card.state == LearningState.reviewing,
+    final reviewing = _openFormCards().where(
+      (card) => _formProgress[card.key]?.state == LearningState.reviewing,
     );
 
     return (
