@@ -38,7 +38,7 @@
 | № | Задача | Статус |
 |---|---|---|
 | 01 | [Конвейер: предложения для форм](issues/01-form-sentences-pipeline.md) | сделано |
-| 02 | [Карточки форм в словаре и прогресс форм](issues/02-form-cards-data.md) | ready-for-agent |
-| 03 | [Карточки форм в сессии](issues/03-form-cards-in-session.md) | ready-for-agent |
-| 04 | [Экран пропуска](issues/04-gap-card-screen.md) | ready-for-agent |
-| 05 | [Настройки, счётчик и справка](issues/05-settings-counter-help.md) | ready-for-agent |
+| 02 | [Карточки форм в словаре и прогресс форм](issues/02-form-cards-data.md) | сделано |
+| 03 | [Карточки форм в сессии](issues/03-form-cards-in-session.md) | сделано |
+| 04 | [Экран пропуска](issues/04-gap-card-screen.md) | сделано |
+| 05 | [Настройки, счётчик и справка](issues/05-settings-counter-help.md) | сделано |
