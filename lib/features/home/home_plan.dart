@@ -9,7 +9,7 @@ import 'package:rec_po_rec/features/home/review_outlook.dart';
 import 'package:rec_po_rec/features/shell/russian_plural.dart';
 
 /// What the «Учить» tab offers today: words due for review, words still
-/// being memorized, new words and the daily goal.
+/// being memorized, new words, form cards (ADR 0004) and the daily goal.
 ///
 /// «Начать занятие» starts the mixed session: review first, then the words
 /// being memorized, then a portion of new words
@@ -22,15 +22,19 @@ class HomePlan {
     required this.newWords,
     required this.progress,
     this.learningWords = 0,
+    this.forms = 0,
     this.firstDay = false,
   });
 
   factory fromStore(AppStore store) {
+    final forms = store.formDeck();
+
     return HomePlan(
       review: ReviewOutlook.fromStore(store),
       newWords: store.newCandidates().length,
       progress: store.dailyProgress(),
       learningWords: _learningWordCount(store),
+      forms: forms.due.length + forms.toLearn.length,
       firstDay: _isFirstDay(store),
     );
   }
@@ -47,6 +51,10 @@ class HomePlan {
   /// Words taken to learn and not memorized yet; a session of new words
   /// takes them first.
   final int learningWords;
+
+  /// Form cards the session takes: due for review and to learn. They are
+  /// not words and stay out of the daily goal.
+  final int forms;
 
   /// Nothing has been studied yet.
   final bool firstDay;
@@ -66,7 +74,8 @@ class HomePlan {
       progress.targetReached ? 0 : min(newWords, progress.portionSize);
 
   /// «Начать занятие» has something to show.
-  bool get hasWork => dueWords > 0 || learningWords > 0 || freshWords > 0;
+  bool get hasWork =>
+      dueWords > 0 || learningWords > 0 || freshWords > 0 || forms > 0;
 
   /// A session of new words has something to show.
   bool get hasNewWords => newWords > 0 || learningWords > 0;
@@ -80,13 +89,14 @@ class HomePlan {
   int get extraWords => min(newWords, DailyProgress.extraPortionSize);
 
   /// «18 слов на повторение, затем 5 новых»: the parts of the session in
-  /// the order it shows them.
+  /// the order it shows them, and the form cards last.
   String get headline {
     final parts = [
       if (dueWords > 0) '${wordsText(dueWords)} на повторение',
       if (learningWords > 0) '${wordsText(learningWords)} на заучивание',
     ];
     if (freshWords > 0) parts.add(_freshText(leading: parts.isEmpty));
+    if (forms > 0) parts.add(countText(forms, 'форма', 'формы', 'форм'));
     if (parts.length < 2) return parts.join();
 
     return '${parts.first}, затем ${parts.skip(1).join(' и ')}';

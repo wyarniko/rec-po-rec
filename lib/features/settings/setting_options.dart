@@ -62,6 +62,24 @@ abstract final class SettingOptions {
 
   static const _masteryDays = [30, 60, 90, 120, 180];
 
+  static const _newFormsPerDay = [3, 5, 10, 15];
+
+  /// «Новых форм в день».
+  static List<SettingOption<int>> get newFormsPerDay => [
+    for (final count in _newFormsPerDay)
+      SettingOption(
+        count,
+        formsText(count),
+        description: count == AppSettings.defaultNewFormsPerDay
+            ? 'По умолчанию'
+            : null,
+      ),
+  ];
+
+  /// «5 новых форм», for any count, offered or not.
+  static String formsText(int count) =>
+      countText(count, 'новая форма', 'новые формы', 'новых форм');
+
   static const List<SettingOption<double>> speechRate = [
     SettingOption(0.35, 'Медленная'),
     SettingOption(0.5, 'Обычная'),

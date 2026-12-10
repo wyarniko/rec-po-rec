@@ -4,6 +4,7 @@ import 'package:rec_po_rec/features/home/review_outlook.dart';
 import 'package:rec_po_rec/features/shell/screen_title.dart';
 import 'package:rec_po_rec/features/shell/scrolling_column.dart';
 import 'package:rec_po_rec/features/stats/forecast_card.dart';
+import 'package:rec_po_rec/features/stats/forms_card.dart';
 import 'package:rec_po_rec/features/stats/goal_summary_card.dart';
 import 'package:rec_po_rec/features/stats/practice_days.dart';
 import 'package:rec_po_rec/features/stats/streak_card.dart';
@@ -13,7 +14,8 @@ import 'package:rec_po_rec/features/stats/word_states_card.dart';
 
 /// The «Статистика» tab: the streak with the last two weeks, words by
 /// state, the words coming to review in the next week and the daily goal.
-/// Everything is counted in words.
+/// Everything is counted in words; form cards (ADR 0004) have a card of
+/// their own while the form drills are on.
 class StatsScreen extends StatelessWidget {
   const new({super.key});
 
@@ -21,6 +23,7 @@ class StatsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AppStoreScope.of(context);
     final now = store.now();
+    final forms = store.formCounts();
     final forecast = wordForecast(
       ReviewOutlook.scheduledCards(store),
       now: now,
@@ -41,6 +44,8 @@ class StatsScreen extends StatelessWidget {
               WordStatesCard(counts: WordStateCounts.fromStore(store)),
               ForecastCard(forecast: forecast, now: now),
               GoalSummaryCard(progress: store.dailyProgress()),
+              if (store.settings.formDrills)
+                FormsCard(reviewing: forms.reviewing, dueToday: forms.dueToday),
             ],
           ),
         ),

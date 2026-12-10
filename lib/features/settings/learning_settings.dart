@@ -8,7 +8,8 @@ import 'package:rec_po_rec/features/settings/settings_section.dart';
 
 /// «Как учить»: what to recall while learning and on review (the
 /// directions), the daily goal, when a word is mastered, the language of
-/// new words on selection, strict checking and review from all categories.
+/// new words on selection, strict checking, review from all categories and
+/// the form drills with their daily limit (ADR 0004).
 class LearningSettings extends StatelessWidget {
   const new({super.key});
 
@@ -24,6 +25,8 @@ class LearningSettings extends StatelessWidget {
         _SelectionLanguageTile(),
         _StrictCheckTile(),
         _ReviewAllTile(),
+        _FormDrillsTile(),
+        _NewFormsTile(),
       ],
     );
   }
@@ -138,6 +141,42 @@ class _ReviewAllTile extends StatelessWidget {
         context,
         (old) => old.copyWith(reviewAllCategories: all),
       ),
+    );
+  }
+}
+
+/// «Тренировка форм»: off by default; turning it off keeps the progress.
+class _FormDrillsTile extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      title: const Text('Тренировка форм'),
+      subtitle: const Text('Формы выученных слов — пропуском в предложении'),
+      value: AppStoreScope.of(context).settings.formDrills,
+      onChanged: (on) =>
+          changeSettings(context, (old) => old.copyWith(formDrills: on)),
+    );
+  }
+}
+
+/// «Новых форм в день», shown while the form drills are on.
+class _NewFormsTile extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = AppStoreScope.of(context).settings;
+    if (!settings.formDrills) return const SizedBox.shrink();
+
+    return ChoiceSettingTile<int>(
+      title: 'Новых форм в день',
+      value: settings.newFormsPerDay,
+      options: SettingOptions.newFormsPerDay,
+      describe: SettingOptions.formsText,
+      onChanged: (count) =>
+          changeSettings(context, (old) => old.copyWith(newFormsPerDay: count)),
     );
   }
 }

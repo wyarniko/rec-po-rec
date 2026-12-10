@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/rec_po_rec_app.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
@@ -8,6 +9,7 @@ import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/home/categories_row.dart';
 import 'package:rec_po_rec/features/home/done_card.dart';
 import 'package:rec_po_rec/features/home/first_day_card.dart';
+import 'package:rec_po_rec/features/home/forms_row.dart';
 import 'package:rec_po_rec/features/home/home_plan.dart';
 import 'package:rec_po_rec/features/home/home_row.dart';
 import 'package:rec_po_rec/features/home/home_row_group.dart';
@@ -77,16 +79,29 @@ class HomeScreen extends StatelessWidget {
         StreakRow(streak: store.streak()),
         if (nextAt != null)
           NextReviewRow(review: plan.review, nextAt: nextAt, now: store.now()),
+        ?_formsRow(store),
       ]),
       _links(plan),
     ];
   }
 
-  List<Widget> _done(BuildContext context, HomePlan plan) => [
-    DoneCard(plan: plan, onChooseCategories: onChangeCategories),
-    HomeRowGroup([StreakRow(streak: AppStoreScope.of(context).streak())]),
-    _links(plan),
-  ];
+  List<Widget> _done(BuildContext context, HomePlan plan) {
+    final store = AppStoreScope.of(context);
+
+    return [
+      DoneCard(plan: plan, onChooseCategories: onChangeCategories),
+      HomeRowGroup([StreakRow(streak: store.streak()), ?_formsRow(store)]),
+      _links(plan),
+    ];
+  }
+
+  /// The form counter, while the form drills are on.
+  static Widget? _formsRow(AppStore store) {
+    if (!store.settings.formDrills) return null;
+    final counts = store.formCounts();
+
+    return FormsRow(reviewing: counts.reviewing, dueToday: counts.dueToday);
+  }
 
   Widget _links(HomePlan plan) => HomeRowGroup([
     CategoriesRow(newWords: plan.newWords, onTap: onChangeCategories),

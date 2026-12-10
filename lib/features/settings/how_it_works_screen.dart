@@ -31,6 +31,7 @@ class HowItWorksScreen extends StatelessWidget {
           _Section(title: 'Жесты и кнопки', child: _Gestures()),
           _Section(title: 'Цель дня и серия', child: _GoalAndStreak()),
           _Section(title: 'Занятие', child: _Session()),
+          _Section(title: 'Тренировка форм', child: _FormDrills()),
         ],
       ),
     );
@@ -263,6 +264,44 @@ class _Session extends StatelessWidget {
         _Paragraph(
           '«Пролистать карточки» — просмотр без оценки: на прогресс и '
           'статистику он не влияет.',
+        ),
+      ],
+    );
+  }
+}
+
+/// When the forms of a word open and what a gap is (ADR 0004).
+class _FormDrills extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = AppStoreScope.of(context).settings;
+    final limit = countText(
+      settings.newFormsPerDay,
+      'новая форма',
+      'новые формы',
+      'новых форм',
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        const _Paragraph(
+          'Когда слово держится в памяти — пауза между его повторениями '
+          'дошла до 5 дней, — открываются его формы: падежи, лица, времена. '
+          'Каждая форма — отдельная карточка: предложение, где форма '
+          'заменена пропуском, перевод предложения и само слово подсказкой. '
+          'Впишите или выберите форму — после ответа карточка покажет, что '
+          'это за форма.',
+        ),
+        _Paragraph(
+          'Формы заучиваются и повторяются по тем же интервалам, что слова, '
+          'но в цель дня и статистику слов не входят; ответы засчитываются '
+          'в серию. В день приходит не больше, чем $limit. '
+          '${settings.formDrills ? 'Тренировка включена' : 'Тренировку можно включить'} '
+          'в настройках, раздел «Как учить».',
         ),
       ],
     );

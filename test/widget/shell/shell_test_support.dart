@@ -10,6 +10,7 @@ import 'package:rec_po_rec/domain/model/answer_log_entry.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 
@@ -139,10 +140,13 @@ Future<AppStore> testStore({
   List<AnswerLogEntry> log = const [],
   Clock? clock,
   List<Category> categories = testCategories,
+  List<Word> words = testWords,
+  Map<String, List<FormSentence>> formSentences = const {},
 }) async {
   final services = memoryAppServices(
-    words: testWords,
+    words: words,
     categories: categories,
+    formSentences: formSentences,
     settings: settings,
     clock: clock ?? FixedClock(testNow),
   );
