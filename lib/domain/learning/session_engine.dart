@@ -19,6 +19,7 @@ import 'package:rec_po_rec/domain/learning/undo_result.dart';
 import 'package:rec_po_rec/domain/model/answer_log_entry.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
+import 'package:rec_po_rec/domain/model/form_card.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 
@@ -48,11 +49,16 @@ import 'package:rec_po_rec/domain/model/word.dart';
 /// With both directions two cards of one word keep five other cards
 /// between them when possible. In [SessionMode.mixed] the session opens on
 /// review and moves to new words once nothing is left to review.
+///
+/// Form cards ([SessionRequest.forms], ADR 0004) skip selection: they are
+/// learned in «Новые слова» after the words still learning, and reviewed
+/// with the words. A new form card starts learning on its first answer.
 class SessionEngine {
   factory(SessionRequest request) {
     final setup = _setupOf(request);
     final progress = {
       ...request.progress,
+      ...request.forms.progress,
       for (final card in request.dueCards) card.key: card,
     };
     final review = _reviewTab(request, setup.words);
@@ -148,6 +154,7 @@ class SessionEngine {
       scheduler: setup.scheduler,
       words: setup.words,
       sides: setup.sides,
+      forms: setup.forms,
     );
   }
 
@@ -254,15 +261,19 @@ class SessionEngine {
 
   _Step _learn(CardKey key, _Answer answer) {
     final before = _cardOf(key);
+    final started = _started(before, answer.at);
     final config = _setup.config;
     if (!answer.knew) {
       return (
-        result: AnswerResult(log: _log([before], [before], answer)),
+        result: AnswerResult(
+          progress: identical(started, before) ? const [] : [started],
+          log: _log([before], [started], answer),
+        ),
         newWords: _tabs.newWords.afterShowAgain(key, config),
         review: _tabs.review,
       );
     }
-    final after = _setup.scheduler.memorize(before, answer.at);
+    final after = _setup.scheduler.memorize(started, answer.at);
 
     return (
       result: AnswerResult(
@@ -273,6 +284,13 @@ class SessionEngine {
       review: _tabs.review,
     );
   }
+
+  /// A new form card starts learning on its first answer; other cards in
+  /// learning started on selection.
+  CardProgress _started(CardProgress card, DateTime at) =>
+      card.state == LearningState.newWord
+      ? _setup.scheduler.startLearning(card, at)
+      : card;
 
   _Step _review(CardKey key, _Answer answer) {
     final before = _cardOf(key);
@@ -338,10 +356,11 @@ class SessionEngine {
   }
 
   SessionCard _cardFor(CardKey key, LearningPhase phase) => SessionCard(
-    word: _setup.words[key.wordId]!,
+    word: _setup.words[key.wordId] ?? _setup.forms[key]!.word,
     direction: key.direction,
     phase: phase,
     reviewNumber: phase == LearningPhase.review ? _cardOf(key).reviewNumber : 0,
+    form: _setup.forms[key],
   );
 
   CardProgress _cardOf(CardKey key) =>
@@ -390,6 +409,7 @@ class SessionEngine {
         for (final word in request.newCandidates)
           word.id: _selectionSide(settings.selectionLanguage, random),
       },
+      forms: request.forms.cards,
     );
   }
 
@@ -403,12 +423,16 @@ class SessionEngine {
   }
 
   static ReviewTab _reviewTab(SessionRequest request, Map<String, Word> words) {
+    final forms = request.forms.cards;
     final cards = request.mode == SessionMode.newWords
         ? const <CardProgress>[]
-        : request.dueCards;
+        : _byDueTime(request.dueCards, request.forms.due);
     final keys = {
       for (final card in cards)
-        if (words.containsKey(card.key.wordId)) card.key,
+        if (card.key.isForm
+            ? forms.containsKey(card.key)
+            : words.containsKey(card.key.wordId))
+          card.key,
     };
 
     return ReviewTab(
@@ -417,6 +441,31 @@ class SessionEngine {
         minGap: request.config.minCardsBetweenDirections,
       ),
     );
+  }
+
+  /// Due form cards slotted among the due word cards by due time; the word
+  /// cards keep the order they were given in.
+  static List<CardProgress> _byDueTime(
+    List<CardProgress> words,
+    List<CardProgress> forms,
+  ) {
+    if (forms.isEmpty) return words;
+    final merged = <CardProgress>[];
+    var next = 0;
+    for (final word in words) {
+      while (next < forms.length && _dueBefore(forms[next], word)) {
+        merged.add(forms[next++]);
+      }
+      merged.add(word);
+    }
+
+    return merged..addAll(forms.skip(next));
+  }
+
+  static bool _dueBefore(CardProgress first, CardProgress second) {
+    final (a, b) = (first.dueAt, second.dueAt);
+
+    return a != null && b != null && a.isBefore(b);
   }
 
   static NewWordsTab _newWordsTab(
@@ -428,9 +477,27 @@ class SessionEngine {
 
     return NewWordsTab.start(
       candidates: takesNew ? request.newCandidates : const [],
-      pending: takesNew ? _learningWords(progress.values, words) : const [],
+      pending: takesNew
+          ? [
+              ..._learningWords(progress.values, words),
+              ..._formsToLearn(request.forms.toLearn),
+            ]
+          : const [],
       config: request.config,
     );
+  }
+
+  /// Form cards to learn, one entry per word, in the order given.
+  static List<PortionWord> _formsToLearn(List<FormCard> cards) {
+    final byWord = <String, List<FormCard>>{};
+    for (final card in cards) {
+      (byWord[card.word.id] ??= []).add(card);
+    }
+
+    return [
+      for (final forms in byWord.values)
+        (word: forms.first.word, cards: [for (final card in forms) card.key]),
+    ];
   }
 
   /// Words with cards still learning from earlier sessions, by frequency.
@@ -440,6 +507,7 @@ class SessionEngine {
   ) {
     final learning = progress.where(
       (card) =>
+          !card.key.isForm &&
           card.state == LearningState.learning &&
           words.containsKey(card.key.wordId),
     );
@@ -474,6 +542,7 @@ typedef _Setup = ({
   Scheduler scheduler,
   Map<String, Word> words,
   Map<String, Direction> sides,
+  Map<CardKey, FormCard> forms,
 });
 
 typedef _Tabs = ({SessionTab active, NewWordsTab newWords, ReviewTab review});

@@ -7,6 +7,9 @@ import 'package:rec_po_rec/domain/repository/progress_repository.dart';
 const _vodaProduction = CardKey('voda', Direction.production);
 const _vodaRecognition = CardKey('voda', Direction.recognition);
 const _rukaProduction = CardKey('ruka', Direction.production);
+const _sam = CardKey.form('biti', 'sam');
+const _si = CardKey.form('biti', 'si');
+const _bitiProduction = CardKey('biti', Direction.production);
 
 /// Microseconds on purpose: undo removes log entries by exact time.
 final _morning = DateTime(2026, 3, 1, 9, 30, 15, 250, 125);
@@ -197,6 +200,82 @@ void progressRepositoryContract(Future<ProgressRepository> Function() create) {
 
       expect((await repository.allProgress()).keys, [_rukaProduction]);
       expect(await _log(repository), [_fields(entry)]);
+    });
+
+    group('form cards', () {
+      test('are read back apart from the word cards', () async {
+        final cards = [
+          _reviewing(_bitiProduction),
+          _reviewing(_sam),
+          const CardProgress(key: _si, state: LearningState.learning),
+        ];
+
+        await repository.save(cards);
+
+        expect(await repository.allProgress(), {
+          _bitiProduction: cards[0],
+          _sam: cards[1],
+          _si: cards[2],
+        });
+      });
+
+      test('keep their form in the log', () async {
+        final form = _entry(_sam, Duration.zero);
+        final word = _entry(_bitiProduction, const Duration(minutes: 1));
+
+        await repository.save(const [], log: [form, word]);
+
+        expect(await _log(repository), [_fields(form), _fields(word)]);
+      });
+
+      test('remove takes back one form and leaves the word card', () async {
+        final word = _entry(_bitiProduction, Duration.zero);
+        final other = _entry(_si, const Duration(minutes: 5));
+        final undone = _entry(_sam, const Duration(minutes: 5));
+        await repository.save(
+          [_reviewing(_bitiProduction), _reviewing(_sam), _reviewing(_si)],
+          log: [word, other, undone],
+        );
+
+        await repository.remove([_sam], logSince: undone.at);
+
+        expect((await repository.allProgress()).keys, {_bitiProduction, _si});
+        expect(await _log(repository), [_fields(word), _fields(other)]);
+      });
+
+      test('removing a word card keeps the log of its forms', () async {
+        final form = _entry(_sam, const Duration(minutes: 5));
+        await repository.save(
+          [_reviewing(_bitiProduction), _reviewing(_sam)],
+          log: [_entry(_bitiProduction, const Duration(minutes: 5)), form],
+        );
+
+        await repository.remove([_bitiProduction], logSince: form.at);
+
+        expect((await repository.allProgress()).keys, [_sam]);
+        expect(await _log(repository), [_fields(form)]);
+      });
+
+      test('resetWords keeps the progress of the forms', () async {
+        await repository.save([_reviewing(_bitiProduction), _reviewing(_sam)]);
+
+        await repository.resetWords(['biti']);
+
+        expect((await repository.allProgress()).keys, [_sam]);
+      });
+
+      test('resetAll forgets every card and keeps the log', () async {
+        final entry = _entry(_sam, Duration.zero);
+        await repository.save(
+          [_reviewing(_bitiProduction), _reviewing(_sam)],
+          log: [entry],
+        );
+
+        await repository.resetAll();
+
+        expect(await repository.allProgress(), isEmpty);
+        expect(await _log(repository), [_fields(entry)]);
+      });
     });
   });
 }

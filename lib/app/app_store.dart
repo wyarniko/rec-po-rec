@@ -6,7 +6,10 @@ import 'package:rec_po_rec/domain/learning/active_directions.dart';
 import 'package:rec_po_rec/domain/learning/answer_result.dart';
 import 'package:rec_po_rec/domain/learning/daily_progress.dart';
 import 'package:rec_po_rec/domain/learning/due_cards.dart' as due;
+import 'package:rec_po_rec/domain/learning/form_deck.dart';
+import 'package:rec_po_rec/domain/learning/forms_unlocked.dart';
 import 'package:rec_po_rec/domain/learning/local_day.dart';
+import 'package:rec_po_rec/domain/learning/scheduler_config.dart';
 import 'package:rec_po_rec/domain/learning/second_direction.dart';
 import 'package:rec_po_rec/domain/learning/streak.dart';
 import 'package:rec_po_rec/domain/learning/undo_result.dart';
@@ -14,6 +17,8 @@ import 'package:rec_po_rec/domain/learning/word_state.dart';
 import 'package:rec_po_rec/domain/model/answer_log_entry.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
+import 'package:rec_po_rec/domain/model/form_card.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/user_content.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -21,6 +26,10 @@ import 'package:rec_po_rec/domain/script/text_normalizer.dart';
 
 /// App-wide state shared by all screens: the dictionary as the user sees it
 /// ([catalog]), card progress, the answer log and settings.
+///
+/// Word cards ([progress]) and form cards ([formProgress], ADR 0004) are
+/// kept apart: everything about words (their states, the daily goal, word
+/// statistics) reads the word cards only.
 ///
 /// Reads are synchronous from memory; writes update memory first, notify
 /// listeners and then persist, so the interface never waits for the
@@ -38,6 +47,9 @@ class AppStore extends ChangeNotifier {
     builtInCategories: const [],
   );
   var _progress = <CardKey, CardProgress>{};
+  var _formProgress = <CardKey, CardProgress>{};
+  var _formSentences = <String, List<FormSentence>>{};
+  var _formCards = <FormCard>[];
   var _log = <AnswerLogEntry>[];
   var _errorReports = <ErrorReport>[];
   var _extraPortions = 0;
@@ -51,8 +63,12 @@ class AppStore extends ChangeNotifier {
 
   WordCatalog get catalog => _catalog;
 
-  /// Stored progress; a missing card is new.
+  /// Stored progress of word cards; a missing card is new.
   Map<CardKey, CardProgress> get progress => Map.unmodifiable(_progress);
+
+  /// Stored progress of form cards; a missing card is new.
+  Map<CardKey, CardProgress> get formProgress =>
+      Map.unmodifiable(_formProgress);
 
   /// The whole answer log, oldest first.
   List<AnswerLogEntry> get log => List.unmodifiable(_log);
@@ -64,16 +80,26 @@ class AppStore extends ChangeNotifier {
 
   /// Loads everything from storage; call once at start.
   Future<void> load() async {
-    final (settings, catalog, progress, log, reports) = await (
+    final (settings, catalog, progress, log, reports, sentences) = await (
       services.settings.load(),
       _loadCatalog(),
       services.progress.allProgress(),
       services.progress.logSince(DateTime(2000)),
       services.userContent.errorReports(),
+      services.dictionary.formSentences(),
     ).wait;
     _settings = settings;
     _catalog = catalog;
-    _progress = Map.of(progress);
+    _progress = {
+      for (final MapEntry(:key, :value) in progress.entries)
+        if (!key.isForm) key: value,
+    };
+    _formProgress = {
+      for (final MapEntry(:key, :value) in progress.entries)
+        if (key.isForm) key: value,
+    };
+    _formSentences = sentences;
+    _formCards = _buildFormCards();
     _log = List.of(log);
     _errorReports = List.of(reports);
     _isReady = true;
@@ -129,13 +155,43 @@ class AppStore extends ChangeNotifier {
 
   Streak streak() => Streak.fromLog(_log, now: now());
 
+  /// Form cards for a session (ADR 0004): those of open words in the
+  /// reviewed categories; none while the form drills are off. With [at],
+  /// the cards due by then.
+  FormDeck formDeck({DateTime? at}) {
+    if (!_settings.formDrills) return const FormDeck();
+    final moment = at ?? now();
+
+    return FormDeck.build(
+      cards: _openFormCards(),
+      progress: _formProgress,
+      newLeft: _settings.newFormsPerDay - FormDeck.newToday(_log, moment),
+      now: moment,
+    );
+  }
+
+  /// The form counter: form cards on review, and those due by the end of
+  /// today. Zero while the form drills are off.
+  ({int reviewing, int dueToday}) formCounts() {
+    if (!_settings.formDrills) return (reviewing: 0, dueToday: 0);
+    final endOfDay = startOfLocalDay(now(), plusDays: 1);
+    final reviewing = _formProgress.values.where(
+      (card) => card.state == LearningState.reviewing,
+    );
+
+    return (
+      reviewing: reviewing.length,
+      dueToday: formDeck(at: endOfDay.subtract(const Duration(microseconds: 1)))
+          .due
+          .length,
+    );
+  }
+
   // ---- Session writes ------------------------------------------------------
 
   /// Saves what one swipe changed.
   Future<void> applyAnswer(AnswerResult result) async {
-    for (final card in result.progress) {
-      _progress[card.key] = card;
-    }
+    result.progress.forEach(_put);
     _log.addAll(result.log);
     notifyListeners();
     await services.progress.save(result.progress, log: result.log);
@@ -144,10 +200,10 @@ class AppStore extends ChangeNotifier {
   /// Takes back the last swipe.
   Future<void> applyUndo(UndoResult undo) async {
     final since = undo.logSince;
-    undo.cards.forEach(_progress.remove);
-    for (final card in undo.restore) {
-      _progress[card.key] = card;
+    for (final key in undo.cards) {
+      _mapOf(key).remove(key);
     }
+    undo.restore.forEach(_put);
     if (since != null) _log.removeWhere((entry) => _isUndone(entry, undo));
     notifyListeners();
     await services.progress.remove(undo.cards, logSince: since);
@@ -194,14 +250,13 @@ class AppStore extends ChangeNotifier {
   /// Saves progress changed outside a session, for example «начать учить»
   /// in the word list.
   Future<void> saveProgress(List<CardProgress> cards) async {
-    for (final card in cards) {
-      _progress[card.key] = card;
-    }
+    cards.forEach(_put);
     notifyListeners();
     await services.progress.save(cards);
   }
 
-  /// «Сбросить прогресс» of the given words; the log stays.
+  /// «Сбросить прогресс» of the given words; the log and the progress of
+  /// their forms stay (ADR 0004, decision 4).
   Future<void> resetWords(Iterable<String> wordIds) async {
     final ids = wordIds.toSet();
     _progress.removeWhere((key, _) => ids.contains(key.wordId));
@@ -209,8 +264,13 @@ class AppStore extends ChangeNotifier {
     await services.progress.resetWords(ids);
   }
 
-  Future<void> resetAllProgress() =>
-      resetWords({for (final key in _progress.keys) key.wordId});
+  /// «Сбросить весь прогресс»: word cards and form cards; the log stays.
+  Future<void> resetAllProgress() async {
+    _progress.clear();
+    _formProgress.clear();
+    notifyListeners();
+    await services.progress.resetAll();
+  }
 
   // ---- Error reports -------------------------------------------------------
 
@@ -233,6 +293,7 @@ class AppStore extends ChangeNotifier {
   /// Rebuilds [catalog] after the user content changed in storage.
   Future<void> reloadCatalog() async {
     _catalog = await _loadCatalog();
+    _formCards = _buildFormCards();
     notifyListeners();
   }
 
@@ -251,6 +312,51 @@ class AppStore extends ChangeNotifier {
       userContent: snapshot,
       normalize: TextNormalizer.serbianKey,
     );
+  }
+
+  void _put(CardProgress card) => _mapOf(card.key)[card.key] = card;
+
+  Map<CardKey, CardProgress> _mapOf(CardKey key) =>
+      key.isForm ? _formProgress : _progress;
+
+  /// Form cards of the catalog's built-in words: hidden words have none.
+  /// By word frequency, then in table order.
+  List<FormCard> _buildFormCards() {
+    final words = [
+      for (final word in _catalog.words)
+        if (!word.isCustom && _formSentences.containsKey(word.id)) word,
+    ]..sort(_byFrequency);
+
+    return [
+      for (final word in words)
+        ...FormCard.allOf(word, _formSentences[word.id]!),
+    ];
+  }
+
+  /// Form cards whose word is open and in the reviewed categories.
+  Iterable<FormCard> _openFormCards() {
+    final threshold = SchedulerConfig.fromSettings(_settings)
+        .formsUnlockInterval;
+    final open = <String, bool>{};
+
+    return _formCards.where(
+      (card) => open[card.word.id] ??= _formsOpen(card.word.id, threshold),
+    );
+  }
+
+  bool _formsOpen(String wordId, Duration threshold) =>
+      _reviewable(wordId) &&
+      formsUnlocked(
+        wordId,
+        directions: enabledDirections(_settings, wordId),
+        progress: _progress,
+        threshold: threshold,
+      );
+
+  static int _byFrequency(Word first, Word second) {
+    final rank = first.frequencyRank.compareTo(second.frequencyRank);
+
+    return rank != 0 ? rank : first.id.compareTo(second.id);
   }
 
   int get _extraPortionsToday =>

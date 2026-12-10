@@ -26,6 +26,8 @@ List<Object?> settingsFields(AppSettings settings) => [
   settings.notificationsAsked,
   settings.gestureHintShown,
   settings.answerMode,
+  settings.formDrills,
+  settings.newFormsPerDay,
 ];
 
 /// Settings that differ from the defaults in every field.
@@ -51,6 +53,8 @@ const changedSettings = AppSettings(
   notificationsAsked: true,
   gestureHintShown: true,
   answerMode: AnswerMode.typing,
+  formDrills: true,
+  newFormsPerDay: 3,
 );
 
 /// Behaviour every [SettingsRepository] shares; [create] builds one with

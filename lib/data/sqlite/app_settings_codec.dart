@@ -29,6 +29,8 @@ abstract final class AppSettingsCodec {
     'notificationsAsked': settings.notificationsAsked,
     'gestureHintShown': settings.gestureHintShown,
     'answerMode': settings.answerMode.name,
+    'formDrills': settings.formDrills,
+    'newFormsPerDay': settings.newFormsPerDay,
   };
 
   static AppSettings fromJson(Map<String, Object?> json) {
@@ -59,6 +61,8 @@ abstract final class AppSettingsCodec {
       notificationsAsked: read.value('notificationsAsked'),
       gestureHintShown: read.value('gestureHintShown'),
       answerMode: read.choice(AnswerMode.values, 'answerMode'),
+      formDrills: read.value('formDrills'),
+      newFormsPerDay: read.value('newFormsPerDay'),
     );
   }
 }

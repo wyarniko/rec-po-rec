@@ -10,7 +10,7 @@ import 'package:rec_po_rec/domain/repository/progress_repository.dart';
 /// - [save] of a card in the "new" state deletes it;
 /// - [remove] deletes the cards and their log entries at or after
 ///   `logSince`, or all their log entries when it is `null`;
-/// - [resetWords] keeps the log.
+/// - [resetWords] keeps the log and the progress of form cards.
 class MemoryProgressRepository implements ProgressRepository {
   new();
 
@@ -54,7 +54,14 @@ class MemoryProgressRepository implements ProgressRepository {
   @override
   Future<void> resetWords(Iterable<String> wordIds) {
     final ids = wordIds.toSet();
-    _cards.removeWhere((key, _) => ids.contains(key.wordId));
+    _cards.removeWhere((key, _) => !key.isForm && ids.contains(key.wordId));
+
+    return Future.value();
+  }
+
+  @override
+  Future<void> resetAll() {
+    _cards.clear();
 
     return Future.value();
   }

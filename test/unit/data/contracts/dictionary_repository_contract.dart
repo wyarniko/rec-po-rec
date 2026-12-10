@@ -40,6 +40,12 @@ void dictionaryRepositoryContract(
       ]);
     });
 
+    test('lists form sentences by word, in file order', () async {
+      final repository = await create(sampleDictionary);
+
+      expect(await repository.formSentences(), sampleDictionary.formSentences);
+    });
+
     test('keeps equal sort orders in the given order', () async {
       final repository = await create(
         DictionaryData(

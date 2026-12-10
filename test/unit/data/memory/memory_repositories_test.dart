@@ -28,6 +28,7 @@ void main() {
       (data) async => MemoryDictionaryRepository(
         words: data.words,
         categories: data.categories,
+        formSentences: data.formSentences,
       ),
     );
   });

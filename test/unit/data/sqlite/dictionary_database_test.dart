@@ -129,4 +129,24 @@ void main() {
     expect(await DictionaryDatabase.storedVersion(database), 3);
     expect(await _wordIds(database), hasLength(5));
   });
+
+  test('a database without form sentences gets them on upgrade', () async {
+    final old = await databases.factory.openDatabase(
+      databases.dictionaryPath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (database, _) async {
+          await database.execute(
+            'CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)',
+          );
+          await database.insert('meta', {'key': 'version', 'value': '3'});
+        },
+      ),
+    );
+    await old.close();
+
+    final database = await databases.openDictionary(sampleDictionary);
+
+    expect(await database.query('form_sentences'), hasLength(2));
+  });
 }

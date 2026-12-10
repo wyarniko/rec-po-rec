@@ -1,4 +1,5 @@
 import 'package:rec_po_rec/domain/model/category.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 
 /// Read access to the shipped dictionary.
@@ -12,4 +13,8 @@ abstract interface class DictionaryRepository {
 
   /// All built-in words, including their category ids.
   Future<List<Word>> words();
+
+  /// Sentences for the form drills by word id, in file order; words without
+  /// any are absent.
+  Future<Map<String, List<FormSentence>>> formSentences();
 }

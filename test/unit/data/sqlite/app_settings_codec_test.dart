@@ -66,6 +66,15 @@ void main() {
     expect(settings.answerMode, AnswerMode.reveal);
   });
 
+  test('settings saved before the form drills keep them off', () {
+    final settings = AppSettingsCodec.fromJson(const {
+      'onboardingCompleted': true,
+    });
+
+    expect(settings.formDrills, isFalse);
+    expect(settings.newFormsPerDay, AppSettings.defaultNewFormsPerDay);
+  });
+
   test('reads a whole-number speech rate as a double', () {
     expect(AppSettingsCodec.fromJson(const {'speechRate': 1}).speechRate, 1.0);
   });

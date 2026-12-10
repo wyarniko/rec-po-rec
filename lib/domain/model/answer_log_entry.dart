@@ -34,8 +34,10 @@ class AnswerLogEntry {
 
   final LearningState? stateAfter;
 
-  /// A card moved from learning to review: counts toward the daily goal.
+  /// A word card moved from learning to review: counts toward the daily
+  /// goal. Form cards never count (ADR 0004, decision 3).
   bool get memorized =>
+      !card.isForm &&
       stateBefore == LearningState.learning &&
       stateAfter == LearningState.reviewing;
 }

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:rec_po_rec/domain/learning/form_deck.dart';
 import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/learning/session_config.dart';
 import 'package:rec_po_rec/domain/learning/session_engine.dart';
@@ -19,6 +20,7 @@ SessionEngine session({
   List<CardProgress> due = const [],
   Iterable<Word> words = const [],
   Map<CardKey, CardProgress> progress = const {},
+  FormDeck forms = const FormDeck(),
   AppSettings settings = const AppSettings(),
   SessionConfig config = const SessionConfig(),
   Random? random,
@@ -31,6 +33,7 @@ SessionEngine session({
       dueCards: due,
       words: {for (final word in words) word.id: word},
       progress: progress,
+      forms: forms,
       random: random,
       config: config,
     ),

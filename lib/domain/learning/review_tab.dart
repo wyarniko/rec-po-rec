@@ -18,7 +18,8 @@ class ReviewTab {
   /// Cards answered «не вспомнил» in this session.
   final Set<CardKey> retried;
 
-  /// Cards recalled in this session: «повторено N слов».
+  /// Word cards recalled in this session: «повторено N слов». Form cards
+  /// do not count.
   final int recalled;
 
   /// The card shown, or `null` when there is nothing to review.
@@ -31,7 +32,7 @@ class ReviewTab {
   ReviewTab afterRecalled(CardKey card) => ReviewTab(
     queue: queue.remove(card),
     retried: retried,
-    recalled: recalled + 1,
+    recalled: card.isForm ? recalled : recalled + 1,
   );
 
   /// «Не вспомнил»: [card] goes to the end of the queue.

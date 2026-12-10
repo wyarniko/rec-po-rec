@@ -9,7 +9,9 @@ import 'package:rec_po_rec/domain/model/card_progress.dart';
 ///
 /// - a card sent back with [sendBack] and `afterOthers` waits until that
 ///   many other cards were answered;
-/// - two cards of one word keep [minGap] other cards between them.
+/// - two cards of one word keep [minGap] other cards between them. Form
+///   cards have no such siblings: the forms of a word may follow one
+///   another.
 ///
 /// The card shown is the first one free of both rules; when none is free,
 /// the one that gets free soonest, so the queue never gets stuck. Every
@@ -34,8 +36,9 @@ class CardQueue {
 
   final List<_Entry> _entries;
 
-  /// Last card answered for each word id, with its answer number.
-  final Map<String, _Shown> _lastShown;
+  /// Last card answered for each word id, with its answer number; a form
+  /// card under its own key.
+  final Map<Object, _Shown> _lastShown;
 
   /// Cards answered from this queue so far.
   final int answered;
@@ -93,7 +96,7 @@ class CardQueue {
       answered: answered + 1,
       lastShown: Map.unmodifiable({
         ..._lastShown,
-        card.wordId: (card: card, number: answered),
+        _siblingsOf(card): (card: card, number: answered),
       }),
       minGap: minGap,
     );
@@ -104,7 +107,7 @@ class CardQueue {
 
   /// Answer number from which [entry] may be shown.
   int _freeAt(_Entry entry) {
-    final last = _lastShown[entry.card.wordId];
+    final last = _lastShown[_siblingsOf(entry.card)];
     final afterSibling = last == null || last.card == entry.card
         ? 0
         : last.number + minGap + 1;
@@ -112,6 +115,9 @@ class CardQueue {
     return max(entry.readyAt, afterSibling);
   }
 }
+
+/// What the cards kept apart share: the word of a word card.
+Object _siblingsOf(CardKey card) => card.isForm ? card : card.wordId;
 
 typedef _Entry = ({CardKey card, int readyAt});
 

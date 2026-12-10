@@ -10,7 +10,7 @@ abstract final class UserSchema {
   /// Current version of the layout.
   static int get version => migrations.length;
 
-  static const migrations = <List<String>>[_version1];
+  static const migrations = <List<String>>[_version1, _version2];
 
   static const _version1 = [
     // Learning progress of cards that left the "new" state. Times and
@@ -106,5 +106,23 @@ abstract final class UserSchema {
       at_us INTEGER NOT NULL,
       comment TEXT
     )''',
+  ];
+
+  /// Form cards (ADR 0004): their progress, and the form in the log. Rows
+  /// of word cards stay as they are; their `form` is NULL.
+  static const _version2 = [
+    '''
+    CREATE TABLE form_progress (
+      word_id TEXT NOT NULL,
+      form TEXT NOT NULL,
+      state TEXT NOT NULL,
+      review_number INTEGER NOT NULL,
+      ease REAL NOT NULL,
+      interval_us INTEGER,
+      due_at_us INTEGER,
+      last_answered_at_us INTEGER,
+      PRIMARY KEY (word_id, form)
+    )''',
+    'ALTER TABLE answer_log ADD COLUMN form TEXT',
   ];
 }

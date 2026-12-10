@@ -60,10 +60,15 @@ class AppSettings {
     this.notificationsAsked = false,
     this.gestureHintShown = false,
     this.answerMode = AnswerMode.reveal,
+    this.formDrills = false,
+    this.newFormsPerDay = defaultNewFormsPerDay,
   });
 
   /// Categories ticked on onboarding.
   static const defaultCategoryIds = {'first-words', 'greetings'};
+
+  /// «Новых форм в день» (ADR 0004, decision 3).
+  static const defaultNewFormsPerDay = 5;
 
   final ScriptMode script;
   final bool showStress;
@@ -119,6 +124,13 @@ class AppSettings {
   /// [AnswerMode.reveal] leaves the card closed with «Показать ответ».
   final AnswerMode answerMode;
 
+  /// «Тренировка форм» (ADR 0004, decision 5): form cards come in sessions.
+  /// Turning it off keeps their progress.
+  final bool formDrills;
+
+  /// New form cards a day at most.
+  final int newFormsPerDay;
+
   Duration get masteryThreshold => Duration(days: masteryThresholdDays);
 
   AppSettings copyWith({
@@ -143,6 +155,8 @@ class AppSettings {
     bool? notificationsAsked,
     bool? gestureHintShown,
     AnswerMode? answerMode,
+    bool? formDrills,
+    int? newFormsPerDay,
     bool clearVoiceName = false,
     bool clearSpeechEngine = false,
   }) {
@@ -170,6 +184,8 @@ class AppSettings {
       notificationsAsked: notificationsAsked ?? this.notificationsAsked,
       gestureHintShown: gestureHintShown ?? this.gestureHintShown,
       answerMode: answerMode ?? this.answerMode,
+      formDrills: formDrills ?? this.formDrills,
+      newFormsPerDay: newFormsPerDay ?? this.newFormsPerDay,
     );
   }
 }

@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:rec_po_rec/data/dictionary/dictionary_data.dart';
 import 'package:rec_po_rec/data/dictionary/dictionary_json.dart';
 import 'package:rec_po_rec/data/sqlite/word_rows.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// The dictionary database `dictionary.db`: a copy of the shipped dictionary
@@ -16,15 +18,23 @@ import 'package:sqflite/sqflite.dart';
 ///   gender, aspect, aspect_pair_id, first_person, stress_index, forms,
 ///   examples, image, is_false_friend, is_translation_unverified)` — forms
 ///   and examples as JSON;
-/// - `word_categories (word_id, category_id, position)`.
+/// - `word_categories (word_id, category_id, position)`;
+/// - `form_sentences (word_id, position, sentence)` — sentences for the form
+///   drills (ADR 0004), each as JSON in the dictionary file format.
 abstract final class DictionaryDatabase {
   static const fileName = 'dictionary.db';
 
   /// Layout of the tables. Raising it drops and recreates them, which also
   /// forces a rebuild from the file.
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
 
-  static const _tables = ['word_categories', 'words', 'categories', 'meta'];
+  static const _tables = [
+    'form_sentences',
+    'word_categories',
+    'words',
+    'categories',
+    'meta',
+  ];
 
   static const _createStatements = [
     'CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)',
@@ -61,6 +71,13 @@ abstract final class DictionaryDatabase {
       PRIMARY KEY (word_id, category_id)
     )''',
     'CREATE INDEX word_categories_category ON word_categories (category_id)',
+    '''
+    CREATE TABLE form_sentences (
+      word_id TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      sentence TEXT NOT NULL,
+      PRIMARY KEY (word_id, position)
+    )''',
   ];
 
   /// Opens the database at [path] and brings it in line with the dictionary
@@ -138,7 +155,24 @@ abstract final class DictionaryDatabase {
         });
       }
     }
+    _insertFormSentences(batch, data.formSentences);
     batch.insert('meta', {'key': 'version', 'value': '${data.version}'});
+  }
+
+  static void _insertFormSentences(
+    Batch batch,
+    Map<String, List<FormSentence>> sentences,
+  ) {
+    for (final MapEntry(key: wordId, value: list) in sentences.entries) {
+      final json = DictionaryJson.formSentencesToJson(list);
+      for (final (position, sentence) in json.indexed) {
+        batch.insert('form_sentences', {
+          'word_id': wordId,
+          'position': position,
+          'sentence': jsonEncode(sentence),
+        });
+      }
+    }
   }
 
   static Future<void> _create(Database database) async {

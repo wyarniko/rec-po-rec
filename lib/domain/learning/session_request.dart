@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:rec_po_rec/domain/learning/form_deck.dart';
 import 'package:rec_po_rec/domain/learning/session_config.dart';
 import 'package:rec_po_rec/domain/learning/session_mode.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
@@ -17,6 +18,7 @@ class SessionRequest {
     this.dueCards = const [],
     this.words = const {},
     this.progress = const {},
+    this.forms = const FormDeck(),
     this.random,
     this.config = const SessionConfig(),
   });
@@ -39,9 +41,15 @@ class SessionRequest {
   /// earlier sessions. Cards of words missing here are left out.
   final Map<String, Word> words;
 
-  /// Current progress of all cards; a missing card is new. Cards still
+  /// Current progress of the word cards; a missing card is new. Cards still
   /// learning are learned first in the «Новые слова» tab.
   final Map<CardKey, CardProgress> progress;
+
+  /// Form cards (ADR 0004): [FormDeck.toLearn] are learned in «Новые
+  /// слова» after the words still learning, without selection;
+  /// [FormDeck.due] join [dueCards] by due time. Left out like [dueCards]
+  /// and [newCandidates] by the mode.
+  final FormDeck forms;
 
   /// Draws the language of each word on selection when it is «случайно».
   final Random? random;

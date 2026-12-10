@@ -1,4 +1,8 @@
 import 'package:rec_po_rec/domain/model/card_progress.dart';
+import 'package:rec_po_rec/domain/model/form_card.dart';
+import 'package:rec_po_rec/domain/model/form_cell.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
+import 'package:rec_po_rec/domain/model/form_table.dart';
 import 'package:rec_po_rec/domain/model/grammar.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -143,3 +147,60 @@ CardProgress reviewingCard(
     lastAnsweredAt: dueAt.subtract(interval),
   );
 }
+
+/// A verb with the forms quoted in ADR 0004; other cells are made up.
+const biti = Word(
+  id: 'biti',
+  serbian: 'biti',
+  translation: 'быть',
+  frequencyRank: 9,
+  partOfSpeech: PartOfSpeech.verb,
+  categoryIds: ['basic-verbs'],
+  forms: [
+    FormTable(
+      title: 'Настоящее время',
+      columns: ['ед. ч.', 'мн. ч.'],
+      rows: [
+        FormRow(label: '1-е лицо', values: ['jesam, sam', 'smo']),
+        FormRow(label: '2-е лицо', values: ['si', 'abc']),
+        FormRow(label: '3-е лицо', values: ['je', 'abd']),
+      ],
+    ),
+  ],
+);
+
+/// A sentence for [form] of [biti] in [cells] of its table.
+FormSentence bitiSentence(
+  String form,
+  List<(int, int)> cells, {
+  String? serbian,
+  String russian = 'перевод',
+}) => FormSentence(
+  form: form,
+  cells: [
+    for (final (row, column) in cells)
+      FormCell(table: 0, row: row, column: column),
+  ],
+  serbian: serbian ?? 'Gladan $form.',
+  russian: russian,
+);
+
+/// The form cards of [biti] in table order: sam, smo, si, je.
+List<FormCard> bitiForms() => FormCard.allOf(biti, [
+  bitiSentence('je', [(2, 0)]),
+  bitiSentence('sam', [(0, 0)], russian: 'Я голоден.'),
+  bitiSentence('smo', [(0, 1)]),
+  bitiSentence('si', [(1, 0)]),
+]);
+
+/// A card of [wordId] in [direction] on review with [interval].
+CardProgress heldCard(
+  String wordId,
+  Direction direction, {
+  Duration interval = const Duration(days: 5),
+}) => reviewingCard(
+  CardKey(wordId, direction),
+  dueAt: t0.add(interval),
+  reviewNumber: 4,
+  interval: interval,
+);

@@ -29,6 +29,7 @@ void main() {
     );
     expect(tables.map((row) => row['name']), {
       'card_progress',
+      'form_progress',
       'answer_log',
       'settings',
       'custom_words',
@@ -39,6 +40,45 @@ void main() {
       'hidden_words',
       'error_reports',
     });
+  });
+
+  test('the form migration keeps the progress of words', () async {
+    final old = await databases.openUser(
+      migrations: UserSchema.migrations.take(1).toList(),
+    );
+    final card = {
+      'word_id': 'voda',
+      'direction': 'production',
+      'state': 'reviewing',
+      'review_number': 2,
+      'ease': 2.5,
+      'interval_us': 10,
+      'due_at_us': 20,
+      'last_answered_at_us': 5,
+    };
+    final entry = {
+      'id': 1,
+      'at_us': 5,
+      'word_id': 'voda',
+      'direction': 'production',
+      'phase': 'review',
+      'knew': 1,
+      'interval_before_us': null,
+      'interval_after_us': 10,
+      'state_before': 'reviewing',
+      'state_after': 'reviewing',
+    };
+    await old.insert('card_progress', card);
+    await old.insert('answer_log', entry);
+    await databases.close(old);
+
+    final database = await databases.openUser();
+
+    expect(await database.query('card_progress'), [card]);
+    expect(await database.query('answer_log'), [
+      {...entry, 'form': null},
+    ]);
+    expect(await database.query('form_progress'), isEmpty);
   });
 
   test('the answer log is indexed by time', () async {

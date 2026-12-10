@@ -17,6 +17,7 @@ class SchedulerConfig {
     this.masteryThreshold = const Duration(days: defaultMasteryDays),
     this.thresholdSnap = 0.08,
     this.secondDirectionReviewNumber = 3,
+    this.formsUnlockInterval = const Duration(days: 5),
   });
 
   /// The configuration for the mastery threshold chosen in [settings].
@@ -63,6 +64,10 @@ class SchedulerConfig {
   /// already memorized word; its interval is the fixed one of that review
   /// (1 day by default).
   final int secondDirectionReviewNumber;
+
+  /// The forms of a word open once its interval reaches this in every
+  /// enabled direction (ADR 0004, decision 4).
+  final Duration formsUnlockInterval;
 
   /// Fixed interval before review [reviewNumber], or `null` when the
   /// interval is computed from the ease factor.

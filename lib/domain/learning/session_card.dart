@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
+import 'package:rec_po_rec/domain/model/form_card.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 
@@ -12,6 +13,7 @@ class SessionCard {
     required this.phase,
     this.reviewNumber = 0,
     this.requiresRevealBeforeKnown = false,
+    this.form,
   });
 
   final Word word;
@@ -30,12 +32,16 @@ class SessionCard {
   /// translation was revealed, so the screen ignores that swipe until then.
   final bool requiresRevealBeforeKnown;
 
+  /// The form drilled by a form card; `null` for a word card. Its [word] is
+  /// the word of the form, its [direction] [Direction.production].
+  final FormCard? form;
+
   /// The card in learning and review. On selection the answer applies to
   /// the whole word, and this is only the side shown.
-  CardKey get key => CardKey(word.id, direction);
+  CardKey get key => form?.key ?? CardKey(word.id, direction);
 
-  (Word, Direction, LearningPhase, int, bool) get _fields =>
-      (word, direction, phase, reviewNumber, requiresRevealBeforeKnown);
+  (Word, Direction, LearningPhase, int, bool, FormCard?) get _fields =>
+      (word, direction, phase, reviewNumber, requiresRevealBeforeKnown, form);
 
   @override
   bool operator ==(Object other) =>
@@ -46,6 +52,6 @@ class SessionCard {
 
   @override
   String toString() =>
-      'SessionCard(${word.id}, ${direction.name}, ${phase.name}, '
-      '#$reviewNumber)';
+      'SessionCard(${form == null ? word.id : form.toString()}, '
+      '${direction.name}, ${phase.name}, #$reviewNumber)';
 }

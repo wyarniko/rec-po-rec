@@ -13,7 +13,8 @@ import 'package:rec_po_rec/domain/model/word.dart';
 /// Used by `SessionEngine`; every transition returns a new tab.
 ///
 /// - Words already learning before the session (for example after «начать
-///   учить» in the word list) fill a portion first, without selection.
+///   учить» in the word list) fill a portion first, without selection; so
+///   do the form cards of a word (ADR 0004), one entry per word.
 /// - A portion is complete at [SessionConfig.portionSize] words, or earlier
 ///   when new words run out. It grows past the size only to take the other
 ///   verb of an aspect pair: candidates keep aspect pairs side by side.
@@ -175,11 +176,14 @@ class NewWordsTab {
     ];
   }
 
-  static List<CardKey> _byDirection(List<CardKey> cards) => [...cards]
-    ..sort(
-      (first, second) =>
-          first.direction.index.compareTo(second.direction.index),
-    );
+  /// Word cards by direction; form cards keep their table order.
+  static List<CardKey> _byDirection(List<CardKey> cards) =>
+      cards.any((card) => card.isForm)
+      ? cards
+      : ([...cards]..sort(
+          (first, second) =>
+              first.direction.index.compareTo(second.direction.index),
+        ));
 
   static List<Word> _pairsSideBySide(List<Word> words) {
     final byId = {for (final word in words) word.id: word};

@@ -455,6 +455,7 @@ class SessionController extends ChangeNotifier {
         dueCards: store.dueCards(),
         words: {for (final word in store.catalog.words) word.id: word},
         progress: store.progress,
+        forms: store.formDeck(),
         config: SessionConfig(portionSize: store.dailyProgress().portionSize),
         random: random,
       ),

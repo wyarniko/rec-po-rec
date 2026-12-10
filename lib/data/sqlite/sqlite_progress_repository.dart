@@ -5,15 +5,16 @@ import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/repository/progress_repository.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// [ProgressRepository] over the `card_progress` and `answer_log` tables of
-/// the user database.
+/// [ProgressRepository] over the `card_progress`, `form_progress` and
+/// `answer_log` tables of the user database. Log rows of form cards carry
+/// the form; those of word cards have none.
 ///
 /// - [save] of a card in the "new" state deletes its row: a missing card is
 ///   new.
 /// - [remove] deletes the cards and their log entries at or after
 ///   `logSince`, or all their log entries when it is `null`.
 /// - [resetWords] keeps the log: answers already given still count in the
-///   statistics and the streak.
+///   statistics and the streak. It keeps the progress of form cards too.
 class SqliteProgressRepository implements ProgressRepository {
   const new(this._database);
 
@@ -21,9 +22,14 @@ class SqliteProgressRepository implements ProgressRepository {
 
   @override
   Future<Map<CardKey, CardProgress>> allProgress() async {
-    final rows = await _database.query('card_progress');
+    final (words, forms) = await (
+      _database.query('card_progress'),
+      _database.query('form_progress'),
+    ).wait;
 
-    return {for (final card in rows.map(_progress)) card.key: card};
+    return {
+      for (final card in [...words, ...forms].map(_progress)) card.key: card,
+    };
   }
 
   @override
@@ -56,6 +62,13 @@ class SqliteProgressRepository implements ProgressRepository {
   });
 
   @override
+  Future<void> resetAll() => _inBatch((batch) {
+    batch
+      ..delete('card_progress')
+      ..delete('form_progress');
+  });
+
+  @override
   Future<List<AnswerLogEntry>> logSince(DateTime from) async {
     final rows = await _database.query(
       'answer_log',
@@ -80,7 +93,7 @@ class SqliteProgressRepository implements ProgressRepository {
       _deleteCard(batch, card.key);
     } else {
       batch.insert(
-        'card_progress',
+        _table(card.key),
         _progressRow(card),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
@@ -88,32 +101,49 @@ class SqliteProgressRepository implements ProgressRepository {
   }
 
   static void _deleteCard(Batch batch, CardKey key) => batch.delete(
-    'card_progress',
-    where: 'word_id = ? AND direction = ?',
-    whereArgs: [key.wordId, key.direction.name],
+    _table(key),
+    where: '${_cardColumn(key)} = ? AND word_id = ?',
+    whereArgs: [_cardValue(key), key.wordId],
   );
 
-  static void _deleteLog(Batch batch, CardKey key, DateTime? since) =>
-      batch.delete(
-        'answer_log',
-        where: since == null
-            ? 'word_id = ? AND direction = ?'
-            : 'word_id = ? AND direction = ? AND at_us >= ?',
-        whereArgs: [
-          key.wordId,
-          key.direction.name,
-          if (since != null) SqlValues.time(since),
-        ],
-      );
+  static void _deleteLog(Batch batch, CardKey key, DateTime? since) {
+    final card = key.isForm ? 'form = ?' : 'form IS NULL AND direction = ?';
+    batch.delete(
+      'answer_log',
+      where: since == null
+          ? 'word_id = ? AND $card'
+          : 'word_id = ? AND $card AND at_us >= ?',
+      whereArgs: [
+        key.wordId,
+        _cardValue(key),
+        if (since != null) SqlValues.time(since),
+      ],
+    );
+  }
 
-  static CardKey _key(Map<String, Object?> row) => CardKey(
-    row['word_id']! as String,
-    Direction.values.byName(row['direction']! as String),
-  );
+  static String _table(CardKey key) =>
+      key.isForm ? 'form_progress' : 'card_progress';
+
+  /// The column that tells the cards of one word apart.
+  static String _cardColumn(CardKey key) => key.isForm ? 'form' : 'direction';
+
+  static String _cardValue(CardKey key) => key.form ?? key.direction.name;
+
+  /// A row of `card_progress`, `form_progress` or `answer_log`: a log row
+  /// of a word card has a NULL form, a progress row of a form card no
+  /// direction.
+  static CardKey _key(Map<String, Object?> row) {
+    final wordId = row['word_id']! as String;
+    final form = row['form'] as String?;
+
+    return form == null
+        ? CardKey(wordId, Direction.values.byName(row['direction']! as String))
+        : CardKey.form(wordId, form);
+  }
 
   static Map<String, Object?> _progressRow(CardProgress card) => {
     'word_id': card.key.wordId,
-    'direction': card.key.direction.name,
+    _cardColumn(card.key): _cardValue(card.key),
     'state': card.state.name,
     'review_number': card.reviewNumber,
     'ease': card.ease,
@@ -136,6 +166,7 @@ class SqliteProgressRepository implements ProgressRepository {
     'at_us': SqlValues.time(entry.at),
     'word_id': entry.card.wordId,
     'direction': entry.card.direction.name,
+    'form': entry.card.form,
     'phase': entry.phase.name,
     'knew': SqlValues.flag(value: entry.knew),
     'interval_before_us': SqlValues.duration(entry.intervalBefore),

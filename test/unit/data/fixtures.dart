@@ -3,6 +3,8 @@ import 'package:rec_po_rec/data/dictionary/dictionary_data.dart';
 import 'package:rec_po_rec/data/dictionary/dictionary_json.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/example.dart';
+import 'package:rec_po_rec/domain/model/form_cell.dart';
+import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/domain/model/form_table.dart';
 import 'package:rec_po_rec/domain/model/grammar.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
@@ -101,6 +103,25 @@ const sampleDictionary = DictionaryData(
   words: [voda, pisati, napisati, ponos, dobarDan],
   sources: {
     'voda': {'translation': 'source A'},
+  },
+  formSentences: {
+    'voda': [
+      FormSentence(
+        form: 'xyz',
+        cells: [FormCell(table: 0, row: 1, column: 1)],
+        serbian: 'Abc xyz.',
+        russian: 'Абв вод.',
+      ),
+      FormSentence(
+        form: 'abc',
+        cells: [
+          FormCell(table: 0, row: 0, column: 1),
+          FormCell(table: 0, row: 1, column: 1),
+        ],
+        serbian: 'Abc abc!',
+        russian: 'Абв воды!',
+      ),
+    ],
   },
 );
 
