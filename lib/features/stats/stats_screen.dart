@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/features/home/review_outlook.dart';
 import 'package:rec_po_rec/features/shell/screen_title.dart';
@@ -23,7 +24,6 @@ class StatsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AppStoreScope.of(context);
     final now = store.now();
-    final forms = store.formCounts();
     final forecast = wordForecast(
       ReviewOutlook.scheduledCards(store),
       now: now,
@@ -44,12 +44,19 @@ class StatsScreen extends StatelessWidget {
               WordStatesCard(counts: WordStateCounts.fromStore(store)),
               ForecastCard(forecast: forecast, now: now),
               GoalSummaryCard(progress: store.dailyProgress()),
-              if (store.settings.formDrills)
-                FormsCard(reviewing: forms.reviewing, dueToday: forms.dueToday),
+              ?_formsCard(store),
             ],
           ),
         ),
       ],
     );
+  }
+
+  /// The forms in review and due today, while the form drills are on.
+  static FormsCard? _formsCard(AppStore store) {
+    if (!store.settings.formDrills) return null;
+    final forms = store.formCounts();
+
+    return FormsCard(reviewing: forms.reviewing, dueToday: forms.dueToday);
   }
 }

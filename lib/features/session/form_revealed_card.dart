@@ -35,7 +35,6 @@ class FormRevealedCard extends StatelessWidget {
     final sentence = card.formSentence;
     if (form == null || sentence == null) return const SizedBox.shrink();
     final script = AppStoreScope.read(context).settings.script;
-    final theme = Theme.of(context);
 
     return CardScrollBody(
       alignment: MainAxisAlignment.start,
@@ -49,13 +48,7 @@ class FormRevealedCard extends StatelessWidget {
             script: script,
           ),
         FormSentenceText(sentence: sentence, script: script),
-        Text(
-          sentence.russian,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
+        _Translation(sentence: sentence),
         _Explanation(
           explanation: FormExplanation.of(form, sentence),
           word: card.word,
@@ -99,6 +92,26 @@ class _TopRow extends StatelessWidget {
   }
 }
 
+/// The Russian translation of the sentence.
+class _Translation extends StatelessWidget {
+  const new({required this.sentence});
+
+  final FormSentence sentence;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Text(
+      sentence.russian,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodyLarge?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
 /// «sam — настоящее время, 1-е лицо, ед. ч. от biti» and «Также: jesam».
 class _Explanation extends StatelessWidget {
   const new({
@@ -116,19 +129,13 @@ class _Explanation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final serbian = TextStyle(
-      fontFamily: AppTheme.serbianFontFamily,
-      fontWeight: FontWeight.w700,
-      color: scheme.onSurface,
-    );
     final variants = [
       for (final variant in explanation.variants) inScript(variant, script),
     ];
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
+        color: theme.colorScheme.surfaceContainerHigh,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
       ),
       child: Padding(
@@ -137,33 +144,54 @@ class _Explanation extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 4,
           children: [
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: inScript(explanation.form, script),
-                    style: serbian,
-                  ),
-                  TextSpan(text: ' — ${explanation.cellsText} от '),
-                  TextSpan(
-                    text: inScript(word.serbian, script),
-                    style: serbian,
-                  ),
-                ],
-              ),
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: scheme.onSurface,
-              ),
-            ),
+            _CellLine(explanation: explanation, word: word, script: script),
             if (variants.isNotEmpty)
               Text(
                 'Также: ${variants.join(', ')}',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// «sam — настоящее время, 1-е лицо, ед. ч. от biti».
+class _CellLine extends StatelessWidget {
+  const new({
+    required this.explanation,
+    required this.word,
+    required this.script,
+  });
+
+  final FormExplanation explanation;
+
+  final Word word;
+
+  final ScriptMode script;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final serbian = TextStyle(
+      fontFamily: AppTheme.serbianFontFamily,
+      fontWeight: FontWeight.w700,
+      color: theme.colorScheme.onSurface,
+    );
+
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: inScript(explanation.form, script), style: serbian),
+          TextSpan(text: ' — ${explanation.cellsText} от '),
+          TextSpan(text: inScript(word.serbian, script), style: serbian),
+        ],
+      ),
+      style: theme.textTheme.bodyLarge?.copyWith(
+        color: theme.colorScheme.onSurface,
       ),
     );
   }

@@ -40,31 +40,34 @@ class FormSentenceText extends StatelessWidget {
       color: scheme.onSurface,
     );
     final parts = sentence.gap;
-    if (parts == null) {
-      return Text(
-        inScript(sentence.serbian, script),
-        textAlign: TextAlign.center,
-        style: style,
-      );
-    }
-    final marked = TextStyle(
-      color: scheme.primary,
-      fontWeight: FontWeight.w700,
-    );
 
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: inScript(parts.before, script)),
-          if (gap)
-            TextSpan(text: gapText, style: marked, semanticsLabel: gapLabel)
-          else
-            TextSpan(text: inScript(parts.form, script), style: marked),
-          TextSpan(text: inScript(parts.after, script)),
-        ],
-      ),
-      textAlign: TextAlign.center,
-      style: style,
-    );
+    return parts == null
+        ? Text(
+            inScript(sentence.serbian, script),
+            textAlign: TextAlign.center,
+            style: style,
+          )
+        : Text.rich(
+            TextSpan(children: _spans(parts, scheme.primary)),
+            textAlign: TextAlign.center,
+            style: style,
+          );
+  }
+
+  /// The sentence around the gap, with the gap or the form in [marked].
+  List<TextSpan> _spans(
+    ({String before, String form, String after}) parts,
+    Color marked,
+  ) {
+    final style = TextStyle(color: marked, fontWeight: FontWeight.w700);
+
+    return [
+      TextSpan(text: inScript(parts.before, script)),
+      if (gap)
+        TextSpan(text: gapText, style: style, semanticsLabel: gapLabel)
+      else
+        TextSpan(text: inScript(parts.form, script), style: style),
+      TextSpan(text: inScript(parts.after, script)),
+    ];
   }
 }
