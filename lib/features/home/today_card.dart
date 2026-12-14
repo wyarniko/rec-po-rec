@@ -20,7 +20,6 @@ class TodayCard extends StatelessWidget {
     // Text buttons reach into the side padding, so their labels line up
     // with the text above.
     return Panel(
-      bordered: true,
       padding: const EdgeInsets.fromLTRB(12, 18, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

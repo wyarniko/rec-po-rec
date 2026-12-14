@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
 
 /// One option of a single choice on onboarding: a white card with a radio
@@ -30,17 +29,12 @@ class ChoiceCard<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final side = selected
-        ? BorderSide(color: scheme.primary, width: 2)
-        : BorderSide(color: AppPalette.of(context).outline);
+    final side = selected ? BorderSide(color: scheme.primary, width: 2) : null;
 
     return Material(
-      color: scheme.surfaceContainerLowest,
+      color: Panel.colorOf(context),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: Panel.borderRadius,
-        side: side,
-      ),
+      shape: Panel.shapeOf(context, side: side),
       child: InkWell(
         onTap: _select,
         child: Padding(

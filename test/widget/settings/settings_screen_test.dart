@@ -216,7 +216,7 @@ void main() {
     expect(find.text('СПРАВКА'), findsOneWidget);
     await _tapVisible(tester, find.text('Как это работает'));
     expect(find.byType(HowItWorksScreen), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Назад'));
     await tester.pumpAndSettle();
 
     await _tapVisible(tester, find.text('Как читать'));

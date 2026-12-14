@@ -87,6 +87,7 @@ A change is not done until `make check` passes. Report failures with their outpu
 
 - Keep files named after their first class (`prefer-match-file-name`).
 - No hardcoded colors in widgets; extend the theme instead.
+- Surfaces follow ADR 0005 (Liquid Glass): glass (`GlassSurface`, `GlassIconButton`) only for controls that float above content, never glass on glass; content sits on `Panel` or `CardSurface`. Blur only where content moves under the glass.
 - Do not edit generated files by hand.
 - Serbian text is never invented by an agent: it comes from the dictionary sources described in ADR 0001.
 

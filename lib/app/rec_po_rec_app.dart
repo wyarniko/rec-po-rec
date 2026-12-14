@@ -28,6 +28,9 @@ class RecPoRecApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           debugShowCheckedModeBanner: false,
+          // Glass on one screen shares one read of the backdrop.
+          builder: (context, child) =>
+              BackdropGroup(child: child ?? const SizedBox.shrink()),
           // The interface is Russian only (docs/product/overview.md).
           locale: const Locale('ru'),
           supportedLocales: const [Locale('ru')],

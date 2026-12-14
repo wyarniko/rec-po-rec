@@ -81,7 +81,8 @@ class _Buttons extends StatelessWidget {
           ),
           FilledButton.tonalIcon(
             onPressed: owner.onMore,
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 56)),
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 56))
+                .merge(AppTheme.tonal(context)),
             icon: const Icon(Icons.add),
             label: const Text('Ещё 5 новых слов'),
           ),

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/glass_surface.dart';
 import 'package:rec_po_rec/domain/script/search_matcher.dart';
 import 'package:rec_po_rec/domain/script/transliterator.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_search_bar.dart';
 import 'package:rec_po_rec/features/dictionary/russian_plural.dart';
-import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 import 'package:rec_po_rec/features/dictionary/search_result_tile.dart';
 import 'package:rec_po_rec/features/dictionary/section_label.dart';
 
@@ -62,15 +62,21 @@ class _QueryField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppPalette.of(context).surface2,
-      shape: const StadiumBorder(),
+    // A control, so glass; the back button inside is plain, never glass
+    // on glass.
+    return GlassSurface(
+      blur: false,
+      elevated: false,
       child: SizedBox(
         height: 56,
         child: Row(
           children: [
             const SizedBox(width: 4),
-            const ScreenBackButton(),
+            IconButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back),
+              tooltip: 'Назад',
+            ),
             Expanded(child: _QueryInput(controller: controller)),
             ListenableBuilder(
               listenable: controller,

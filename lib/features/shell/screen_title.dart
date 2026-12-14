@@ -7,7 +7,7 @@ class ScreenTitle extends StatelessWidget {
   const new(this.title, {this.trailing, super.key});
 
   /// Height of the heading bar, the same on every tab.
-  static const double height = 64;
+  static const double height = 72;
 
   final String title;
 
@@ -32,7 +32,9 @@ class ScreenTitle extends StatelessWidget {
                 header: true,
                 child: Text(
                   title,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineMedium,
                 ),
               ),
             ),

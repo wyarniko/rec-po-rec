@@ -76,7 +76,6 @@ class _CategoryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Panel(
-      bordered: true,
       padding: EdgeInsets.zero,
       child: Column(
         children: [

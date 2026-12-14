@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/features/shell/panel.dart';
 
-/// A section of the design: a white surface with corners of 20 that clips
-/// the ripple of [onTap].
+/// A section of the dictionary: a [Panel] surface that clips the ripple of
+/// [onTap].
 class RoundedPanel extends StatelessWidget {
   const new({
     required this.child,
@@ -11,14 +12,12 @@ class RoundedPanel extends StatelessWidget {
     super.key,
   });
 
-  static const borderRadius = BorderRadius.all(Radius.circular(20));
-
   final Widget child;
 
   /// Makes the whole panel a button.
   final VoidCallback? onTap;
 
-  /// The surface; white (`surfaceContainerLowest`) when `null`.
+  /// The surface; the frosted panel surface when `null`.
   final Color? color;
 
   final EdgeInsetsGeometry padding;
@@ -29,8 +28,8 @@ class RoundedPanel extends StatelessWidget {
     final tap = onTap;
 
     return Material(
-      color: color ?? Theme.of(context).colorScheme.surfaceContainerLowest,
-      borderRadius: borderRadius,
+      color: color ?? Panel.colorOf(context),
+      shape: Panel.shapeOf(context),
       clipBehavior: Clip.antiAlias,
       child: tap == null ? content : InkWell(onTap: tap, child: content),
     );

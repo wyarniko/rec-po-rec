@@ -7,7 +7,7 @@ import 'pump_themed.dart';
 
 void main() {
   group('CardSurface', () {
-    testWidgets('is a white card with rounded corners', (tester) async {
+    testWidgets('is a white card with continuous corners', (tester) async {
       await pumpThemed(tester, const CardSurface(child: Text('voda')));
 
       final material = tester.widget<Material>(
@@ -16,7 +16,7 @@ void main() {
             .first,
       );
       expect(material.color, AppTheme.light.colorScheme.surfaceContainerLowest);
-      expect(material.borderRadius, CardSurface.borderRadius);
+      expect(material.shape, CardSurface.shape);
     });
   });
 }

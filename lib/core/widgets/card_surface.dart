@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 
-/// White card with a soft shadow: the base of the session card and the word
-/// card.
+/// The card: an opaque white sheet with continuous corners and a soft,
+/// plum-tinted shadow. The base of the session card and the word card.
+///
+/// The card is content, so it is never glass (ADR 0005): it stays solid for
+/// reading and cheap to move under the finger.
 ///
 /// The surface is a [Material], so ink splashes of buttons inside it stay
 /// visible.
@@ -14,9 +17,12 @@ class CardSurface extends StatelessWidget {
   });
 
   /// Corner radius of a card in the design.
-  static const double radius = 28;
+  static const double radius = 32;
 
   static const borderRadius = BorderRadius.all(Radius.circular(radius));
+
+  /// Shape of the card: a superellipse, like the corners of the screen.
+  static const shape = RoundedSuperellipseBorder(borderRadius: borderRadius);
 
   final Widget child;
 
@@ -30,14 +36,14 @@ class CardSurface extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppPalette.of(context).cardShadow,
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            blurRadius: 32,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
       child: Material(
         color: Theme.of(context).colorScheme.surfaceContainerLowest,
-        borderRadius: borderRadius,
+        shape: shape,
         child: Padding(padding: padding, child: child),
       ),
     );

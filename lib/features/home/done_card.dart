@@ -26,7 +26,6 @@ class DoneCard extends StatelessWidget {
     final reached = plan.progress.targetReached;
 
     return Panel(
-      bordered: true,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,12 +162,14 @@ class _Action extends StatelessWidget {
     if (extra == 0) {
       return FilledButton.tonal(
         onPressed: onChooseCategories,
+        style: AppTheme.tonal(context),
         child: const Text('Выбрать категории'),
       );
     }
 
     return FilledButton.tonalIcon(
       onPressed: () => _more(context),
+      style: AppTheme.tonal(context),
       icon: const Icon(Icons.add),
       label: Text(
         'Ещё ${countText(extra, 'новое слово', 'новых слова', 'новых слов')}',

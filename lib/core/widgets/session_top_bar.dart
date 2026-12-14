@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/glass_icon_button.dart';
+import 'package:rec_po_rec/core/widgets/glass_lens_row.dart';
+import 'package:rec_po_rec/core/widgets/glass_surface.dart';
 import 'package:rec_po_rec/domain/learning/session_tab.dart';
 
 /// Top row of the session screen: close, the heading, and undo of the last
-/// grade.
+/// grade, as glass floating over the backdrop (ADR 0005). Only the still
+/// backdrop is behind it, so the glass is not blurred: the frame budget of
+/// the screen belongs to the card under the finger.
 ///
 /// The heading is two tabs «Повторение» and «Новые» only when both parts
 /// of the session have cards; the tab not on screen shows how many. With
@@ -45,12 +49,13 @@ class SessionTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      spacing: 4,
+      spacing: 8,
       children: [
-        IconButton(
+        GlassIconButton(
           onPressed: onClose,
-          icon: const Icon(Icons.close),
+          icon: Icons.close,
           tooltip: 'Закончить занятие',
+          blur: false,
         ),
         Expanded(
           child: showsTabs
@@ -64,10 +69,11 @@ class SessionTopBar extends StatelessWidget {
                 )
               : _Title(title),
         ),
-        IconButton(
+        GlassIconButton(
           onPressed: onUndo,
-          icon: const Icon(Icons.undo),
+          icon: Icons.undo,
           tooltip: 'Отменить последнюю оценку',
+          blur: false,
         ),
       ],
     );
@@ -104,8 +110,6 @@ class _Tabs extends StatelessWidget {
     required this.onSelected,
   });
 
-  static const _radius = BorderRadius.all(Radius.circular(999));
-
   final SessionTab tab;
 
   /// Labels of the review tab and the new words tab.
@@ -117,25 +121,21 @@ class _Tabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final select = onSelected;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).surface2,
-        borderRadius: _radius,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: Row(
+    return GlassSurface(
+      blur: false,
+      child: SizedBox(
+        height: GlassIconButton.size,
+        child: GlassLensRow(
+          selected: tab == SessionTab.review ? 0 : 1,
           children: [
             for (final (value, label) in [
               (SessionTab.review, labels.$1),
               (SessionTab.newWords, labels.$2),
             ])
-              Expanded(
-                child: _Tab(
-                  label: label,
-                  selected: value == tab,
-                  onTap: select == null ? null : () => select(value),
-                ),
+              _Tab(
+                label: label,
+                selected: value == tab,
+                onTap: select == null ? null : () => select(value),
               ),
           ],
         ),
@@ -156,28 +156,17 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // An unselected tab takes the color of the segment behind it.
-    final background = selected
-        ? scheme.surfaceContainerLowest
-        : AppPalette.of(context).surface2;
 
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        color: background,
-        borderRadius: _Tabs._radius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: _Tabs._radius,
-          child: SizedBox(
-            height: 44,
-            child: Center(
-              child: _TabLabel(
-                label,
-                color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-              ),
-            ),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Center(
+          child: _TabLabel(
+            label,
+            color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -198,7 +187,7 @@ class _TabLabel extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Text(
           label,
           maxLines: 1,

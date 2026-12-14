@@ -57,7 +57,7 @@ class BrowseStepBar extends StatelessWidget {
                 icon: Icon(last ? Icons.check : Icons.arrow_forward),
                 iconAlignment: IconAlignment.end,
                 label: Text(last ? 'Готово' : 'Дальше'),
-                style: _nextStyle,
+                style: _nextStyle.merge(AppTheme.tonal(context)),
               ),
             ),
           ],

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/icon_well.dart';
 
 /// A line of the home screen: an icon in a tinted square, a title and a
 /// line under it. With [onTap] the whole line is a link with a chevron;
@@ -36,7 +36,7 @@ class HomeRow extends StatelessWidget {
             child: Row(
               spacing: 14,
               children: [
-                _IconBox(icon),
+                IconWell(icon),
                 Expanded(
                   child: _Texts(title: title, subtitle: subtitle),
                 ),
@@ -45,30 +45,6 @@ class HomeRow extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _IconBox extends StatelessWidget {
-  const new(this.icon);
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: 40,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppPalette.of(context).surface2,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-        ),
-        child: Icon(
-          icon,
-          size: 22,
-          color: Theme.of(context).colorScheme.onPrimaryContainer,
         ),
       ),
     );

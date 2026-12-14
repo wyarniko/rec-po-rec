@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/core/theme/app_theme.dart';
 
 /// Wide tonal button that opens a card: an eye, [title] and what opens in
 /// [subtitle] — «Показать перевод · перевод, картинка и примеры».
@@ -28,7 +29,7 @@ class RevealButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton.tonal(
       onPressed: onPressed,
-      style: _style,
+      style: _style.merge(AppTheme.tonal(context)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 12,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/glass_sheen.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
 
 /// The two grade buttons under a [SwipeCard]: one on each side of the
@@ -139,6 +140,8 @@ class _GradeButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         shape: const StadiumBorder(),
         side: _border(context, foreground),
+        // Tinted glass: the meaning's color under a sheen (ADR 0005).
+        backgroundBuilder: GlassSheen.build,
         textStyle: const TextStyle(
           fontFamily: AppTheme.uiFontFamily,
           fontSize: 16,

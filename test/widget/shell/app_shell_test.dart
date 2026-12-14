@@ -8,6 +8,7 @@ import 'package:rec_po_rec/features/dictionary/dictionary_screen.dart';
 import 'package:rec_po_rec/features/home/home_screen.dart';
 import 'package:rec_po_rec/features/onboarding/onboarding_screen.dart';
 import 'package:rec_po_rec/features/settings/settings_screen.dart';
+import 'package:rec_po_rec/features/shell/glass_tab_bar.dart';
 import 'package:rec_po_rec/features/shell/screen_title.dart';
 import 'package:rec_po_rec/features/stats/stats_screen.dart';
 
@@ -29,7 +30,7 @@ void main() {
     await _pumpApp(tester, store);
 
     expect(find.byType(OnboardingScreen), findsNothing);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(GlassTabBar), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     await store.load();
@@ -48,7 +49,7 @@ void main() {
     for (final label in ['Учить', 'Словарь', 'Статистика', 'Настройки']) {
       expect(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(GlassTabBar),
           matching: find.text(label),
         ),
         findsOneWidget,
@@ -84,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(DictionaryScreen), findsOneWidget);
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    final bar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
     expect(bar.selectedIndex, 1);
   });
 
@@ -96,10 +97,7 @@ void main() {
       ('Настройки', 'Настройки'),
     ]) {
       await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(tab),
-        ),
+        find.descendant(of: find.byType(GlassTabBar), matching: find.text(tab)),
       );
       await tester.pumpAndSettle();
       final heading = find.widgetWithText(ScreenTitle, title);

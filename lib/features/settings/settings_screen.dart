@@ -19,7 +19,13 @@ class SettingsScreen extends StatelessWidget {
         const ScreenTitle('Настройки'),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            // Clear of the floating tab bar.
+            padding: EdgeInsets.fromLTRB(
+              20,
+              0,
+              20,
+              8 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: const [
               LearningSettings(),
               GestureSettings(),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/core/widgets/scroll_edge_fade.dart';
 
 /// Page of one onboarding step: an optional [lead], a heading, an
 /// explanation, the step's [children] and the main button at the bottom.
@@ -32,16 +33,21 @@ class OnboardingStepLayout extends StatelessWidget {
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-            children: [
-              if (lead case final lead?) ...[lead, const SizedBox(height: 24)],
-              _Intro(title: title, message: message),
-              for (final child in children) ...[
-                const SizedBox(height: 20),
-                child,
+          child: ScrollEdgeFade(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              children: [
+                if (lead case final lead?) ...[
+                  lead,
+                  const SizedBox(height: 24),
+                ],
+                _Intro(title: title, message: message),
+                for (final child in children) ...[
+                  const SizedBox(height: 20),
+                  child,
+                ],
               ],
-            ],
+            ),
           ),
         ),
         Padding(
