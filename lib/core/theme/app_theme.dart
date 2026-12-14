@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:rec_po_rec/core/theme/backdrop_page_transitions.dart';
+import 'package:rec_po_rec/core/theme/wallpaper_palette.dart';
 import 'package:rec_po_rec/core/widgets/glass_sheen.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 
@@ -11,6 +13,10 @@ import 'package:rec_po_rec/domain/model/learning.dart';
 /// for content and raised glass for the controls that float above it. The
 /// accent is plum (šljiva). Interface text is set in Onest; Serbian words
 /// in Lora.
+///
+/// With «Цвета обоев» (ADR 0005, decision 6) the accent, the selected
+/// spots and the light of the backdrop come from the wallpaper palette of
+/// the phone instead; the colors of grades and word states stay the same.
 abstract final class AppTheme {
   /// Plum accent that the whole color scheme is derived from.
   static const _seed = Color(0xFF6B2D5C);
@@ -21,15 +27,30 @@ abstract final class AppTheme {
   /// Font family of Serbian words on cards.
   static const serbianFontFamily = 'Lora';
 
-  static ThemeData get light => _build(Brightness.light);
+  static ThemeData get light => of(Brightness.light);
 
-  static ThemeData get dark => _build(Brightness.dark);
+  static ThemeData get dark => of(Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  /// The theme of [brightness]; [wallpaper] replaces the plum when given.
+  static ThemeData of(Brightness brightness, {WallpaperPalette? wallpaper}) {
     final isLight = brightness == Brightness.light;
-    final palette = isLight ? AppPalette.light : AppPalette.dark;
-    final glass = isLight ? GlassStyle.light : GlassStyle.dark;
-    final scheme = isLight ? _lightScheme() : _darkScheme();
+    final (scheme, palette, glass) = wallpaper == null
+        ? (
+            isLight ? _lightScheme() : _darkScheme(),
+            isLight ? AppPalette.light : AppPalette.dark,
+            isLight ? GlassStyle.light : GlassStyle.dark,
+          )
+        : WallpaperColors(wallpaper, brightness).tokens;
+
+    return _build(scheme, palette, glass);
+  }
+
+  static ThemeData _build(
+    ColorScheme scheme,
+    AppPalette palette,
+    GlassStyle glass,
+  ) {
+    final isLight = scheme.brightness == Brightness.light;
 
     return ThemeData(
       colorScheme: scheme,
@@ -389,7 +410,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
       Theme.of(context).extension<AppPalette>() ?? light;
 
   @override
-  AppPalette copyWith({Color? know, Color? dontKnow}) {
+  AppPalette copyWith({
+    Color? know,
+    Color? dontKnow,
+    Color? accentFill,
+    Color? onAccentFill,
+  }) {
     return AppPalette(
       know: know ?? this.know,
       knowContainer: knowContainer,
@@ -403,8 +429,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       cardShadow: cardShadow,
       scrim: scrim,
       fill: fill,
-      accentFill: accentFill,
-      onAccentFill: onAccentFill,
+      accentFill: accentFill ?? this.accentFill,
+      onAccentFill: onAccentFill ?? this.onAccentFill,
     );
   }
 
@@ -538,7 +564,13 @@ class GlassStyle extends ThemeExtension<GlassStyle> {
       Theme.of(context).extension<GlassStyle>() ?? light;
 
   @override
-  GlassStyle copyWith({Color? tint, Color? lens}) {
+  GlassStyle copyWith({
+    Color? tint,
+    Color? lens,
+    Color? bar,
+    Color? backdrop,
+    List<Color>? glows,
+  }) {
     return GlassStyle(
       tint: tint ?? this.tint,
       sheen: sheen,
@@ -548,9 +580,9 @@ class GlassStyle extends ThemeExtension<GlassStyle> {
       lens: lens ?? this.lens,
       panel: panel,
       panelRim: panelRim,
-      bar: bar,
-      backdrop: backdrop,
-      glows: glows,
+      bar: bar ?? this.bar,
+      backdrop: backdrop ?? this.backdrop,
+      glows: glows ?? this.glows,
     );
   }
 
@@ -576,6 +608,129 @@ class GlassStyle extends ThemeExtension<GlassStyle> {
       ],
     );
   }
+}
+
+/// Theme colors taken from the wallpaper palette of the phone (Android 12
+/// and newer): «Цвета обоев», ADR 0005, decision 6.
+///
+/// Only the hue changes. Tones follow the plum theme: a pale base, three
+/// soft lights, an accent white text reads on (tone 40, at least 4.5:1).
+class WallpaperColors {
+  const new(this.wallpaper, this.brightness);
+
+  final WallpaperPalette wallpaper;
+
+  final Brightness brightness;
+
+  bool get _isLight => brightness == Brightness.light;
+
+  /// The accent for text and icons.
+  Color get accent => _tone(wallpaper.primary, _isLight ? 40 : 80);
+
+  /// The hues of the palette as the settings show them: accent, tertiary
+  /// and secondary.
+  List<Color> get swatch {
+    final tone = _isLight ? 40 : 80;
+
+    return [
+      _tone(wallpaper.primary, tone),
+      _tone(wallpaper.tertiary, tone),
+      _tone(wallpaper.secondary, tone),
+    ];
+  }
+
+  /// The three lights of the backdrop: accent, tertiary and secondary hue.
+  List<Color> get glows => _isLight
+      ? [
+          _tone(wallpaper.primary, 88),
+          _tone(wallpaper.tertiary, 90),
+          _tone(wallpaper.secondary, 92),
+        ]
+      : [
+          _tone(wallpaper.primary, 20),
+          _tone(wallpaper.tertiary, 18),
+          _tone(wallpaper.secondary, 16),
+        ];
+
+  /// Color scheme, palette and glass of the theme.
+  (ColorScheme, AppPalette, GlassStyle) get tokens => (
+    _scheme(),
+    (_isLight ? AppPalette.light : AppPalette.dark).copyWith(
+      accentFill: _tone(wallpaper.primary, 40),
+      onAccentFill: const Color(0xFFFFFFFF),
+    ),
+    _glass(),
+  );
+
+  ColorScheme _scheme() {
+    final seeded = ColorScheme.fromSeed(
+      seedColor: _tone(wallpaper.primary, 40),
+      brightness: brightness,
+    );
+
+    return _withSurfaces(_withAccents(seeded));
+  }
+
+  /// The accent roles at the tones of the Material 3 scheme.
+  ColorScheme _withAccents(ColorScheme scheme) {
+    final WallpaperPalette(:primary, :secondary, :tertiary) = wallpaper;
+
+    return scheme.copyWith(
+      primary: accent,
+      onPrimary: _pick(primary, 100, 20),
+      primaryContainer: _pick(primary, 90, 30),
+      onPrimaryContainer: _pick(primary, 10, 90),
+      inversePrimary: _pick(primary, 80, 40),
+      surfaceTint: accent,
+      secondary: _pick(secondary, 40, 80),
+      onSecondary: _pick(secondary, 100, 20),
+      secondaryContainer: _pick(secondary, 90, 30),
+      onSecondaryContainer: _pick(secondary, 10, 90),
+      tertiary: _pick(tertiary, 40, 80),
+      onTertiary: _pick(tertiary, 100, 20),
+      tertiaryContainer: _pick(tertiary, 90, 30),
+      onTertiaryContainer: _pick(tertiary, 10, 90),
+    );
+  }
+
+  /// Surfaces keep the tones of the plum theme, tinted by the wallpaper.
+  ColorScheme _withSurfaces(ColorScheme scheme) {
+    final WallpaperPalette(:neutral, :neutralVariant) = wallpaper;
+
+    return scheme.copyWith(
+      surface: _pick(neutral, 96, 6),
+      onSurface: _pick(neutral, 10, 90),
+      onSurfaceVariant: _pick(neutralVariant, 30, 80),
+      surfaceContainerLowest: _pick(neutral, 100, 12),
+      surfaceContainerLow: _pick(neutral, 96, 10),
+      surfaceContainer: _pick(neutral, 94, 14),
+      surfaceContainerHigh: _pick(neutral, 92, 18),
+      outline: _pick(neutralVariant, 50, 60),
+      outlineVariant: _pick(neutralVariant, 80, 30),
+      inverseSurface: _pick(neutral, 20, 90),
+      onInverseSurface: _pick(neutral, 95, 20),
+    );
+  }
+
+  GlassStyle _glass() {
+    final backdrop = _tone(wallpaper.neutral, _isLight ? 96 : 6);
+    final base = _isLight ? GlassStyle.light : GlassStyle.dark;
+
+    return base.copyWith(
+      tint: _isLight ? null : _tone(wallpaper.neutral, 16).withAlpha(0x8C),
+      lens: accent.withAlpha(_isLight ? 0x1A : 0x29),
+      bar: backdrop.withAlpha(0xEB),
+      backdrop: backdrop,
+      glows: glows,
+    );
+  }
+
+  /// [light] tone of [palette] in the light theme, [dark] in the dark one.
+  Color _pick(TonalPalette palette, int light, int dark) =>
+      _tone(palette, _isLight ? light : dark);
+
+  static Color _tone(TonalPalette palette, int tone) =>
+      Color(palette.get(tone));
 }
 
 /// Colors of the word states (Новое, Знакомое, Заучивается, На повторении,

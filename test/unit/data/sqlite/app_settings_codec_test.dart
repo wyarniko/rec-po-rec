@@ -75,6 +75,14 @@ void main() {
     expect(settings.newFormsPerDay, AppSettings.defaultNewFormsPerDay);
   });
 
+  test('settings saved before the wallpaper colors keep the plum', () {
+    final settings = AppSettingsCodec.fromJson(const {
+      'onboardingCompleted': true,
+    });
+
+    expect(settings.wallpaperColors, isFalse);
+  });
+
   test('reads a whole-number speech rate as a double', () {
     expect(AppSettingsCodec.fromJson(const {'speechRate': 1}).speechRate, 1.0);
   });
