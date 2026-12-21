@@ -62,6 +62,7 @@ class AppSettings {
     this.answerMode = AnswerMode.reveal,
     this.formDrills = false,
     this.newFormsPerDay = defaultNewFormsPerDay,
+    this.wallpaperColors = false,
   });
 
   /// Categories ticked on onboarding.
@@ -131,6 +132,10 @@ class AppSettings {
   /// New form cards a day at most.
   final int newFormsPerDay;
 
+  /// «Цвета обоев» (ADR 0005, decision 6): the accent and the light of the
+  /// backdrop come from the phone's wallpaper (Android 12 and newer).
+  final bool wallpaperColors;
+
   Duration get masteryThreshold => Duration(days: masteryThresholdDays);
 
   AppSettings copyWith({
@@ -157,6 +162,7 @@ class AppSettings {
     AnswerMode? answerMode,
     bool? formDrills,
     int? newFormsPerDay,
+    bool? wallpaperColors,
     bool clearVoiceName = false,
     bool clearSpeechEngine = false,
   }) {
@@ -186,6 +192,7 @@ class AppSettings {
       answerMode: answerMode ?? this.answerMode,
       formDrills: formDrills ?? this.formDrills,
       newFormsPerDay: newFormsPerDay ?? this.newFormsPerDay,
+      wallpaperColors: wallpaperColors ?? this.wallpaperColors,
     );
   }
 }

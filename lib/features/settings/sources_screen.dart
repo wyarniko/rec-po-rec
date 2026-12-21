@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/rec_po_rec_app.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 import 'package:rec_po_rec/features/settings/help_settings.dart';
 import 'package:rec_po_rec/features/settings/photo_credits.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
@@ -71,7 +72,10 @@ class SourcesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Источники')),
+      appBar: AppBar(
+        leading: const ScreenBackButton(),
+        title: const Text('Источники'),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [

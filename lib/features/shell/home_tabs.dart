@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_screen.dart';
 import 'package:rec_po_rec/features/home/home_screen.dart';
 import 'package:rec_po_rec/features/settings/settings_screen.dart';
+import 'package:rec_po_rec/features/shell/glass_tab_bar.dart';
 import 'package:rec_po_rec/features/stats/stats_screen.dart';
 
-/// The four tabs of the app under the Material 3 navigation bar: «Учить»,
-/// «Словарь», «Статистика», «Настройки».
+/// The four tabs of the app under the floating glass tab bar: «Учить»,
+/// «Словарь», «Статистика», «Настройки». The content of a tab scrolls on
+/// under the bar.
 ///
 /// A tab is built when it is first opened and then kept, so its scroll
 /// position survives switching. Back on another tab returns to «Учить».
@@ -27,6 +29,7 @@ class _HomeTabsState extends State<HomeTabs> {
       canPop: _tab == _Tab.learn,
       onPopInvokedWithResult: _onPop,
       child: Scaffold(
+        extendBody: true,
         body: SafeArea(
           bottom: false,
           child: IndexedStack(
@@ -81,14 +84,14 @@ class _NavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NavigationBar(
+    return GlassTabBar(
       selectedIndex: tab.index,
-      onDestinationSelected: _selectIndex,
-      destinations: [
+      onSelected: _selectIndex,
+      tabs: [
         for (final tab in _Tab.values)
-          NavigationDestination(
-            icon: Icon(tab.icon),
-            selectedIcon: Icon(tab.selectedIcon),
+          GlassTab(
+            icon: tab.icon,
+            selectedIcon: tab.selectedIcon,
             label: tab.label,
           ),
       ],

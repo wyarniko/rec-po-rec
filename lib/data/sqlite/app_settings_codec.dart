@@ -31,6 +31,7 @@ abstract final class AppSettingsCodec {
     'answerMode': settings.answerMode.name,
     'formDrills': settings.formDrills,
     'newFormsPerDay': settings.newFormsPerDay,
+    'wallpaperColors': settings.wallpaperColors,
   };
 
   static AppSettings fromJson(Map<String, Object?> json) {
@@ -63,6 +64,7 @@ abstract final class AppSettingsCodec {
       answerMode: read.choice(AnswerMode.values, 'answerMode'),
       formDrills: read.value('formDrills'),
       newFormsPerDay: read.value('newFormsPerDay'),
+      wallpaperColors: read.value('wallpaperColors'),
     );
   }
 }

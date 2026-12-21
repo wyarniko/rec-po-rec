@@ -27,7 +27,6 @@ class FirstDayCard extends StatelessWidget {
     final settings = AppStoreScope.of(context).settings;
 
     return Panel(
-      bordered: true,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

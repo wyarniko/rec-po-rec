@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 import 'package:rec_po_rec/features/settings/grade_meanings.dart';
 import 'package:rec_po_rec/features/shell/numbered_step.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
@@ -21,7 +22,10 @@ class HowItWorksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Как это работает')),
+      appBar: AppBar(
+        leading: const ScreenBackButton(),
+        title: const Text('Как это работает'),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: const [

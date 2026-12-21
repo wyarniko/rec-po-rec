@@ -18,16 +18,11 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// The screen background without content: loading takes a fraction of a
-/// second, so there is no spinner.
+/// The backdrop without content: loading takes a fraction of a second, so
+/// there is no spinner.
 class _Background extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
-      child: const SizedBox.expand(),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.expand();
 }

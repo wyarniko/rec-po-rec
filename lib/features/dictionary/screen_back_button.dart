@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/core/widgets/glass_icon_button.dart';
 
-/// «Назад» or «Закрыть» of a screen's top bar, with a Russian tooltip.
+/// «Назад» or «Закрыть» of a screen's top bar: a round glass button with a
+/// Russian tooltip. The bar is clear, so only the backdrop is behind it.
 class ScreenBackButton extends StatelessWidget {
   const new({this.icon = Icons.arrow_back, this.tooltip = 'Назад', super.key});
 
@@ -13,10 +15,13 @@ class ScreenBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: () => Navigator.of(context).maybePop(),
-      icon: Icon(icon),
-      tooltip: tooltip,
+    return Center(
+      child: GlassIconButton(
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: icon,
+        tooltip: tooltip,
+        blur: false,
+      ),
     );
   }
 }

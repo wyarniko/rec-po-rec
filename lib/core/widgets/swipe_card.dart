@@ -354,9 +354,9 @@ class _SwipeTint extends AnimatedWidget {
     );
 
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: background.withValues(alpha: strength * _maxOpacity),
-        borderRadius: borderRadius,
+        shape: RoundedSuperellipseBorder(borderRadius: borderRadius),
       ),
       child: Center(
         child: Text(

@@ -27,7 +27,7 @@ class CardScrollBody extends StatelessWidget {
     return SizedBox.expand(
       child: CardSurface(
         padding: EdgeInsets.zero,
-        child: ClipRRect(
+        child: ClipRSuperellipse(
           borderRadius: CardSurface.borderRadius,
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(

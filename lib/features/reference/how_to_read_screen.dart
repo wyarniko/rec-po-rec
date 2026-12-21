@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
 import 'package:rec_po_rec/features/reference/letter_table.dart';
 import 'package:rec_po_rec/features/reference/serbian_letter.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
@@ -16,7 +17,10 @@ class HowToReadScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Как читать')),
+      appBar: AppBar(
+        leading: const ScreenBackButton(),
+        title: const Text('Как читать'),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: const [

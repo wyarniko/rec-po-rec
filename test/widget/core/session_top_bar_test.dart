@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/core/widgets/glass_icon_button.dart';
 import 'package:rec_po_rec/core/widgets/session_top_bar.dart';
 import 'package:rec_po_rec/domain/learning/session_tab.dart';
 
 import 'pump_themed.dart';
 
 VoidCallback? _undoAction(WidgetTester tester) => tester
-    .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
+    .widget<GlassIconButton>(
+      find.ancestor(
+        of: find.byIcon(Icons.undo),
+        matching: find.byType(GlassIconButton),
+      ),
+    )
     .onPressed;
 
 void main() {

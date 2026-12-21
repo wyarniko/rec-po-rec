@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/core/widgets/glass_icon_button.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 
@@ -13,8 +14,11 @@ void main() {
 
   bool undoEnabled(WidgetTester tester) =>
       tester
-          .widget<IconButton>(
-            find.ancestor(of: undoIcon(), matching: find.byType(IconButton)),
+          .widget<GlassIconButton>(
+            find.ancestor(
+              of: undoIcon(),
+              matching: find.byType(GlassIconButton),
+            ),
           )
           .onPressed !=
       null;

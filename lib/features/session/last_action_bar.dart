@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/glass_surface.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/features/session/script_text.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
@@ -30,11 +30,10 @@ class LastActionBar extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppPalette.of(context).surface2,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-        ),
+      // Floats over the backdrop like the bar above it.
+      child: GlassSurface(
+        blur: false,
+        elevated: false,
         child: Padding(
           padding: const EdgeInsets.only(left: 14, right: 4),
           child: Row(

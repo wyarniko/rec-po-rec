@@ -67,7 +67,9 @@ class _ToggleButton extends StatelessWidget {
         onPressed: onPressed,
         icon: const Icon(Icons.check, size: 18),
         label: const Text('Учу'),
-        style: _style.copyWith(textStyle: _chosenText),
+        style: _style
+            .copyWith(textStyle: _chosenText)
+            .merge(AppTheme.tonal(context)),
       );
     }
     final onSurface = Theme.of(context).colorScheme.onSurface;

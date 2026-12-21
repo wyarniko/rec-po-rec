@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/glass_surface.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 
 /// The search field under the title of the dictionary: a tap opens the
@@ -14,14 +14,20 @@ class DictionarySearchBar extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Поиск по словарю',
+      onTap: () => openWordSearch(context),
       excludeSemantics: true,
-      child: Material(
-        color: AppPalette.of(context).surface2,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => openWordSearch(context),
-          child: const SizedBox(height: 56, child: _Hint()),
+      // A control, so glass; only the backdrop is behind it.
+      child: GlassSurface(
+        blur: false,
+        elevated: false,
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => openWordSearch(context),
+            child: const SizedBox(height: 56, child: _Hint()),
+          ),
         ),
       ),
     );

@@ -28,6 +28,7 @@ List<Object?> settingsFields(AppSettings settings) => [
   settings.answerMode,
   settings.formDrills,
   settings.newFormsPerDay,
+  settings.wallpaperColors,
 ];
 
 /// Settings that differ from the defaults in every field.
@@ -55,6 +56,7 @@ const changedSettings = AppSettings(
   answerMode: AnswerMode.typing,
   formDrills: true,
   newFormsPerDay: 3,
+  wallpaperColors: true,
 );
 
 /// Behaviour every [SettingsRepository] shares; [create] builds one with

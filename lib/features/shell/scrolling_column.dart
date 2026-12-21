@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Blocks of a tab screen one under another, scrolled together; the
-/// blocks stretch to the screen width.
+/// blocks stretch to the screen width. The last block can scroll clear of
+/// the floating tab bar.
 class ScrollingColumn extends StatelessWidget {
   const new({
     required this.children,
@@ -18,8 +19,10 @@ class ScrollingColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bar = MediaQuery.paddingOf(context).bottom;
+
     return SingleChildScrollView(
-      padding: padding,
+      padding: padding.add(EdgeInsets.only(bottom: bar)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing,

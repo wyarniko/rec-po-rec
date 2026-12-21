@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/icon_well.dart';
 import 'package:rec_po_rec/features/dictionary/category_actions.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/dictionary/muted_text.dart';
@@ -125,34 +126,11 @@ class _ChoiceRow extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              _ChoiceIcon(choice.icon),
+              IconWell(choice.icon),
               Expanded(child: _ChoiceText(choice: choice)),
               const Icon(Icons.chevron_right),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChoiceIcon extends StatelessWidget {
-  const new(this.icon);
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: 40,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppPalette.of(context).surface2,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-        ),
-        child: Icon(
-          icon,
-          color: Theme.of(context).colorScheme.onSecondaryContainer,
         ),
       ),
     );
