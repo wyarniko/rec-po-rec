@@ -11,6 +11,7 @@ class SpeakButton extends StatelessWidget {
     required this.onPressed,
     this.preparing = false,
     this.tooltip = 'Озвучить',
+    this.color,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class SpeakButton extends StatelessWidget {
   /// Label for screen readers and the long-press tooltip.
   final String tooltip;
 
+  /// Color of the icon; the accent when `null`.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final speak = onPressed;
@@ -34,7 +38,7 @@ class SpeakButton extends StatelessWidget {
       onPressed: speak,
       icon: preparing ? const _Spinner() : const Icon(Icons.volume_up),
       tooltip: preparing ? preparingLabel : tooltip,
-      color: Theme.of(context).colorScheme.primary,
+      color: color ?? Theme.of(context).colorScheme.primary,
     );
   }
 }

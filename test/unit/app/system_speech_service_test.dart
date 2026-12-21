@@ -391,4 +391,15 @@ void main() {
       expect(speech.engine?.name, rhVoice);
     });
   });
+
+  test('the Android speech settings open; a failure is not thrown', () async {
+    final platform = _russianOnly();
+    final speech = await _started(platform);
+
+    await speech.openSystemSettings();
+    expect(platform.calls, contains('open settings'));
+
+    platform.failOpening = true;
+    await expectLater(speech.openSystemSettings(), completes);
+  });
 }

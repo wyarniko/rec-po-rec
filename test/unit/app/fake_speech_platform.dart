@@ -35,6 +35,9 @@ class FakeSpeechPlatform implements SpeechPlatform {
 
   bool failListing = false;
 
+  /// [openSettings] throws.
+  bool failOpening = false;
+
   /// [synthesizeToFile] throws.
   bool failSynthesis = false;
 
@@ -64,6 +67,12 @@ class FakeSpeechPlatform implements SpeechPlatform {
 
   @override
   Future<Map<String, String>> engineLabels() async => labels;
+
+  @override
+  Future<void> openSettings() async {
+    if (failOpening) throw PlatformException(code: 'openSettings');
+    calls.add('open settings');
+  }
 
   @override
   Future<String?> defaultEngine() async => defaultName;

@@ -26,18 +26,6 @@ abstract final class CategoryActions {
   static List<CategoryAction> of(Category category) =>
       category.isCustom ? CategoryAction.values : const [CategoryAction.reset];
 
-  /// The menu as a bottom sheet, for a long press on the category.
-  static Future<void> showSheet(BuildContext context, Category category) async {
-    final action = await showModalBottomSheet<CategoryAction>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => _ActionSheet(category: category),
-    );
-    if (action != null && context.mounted) {
-      await run(context, category, action);
-    }
-  }
-
   /// Runs [action] after asking for what it needs; returns whether the
   /// category is gone.
   static Future<bool> run(
@@ -116,36 +104,5 @@ abstract final class CategoryActions {
     if (confirmed) await store.deleteCustomCategory(category.id);
 
     return confirmed;
-  }
-}
-
-class _ActionSheet extends StatelessWidget {
-  const new({required this.category});
-
-  final Category category;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(
-              category.title,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          for (final action in CategoryActions.of(category))
-            ListTile(
-              leading: Icon(action.icon),
-              title: Text(action.label),
-              onTap: () => Navigator.of(context).pop(action),
-            ),
-        ],
-      ),
-    );
   }
 }

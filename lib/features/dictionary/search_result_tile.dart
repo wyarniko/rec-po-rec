@@ -1,66 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
 import 'package:rec_po_rec/core/widgets/word_badges.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
+import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/domain/script/search_match.dart';
 import 'package:rec_po_rec/domain/script/transliterator.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/dictionary/highlighted_text.dart';
-import 'package:rec_po_rec/features/dictionary/rounded_panel.dart';
-import 'package:rec_po_rec/features/dictionary/word_state_text.dart';
+import 'package:rec_po_rec/features/dictionary/muted_text.dart';
+import 'package:rec_po_rec/features/dictionary/word_row.dart';
 
-/// A word found by the search, with the matched part highlighted, the
-/// «Ложный друг» mark and the state. A tap opens the card.
+/// A word found by the search, with the matched part highlighted, its
+/// first category and the «Ложный друг» mark. A tap opens the card.
 class SearchResultTile extends StatelessWidget {
-  const new({required this.match, super.key});
+  const new({required this.match, this.showCategory = true, super.key});
 
   final SearchMatch match;
 
+  final bool showCategory;
+
   @override
   Widget build(BuildContext context) {
-    return RoundedPanel(
-      onTap: () => openWordDetails(context, match.word.id),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
-      child: Row(
-        spacing: 12,
+    final word = match.word;
+
+    return WordRow(
+      word: word,
+      onTap: () => openWordDetails(context, word.id),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
         children: [
-          Expanded(child: _MatchText(match: match)),
-          const Icon(Icons.chevron_right),
+          _SerbianLine(
+            match: match,
+            script: AppStoreScope.of(context).settings.script,
+          ),
+          HighlightedText(
+            word.translation,
+            range: match.field == SearchField.translation ? match.range : null,
+            style: const TextStyle(fontSize: 14),
+          ),
+          _Notes(word: word, showCategory: showCategory),
         ],
       ),
     );
   }
 }
 
-class _MatchText extends StatelessWidget {
-  const new({required this.match});
+/// The category of the word and «Ложный друг».
+class _Notes extends StatelessWidget {
+  const new({required this.word, required this.showCategory});
 
-  final SearchMatch match;
+  final Word word;
+
+  final bool showCategory;
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStoreScope.of(context);
-    final word = match.word;
+    final category = showCategory
+        ? AppStoreScope.of(context).catalog
+              .categoryById(word.categoryIds.firstOrNull ?? '')
+        : null;
+    if (category == null && !word.isFalseFriend) {
+      return const SizedBox.shrink();
+    }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _SerbianLine(match: match, script: store.settings.script),
-        HighlightedText(
-          word.translation,
-          range: match.field == SearchField.translation ? match.range : null,
-          style: const TextStyle(fontSize: 15),
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (word.isFalseFriend) const WordBadges(falseFriend: true),
-            WordStateText(store.stateOf(word.id)),
-          ],
-        ),
+        if (category != null) MutedText(category.title),
+        if (word.isFalseFriend) const WordBadges(falseFriend: true),
       ],
     );
   }
@@ -81,12 +93,15 @@ class _SerbianLine extends StatelessWidget {
     final latin = match.word.serbian;
     final main = TextStyle(
       fontFamily: AppTheme.serbianFontFamily,
-      fontSize: 22,
+      fontSize: SerbianTextSize.body.mainSize,
       fontWeight: FontWeight.w600,
       color: scheme.onSurface,
     );
     final second = script == ScriptMode.both
-        ? main.copyWith(fontSize: 17, fontWeight: FontWeight.w400)
+        ? main.copyWith(
+            fontSize: SerbianTextSize.body.secondarySize,
+            fontWeight: FontWeight.w400,
+          )
         : main;
 
     return Wrap(

@@ -3,23 +3,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
+import 'package:rec_po_rec/features/settings/data_settings_screen.dart';
 import 'package:rec_po_rec/features/settings/speech_cache_tile.dart';
 import 'package:rec_po_rec/features/settings/speech_engine_tile.dart';
-import 'package:rec_po_rec/features/settings/speech_settings.dart';
+import 'package:rec_po_rec/features/settings/speech_settings_screen.dart';
 
 import '../shell/shell_test_support.dart';
 import 'fake_speech.dart';
 
 const _russianVoice = 'Читать русским голосом (приблизительно)';
-const _check = 'Проверить озвучку';
+const _check = 'Проверить: «Dobar dan»';
 
-Future<void> _pump(WidgetTester tester, AppStore store, FakeSpeech speech) =>
-    pumpScreen(
-      tester,
-      store,
-      ListView(children: const [SpeechSettings()]),
-      speech: speech,
-    );
+/// Shows the page on a screen tall enough for all of it.
+Future<void> _pump(
+  WidgetTester tester,
+  AppStore store,
+  FakeSpeech speech,
+) async {
+  await pumpScreen(tester, store, const SpeechSettingsScreen(), speech: speech);
+  tester.view.physicalSize = const Size(1170, 5000);
+  await tester.pumpAndSettle();
+}
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -44,6 +48,7 @@ void main() {
 
     expect(find.text(SpeechEngineTile.title), findsOneWidget);
     expect(find.text('Автоматически: Google'), findsOneWidget);
+    expect(find.text('Сербский голос найден'), findsOneWidget);
     expect(find.text('Сербского голоса нет'), findsNothing);
     expect(find.text(_russianVoice), findsNothing);
 
@@ -53,6 +58,19 @@ void main() {
     await _tap(tester, find.text('Голос'));
     await _tap(tester, _inDialog(serbianVoice.name));
     expect(store.settings.voiceName, serbianVoice.name);
+  });
+
+  testWidgets('the rate and speaking at once are saved', (tester) async {
+    final store = await testStore();
+    final speech = FakeSpeech(engines: [googleSerbian], engine: googleSerbian);
+    await _pump(tester, store, speech);
+
+    await _tap(tester, find.text('Быстрая'));
+    await _tap(tester, find.text('Озвучивать сразу'));
+
+    final saved = await store.services.settings.load();
+    expect(saved.speechRate, 0.65);
+    expect(saved.autoSpeak, isTrue);
   });
 
   testWidgets('a voice of another engine shows as the default one', (
@@ -94,7 +112,8 @@ void main() {
       // Voices belong to an engine.
       expect(settings.voiceName, isNull);
     }
-    expect(find.text('RHVoice'), findsOneWidget);
+    // The panel at the top and the row name the engine.
+    expect(find.text('RHVoice'), findsNWidgets(2));
 
     await _tap(tester, find.text(SpeechEngineTile.title));
     await _tap(tester, _inDialog('Автоматически'));
@@ -108,13 +127,19 @@ void main() {
     await _pump(tester, store, speech);
 
     expect(find.text('Автоматически'), findsOneWidget);
-    expect(find.textContaining('Синтез речи → Google'), findsOneWidget);
+    expect(find.text('Сербского голоса нет'), findsOneWidget);
+    await _tap(tester, find.text('Открыть настройки речи'));
+    expect(speech.settingsOpened, 1);
     expect(find.textContaining('например RHVoice'), findsOneWidget);
     expect(find.text('Голос'), findsNothing);
     expect(_switch(tester).value, isFalse);
 
-    await _tap(tester, find.text(_check));
-    expect(speech.spoken, isEmpty);
+    // Nothing to check and nothing to tune while nothing can speak.
+    expect(find.text(_check), findsNothing);
+    final rate = tester.widget<SegmentedButton<double>>(
+      find.byType(SegmentedButton<double>),
+    );
+    expect(rate.onSelectionChanged, isNull);
 
     await _tap(tester, find.text(_russianVoice));
     expect(store.settings.russianVoiceFallback, isTrue);
@@ -137,6 +162,7 @@ void main() {
     );
     await _pump(tester, store, speech);
 
+    expect(find.text('Читает русский голос'), findsOneWidget);
     expect(find.text('Сербского голоса нет'), findsOneWidget);
     expect(_switch(tester).value, isTrue);
     expect(
@@ -162,20 +188,20 @@ void main() {
     expect(find.text('Готовим озвучку…'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.tap(find.text(_check));
+    await tester.tap(find.text('Готовим озвучку…'));
     expect(speech.stops, 1);
     expect(speech.spoken, isEmpty);
 
     speech.status.value = SpeechStatus.idle;
     await tester.pump();
-    expect(find.text('Прозвучит «Dobar dan»'), findsOneWidget);
+    expect(find.text(_check), findsOneWidget);
   });
 
   testWidgets('shows the speech cache and clears it', (tester) async {
     final store = await testStore();
     final speech = FakeSpeech(engines: [googleSerbian], engine: googleSerbian)
       ..usage = const SpeechCacheUsage(bytes: 12 * 1024 * 1024, entries: 240);
-    await _pump(tester, store, speech);
+    await pumpScreen(tester, store, const DataSettingsScreen(), speech: speech);
     // The size is counted after the first frame.
     await tester.pump();
 

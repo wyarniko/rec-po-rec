@@ -10,7 +10,7 @@ import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/features/home/home_screen.dart';
 import 'package:rec_po_rec/features/settings/how_it_works_screen.dart';
-import 'package:rec_po_rec/features/settings/settings_screen.dart';
+import 'package:rec_po_rec/features/settings/lesson_settings_screen.dart';
 import 'package:rec_po_rec/features/stats/stats_screen.dart';
 
 import '../shell/shell_test_support.dart';
@@ -159,19 +159,26 @@ void main() {
   group('Settings', () {
     testWidgets('the drills switch on and take a daily limit', (tester) async {
       final store = await testStore();
-      await pumpScreen(tester, store, const SettingsScreen());
-      expect(find.text('Новых форм в день'), findsNothing);
-
-      await _tapVisible(tester, find.text('Тренировка форм'));
-      expect(store.settings.formDrills, isTrue);
-      await _tapVisible(tester, find.text('Новых форм в день'));
-      await tester.tap(find.text('10 новых форм'));
+      await pumpScreen(tester, store, const LessonSettingsScreen());
+      SegmentedButton<int> limit() => tester.widget(
+        find.ancestor(
+          of: find.text('3'),
+          matching: find.byType(SegmentedButton<int>),
+        ),
+      );
+      await tester.scrollUntilVisible(find.text('Новых форм в день'), 200);
       await tester.pumpAndSettle();
+      // The limit is in view all the time, but works only with the drills.
+      expect(limit().onSelectionChanged, isNull);
+
+      await _tapVisible(tester, find.text('Тренировать формы'));
+      expect(store.settings.formDrills, isTrue);
+      await _tapVisible(tester, find.text('10'));
 
       final saved = await store.services.settings.load();
       expect(saved.formDrills, isTrue);
       expect(saved.newFormsPerDay, 10);
-      expect(find.text('10 новых форм'), findsOneWidget);
+      expect(limit().selected, {10});
     });
   });
 

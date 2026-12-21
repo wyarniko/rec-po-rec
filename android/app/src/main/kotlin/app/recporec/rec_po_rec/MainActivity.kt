@@ -1,9 +1,11 @@
 package app.recporec.rec_po_rec
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,10 +20,13 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, SPEECH_ENGINES)
             .setMethodCallHandler { call, result ->
-                if (call.method == "labels") {
-                    result.success(speechEngineLabels())
-                } else {
-                    result.notImplemented()
+                when (call.method) {
+                    "labels" -> result.success(speechEngineLabels())
+                    "openSettings" -> {
+                        openSpeechSettings()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
             }
         MethodChannel(messenger, SPEECH_PLAYER).setMethodCallHandler(speechPlayer)
@@ -44,7 +49,20 @@ class MainActivity : FlutterActivity() {
             .associate { it.serviceInfo.packageName to it.loadLabel(manager).toString() }
     }
 
+    /**
+     * Opens the text-to-speech settings. Android has no public constant for
+     * them, so a system without this screen gets the main settings.
+     */
+    private fun openSpeechSettings() {
+        try {
+            startActivity(Intent(SPEECH_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
     private companion object {
+        const val SPEECH_SETTINGS = "com.android.settings.TTS_SETTINGS"
         const val SPEECH_ENGINES = "rec_po_rec/speech_engines"
         const val SPEECH_PLAYER = "rec_po_rec/speech_player"
     }

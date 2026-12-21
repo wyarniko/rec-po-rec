@@ -45,6 +45,9 @@ abstract interface class SpeechService implements Listenable {
   /// Looks through the engines again, for a voice installed meanwhile.
   Future<void> rescan();
 
+  /// Opens the speech settings of Android, where a voice is installed.
+  Future<void> openSystemSettings();
+
   /// What is being prepared to be spoken and what sounds now.
   ValueListenable<SpeechStatus> get status;
 
@@ -95,6 +98,9 @@ class SilentSpeechService extends ChangeNotifier implements SpeechService {
 
   @override
   Future<void> rescan() => Future.value();
+
+  @override
+  Future<void> openSystemSettings() => Future.value();
 
   @override
   Future<void> speak(String latin, {double rate = 0.5, String? voiceName}) =>

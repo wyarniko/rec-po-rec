@@ -5,7 +5,8 @@ import 'package:rec_po_rec/domain/script/transliterator.dart';
 
 /// Serbian word in the chosen script, with the stressed vowel marked.
 ///
-/// [ScriptMode.both] shows Latin large and Cyrillic one line below;
+/// [ScriptMode.both] shows Latin large and Cyrillic one line below, or
+/// after it with [inline];
 /// [ScriptMode.latinOnly] and [ScriptMode.cyrillicOnly] show one line. The
 /// stressed vowel takes the `primary` color and an underline.
 class SerbianWordText extends StatelessWidget {
@@ -16,6 +17,7 @@ class SerbianWordText extends StatelessWidget {
     this.showStress = true,
     this.size = SerbianTextSize.display,
     this.textAlign = TextAlign.center,
+    this.inline = false,
     super.key,
   });
 
@@ -34,6 +36,9 @@ class SerbianWordText extends StatelessWidget {
 
   final TextAlign textAlign;
 
+  /// Cyrillic follows Latin on the same line: a dense list.
+  final bool inline;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -50,7 +55,8 @@ class SerbianWordText extends StatelessWidget {
         cyrillicStress,
         textAlign,
       ),
-      ScriptMode.both => _TwoLines(
+      ScriptMode.both => _BothScripts(
+        inline: inline,
         centered: textAlign == TextAlign.center,
         top: _StressedText(latin, main, stress, textAlign),
         bottom: _StressedText(
@@ -96,9 +102,16 @@ enum SerbianTextSize {
   final double secondarySize;
 }
 
-/// Latin over Cyrillic.
-class _TwoLines extends StatelessWidget {
-  const new({required this.centered, required this.top, required this.bottom});
+/// Latin over Cyrillic, or side by side with [inline].
+class _BothScripts extends StatelessWidget {
+  const new({
+    required this.inline,
+    required this.centered,
+    required this.top,
+    required this.bottom,
+  });
+
+  final bool inline;
 
   final bool centered;
 
@@ -108,6 +121,14 @@ class _TwoLines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (inline) {
+      return Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.end,
+        children: [top, bottom],
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: centered

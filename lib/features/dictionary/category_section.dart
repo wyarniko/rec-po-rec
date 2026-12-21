@@ -1,22 +1,19 @@
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart' hide Category;
 import 'package:rec_po_rec/domain/model/category.dart';
 
 /// One card of the category list: a run of built-in categories without a
-/// group, a collapsible group, or the person's own categories with «Свои
-/// слова» at the bottom.
+/// group, a named group, or the person's own categories with «Свои слова».
 @immutable
 class CategorySection {
   const new({required this.categories, this.groupTitle, this.isOwn = false});
 
   final List<Category> categories;
 
-  /// Title of the collapsible group; `null` for a plain run.
+  /// Name of the group; `null` for a plain run.
   final String? groupTitle;
 
   /// Own categories and «Свои слова».
   final bool isOwn;
-
-  bool get isGroup => groupTitle != null;
 
   /// Splits [categories], in catalog order, into cards. Built-in categories
   /// keep their order: consecutive ones without a group share a card, a
@@ -25,10 +22,10 @@ class CategorySection {
   static List<CategorySection> split(List<Category> categories) {
     final drafts = <_Draft>[];
     final groups = <String, _Draft>{};
-    for (final category in categories.where(_isBuiltIn)) {
+    for (final category in categories.where((category) => !category.isOwn)) {
       _draftFor(category, drafts, groups).items.add(category);
     }
-    final own = [...categories.where((category) => !_isBuiltIn(category))];
+    final own = [...categories.where((category) => category.isOwn)];
 
     return List.unmodifiable([
       for (final draft in drafts)
@@ -60,9 +57,6 @@ class CategorySection {
 
     return draft;
   }
-
-  static bool _isBuiltIn(Category category) =>
-      !category.isCustom && category.id != Category.customWordsId;
 }
 
 class _Draft {

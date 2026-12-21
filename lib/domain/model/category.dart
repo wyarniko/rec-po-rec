@@ -25,7 +25,7 @@ class Category {
   /// Position in the list, from simple to hard.
   final int sortOrder;
 
-  /// Collapsible group that joins related categories, if any.
+  /// Named group that joins related categories, if any.
   final String? groupTitle;
 
   /// Name of a Material icon chosen for a user's category.
@@ -33,6 +33,9 @@ class Category {
 
   /// Created by the user.
   final bool isCustom;
+
+  /// Filled by the person: an own category or «Свои слова».
+  bool get isOwn => isCustom || id == customWordsId;
 
   Category copyWith({String? title, String? iconName}) {
     return Category(

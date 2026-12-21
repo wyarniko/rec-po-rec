@@ -21,6 +21,23 @@ class CategoryChooser extends StatelessWidget {
 
   final String label;
 
+  /// Asks for a category, or for a new one to create; returns its id, or
+  /// `null` when the person cancelled. [selectedId] is marked in the list.
+  static Future<String?> pick(
+    BuildContext context, {
+    String? selectedId,
+  }) async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => _CategoryList(selectedId: selectedId),
+    );
+    if (chosen != _CategoryList.newCategory) return chosen;
+
+    return context.mounted ? await CategoryActions.create(context) : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final category = AppStoreScope.of(context).catalog.categoryById(selectedId);
@@ -43,16 +60,7 @@ class CategoryChooser extends StatelessWidget {
   }
 
   Future<void> _choose(BuildContext context) async {
-    final chosen = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => _CategoryList(selectedId: selectedId),
-    );
-    if (chosen == null || !context.mounted) return;
-    final id = chosen == _CategoryList.newCategory
-        ? await CategoryActions.create(context)
-        : chosen;
+    final id = await pick(context, selectedId: selectedId);
     if (id != null) onChanged(id);
   }
 }
@@ -63,7 +71,7 @@ class _CategoryList extends StatelessWidget {
   /// The value of «Новая категория…».
   static const newCategory = '';
 
-  final String selectedId;
+  final String? selectedId;
 
   @override
   Widget build(BuildContext context) {

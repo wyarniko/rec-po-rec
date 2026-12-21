@@ -17,7 +17,13 @@ import 'package:rec_po_rec/features/dictionary/word_state_labels.dart';
 /// chosen for study by default). Browsing does not touch progress,
 /// statistics or the streak.
 class BrowseSetupScreen extends StatefulWidget {
-  const new({super.key});
+  const new({this.states, this.categoryIds, super.key});
+
+  /// States ticked at the start; all of them when `null`.
+  final Set<LearningState>? states;
+
+  /// Categories ticked at the start; those chosen for study when `null`.
+  final Set<String>? categoryIds;
 
   @override
   State<BrowseSetupScreen> createState() => _BrowseSetupScreenState();
@@ -29,7 +35,13 @@ class _BrowseSetupScreenState extends State<BrowseSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final store = AppStoreScope.of(context);
-    final options = _options ?? BrowseOptions.defaults(store.settings);
+    final options =
+        _options ??
+        BrowseOptions.defaults(
+          store.settings,
+          states: widget.states,
+          categoryIds: widget.categoryIds,
+        );
     final count = options.wordsFrom(store).length;
 
     return Scaffold(

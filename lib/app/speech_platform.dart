@@ -13,6 +13,9 @@ abstract interface class SpeechPlatform {
   /// settings, by package; empty when the system does not tell.
   Future<Map<String, String>> engineLabels();
 
+  /// Opens the speech settings of Android, where voices are installed.
+  Future<void> openSettings();
+
   /// Package of the engine the system uses by default, `null` if unknown.
   Future<String?> defaultEngine();
 

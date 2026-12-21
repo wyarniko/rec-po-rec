@@ -48,6 +48,21 @@ void main() {
     expect(await platform.isLanguageAvailable('sr-RS'), isFalse);
   });
 
+  test('opens the Android speech settings', () async {
+    const engines = MethodChannel('rec_po_rec/speech_engines');
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(engines, (call) async {
+      asked.add(call.method);
+
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(engines, null));
+
+    await FlutterTtsPlatform().openSettings();
+
+    expect(asked, ['openSettings']);
+  });
+
   test('asks for a language', () async {
     answers['isLanguageAvailable'] = true;
 

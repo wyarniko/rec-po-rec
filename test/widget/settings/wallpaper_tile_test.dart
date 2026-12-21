@@ -6,16 +6,13 @@ import 'package:rec_po_rec/app/speech_service.dart';
 import 'package:rec_po_rec/app/wallpaper_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/theme/wallpaper_palette.dart';
-import 'package:rec_po_rec/features/settings/appearance_settings.dart';
+import 'package:rec_po_rec/features/settings/wallpaper_tile.dart';
 import 'package:rec_po_rec/features/shell/app_shell.dart';
 
 import '../shell/shell_test_support.dart';
 import 'test_wallpaper.dart';
 
-final Finder _switch = find.widgetWithText(
-  SwitchListTile,
-  AppearanceSettings.title,
-);
+final Finder _switch = find.widgetWithText(SwitchListTile, WallpaperTile.title);
 
 Future<void> _pumpSettings(
   WidgetTester tester,
@@ -24,7 +21,10 @@ Future<void> _pumpSettings(
 ) => pumpScreen(
   tester,
   store,
-  WallpaperScope(palette: palette, child: const AppearanceSettings()),
+  WallpaperScope(
+    palette: palette,
+    child: const Material(child: WallpaperTile()),
+  ),
 );
 
 /// The accent of the running app.

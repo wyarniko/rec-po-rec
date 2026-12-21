@@ -30,7 +30,7 @@ class DictionaryMenuButton extends StatelessWidget {
 }
 
 enum _MenuItem {
-  browse('Пролистать', Icons.style_outlined, openBrowseSetup),
+  browse('Пролистать', Icons.style_outlined, _openBrowse),
   errors('Помеченные ошибки', Icons.flag_outlined, openErrorReports),
   hidden('Скрытые слова', Icons.visibility_off_outlined, openHiddenWords);
 
@@ -43,3 +43,5 @@ enum _MenuItem {
   /// Opens what the item stands for.
   final Future<void> Function(BuildContext context) open;
 }
+
+Future<void> _openBrowse(BuildContext context) => openBrowseSetup(context);

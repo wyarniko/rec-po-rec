@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/browse/browse_setup_screen.dart';
+import 'package:rec_po_rec/features/dictionary/all_words_screen.dart';
 import 'package:rec_po_rec/features/dictionary/category_words_screen.dart';
 import 'package:rec_po_rec/features/dictionary/error_reports_screen.dart';
 import 'package:rec_po_rec/features/dictionary/hidden_words_screen.dart';
 import 'package:rec_po_rec/features/dictionary/import_screen.dart';
+import 'package:rec_po_rec/features/dictionary/pick_categories_screen.dart';
 import 'package:rec_po_rec/features/dictionary/word_details_screen.dart';
 import 'package:rec_po_rec/features/dictionary/word_editor_screen.dart';
 import 'package:rec_po_rec/features/dictionary/word_search_screen.dart';
@@ -27,9 +30,14 @@ Future<void> openWordEditor(BuildContext context, {String? wordId}) {
 Future<void> openErrorReports(BuildContext context) =>
     _push(context, const ErrorReportsScreen());
 
-/// Opens the setup of «Пролистать».
-Future<void> openBrowseSetup(BuildContext context) =>
-    _push(context, const BrowseSetupScreen());
+/// Opens the setup of «Пролистать», with [states] and [categoryIds] ticked
+/// when given.
+Future<void> openBrowseSetup(
+  BuildContext context, {
+  Set<LearningState>? states,
+  Set<String>? categoryIds,
+}) =>
+    _push(context, BrowseSetupScreen(states: states, categoryIds: categoryIds));
 
 /// Adds an own word, starting from [serbian] and [categoryId] («Свои слова»
 /// when `null`).
@@ -42,9 +50,17 @@ Future<void> openNewWord(
   WordEditorScreen(initialSerbian: serbian, categoryId: categoryId),
 );
 
-/// Opens the dictionary search.
-Future<void> openWordSearch(BuildContext context) =>
-    _push(context, const WordSearchScreen());
+/// Opens the dictionary search, at first only in [categoryId] when given.
+Future<void> openWordSearch(BuildContext context, {String? categoryId}) =>
+    _push(context, WordSearchScreen(categoryId: categoryId));
+
+/// Opens «Все слова», at first only those in [state] when given.
+Future<void> openAllWords(BuildContext context, {LearningState? state}) =>
+    _push(context, AllWordsScreen(state: state));
+
+/// Opens «Что учить»: the choice of categories new words come from.
+Future<void> openPickCategories(BuildContext context) =>
+    _push(context, const PickCategoriesScreen());
 
 /// Opens the words of a category.
 Future<void> openCategoryWords(BuildContext context, String categoryId) =>

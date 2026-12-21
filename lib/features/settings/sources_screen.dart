@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/rec_po_rec_app.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/features/dictionary/screen_back_button.dart';
-import 'package:rec_po_rec/features/settings/help_settings.dart';
+import 'package:rec_po_rec/features/settings/help_settings_screen.dart';
 import 'package:rec_po_rec/features/settings/photo_credits.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
 
@@ -97,7 +97,7 @@ class SourcesScreen extends StatelessWidget {
             onPressed: () => showLicensePage(
               context: context,
               applicationName: RecPoRecApp.title,
-              applicationVersion: HelpSettings.version,
+              applicationVersion: HelpSettingsScreen.version,
             ),
             child: const Text('Лицензии'),
           ),

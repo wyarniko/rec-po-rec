@@ -79,6 +79,19 @@ extension DictionaryStore on AppStore {
   int memorizedCount(Iterable<Word> words) =>
       words.where((word) => _isMemorized(stateOf(word.id))).length;
 
+  /// New words of [categoryIds]; a word in two of them counts once.
+  int newWordsIn(Set<String> categoryIds) => catalog.words
+      .where(
+        (word) =>
+            word.categoryIds.any(categoryIds.contains) &&
+            stateOf(word.id) == LearningState.newWord,
+      )
+      .length;
+
+  /// Saves the categories chosen in «Что учить».
+  Future<void> selectCategories(Set<String> categoryIds) =>
+      updateSettings(settings.copyWith(selectedCategoryIds: categoryIds));
+
   /// The earliest review among the cards of the enabled directions of the
   /// word; `null` when none is scheduled.
   DateTime? nextReviewOf(String wordId) => due.nextDueAt([

@@ -28,7 +28,8 @@ class FlutterTtsPlatform implements SpeechPlatform {
   /// An engine that does not start in this time is taken as broken.
   static const _engineStart = Duration(seconds: 10);
 
-  /// Channel to `MainActivity`, which reads engine names from Android.
+  /// Channel to `MainActivity`, which reads engine names from Android and
+  /// opens its speech settings.
   static const _engineChannel = MethodChannel('rec_po_rec/speech_engines');
 
   /// Channel to `MainActivity`, which plays sound files.
@@ -69,6 +70,11 @@ class FlutterTtsPlatform implements SpeechPlatform {
 
       return const {};
     }
+  }
+
+  @override
+  Future<void> openSettings() async {
+    await _engineChannel.invokeMethod<void>('openSettings');
   }
 
   @override

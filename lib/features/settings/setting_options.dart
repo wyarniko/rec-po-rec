@@ -8,11 +8,11 @@ abstract final class SettingOptions {
   static const List<SettingOption<ScriptMode>> script = [
     SettingOption(
       ScriptMode.both,
-      'Латиница и кириллица',
+      'Обе',
       description: 'Латиница крупно, кириллица строкой ниже',
     ),
-    SettingOption(ScriptMode.latinOnly, 'Только латиница'),
-    SettingOption(ScriptMode.cyrillicOnly, 'Только кириллица'),
+    SettingOption(ScriptMode.latinOnly, 'Латиница'),
+    SettingOption(ScriptMode.cyrillicOnly, 'Кириллица'),
   ];
 
   static const List<SettingOption<ImageTiming>> imageTiming = [
@@ -42,11 +42,13 @@ abstract final class SettingOptions {
   static const List<SettingOption<DirectionMode>> direction = [
     SettingOption(
       DirectionMode.production,
-      'Видите перевод — вспоминаете сербское слово',
+      'Сербское слово',
+      description: 'Видите перевод — вспоминаете слово',
     ),
     SettingOption(
       DirectionMode.recognition,
-      'Видите сербское слово — вспоминаете перевод',
+      'Перевод',
+      description: 'Видите сербское слово — вспоминаете перевод',
     ),
     SettingOption(
       DirectionMode.both,
@@ -60,58 +62,43 @@ abstract final class SettingOptions {
     ),
   ];
 
-  static const _masteryDays = [30, 60, 90, 120, 180];
-
-  static const _newFormsPerDay = [3, 5, 10, 15];
-
-  /// «Новых форм в день».
-  static List<SettingOption<int>> get newFormsPerDay => [
-    for (final count in _newFormsPerDay)
-      SettingOption(
-        count,
-        formsText(count),
-        description: count == AppSettings.defaultNewFormsPerDay
-            ? 'По умолчанию'
-            : null,
-      ),
-  ];
-
-  /// «5 новых форм», for any count, offered or not.
-  static String formsText(int count) =>
-      countText(count, 'новая форма', 'новые формы', 'новых форм');
-
   static const List<SettingOption<double>> speechRate = [
     SettingOption(0.35, 'Медленная'),
     SettingOption(0.5, 'Обычная'),
     SettingOption(0.65, 'Быстрая'),
   ];
 
-  static List<SettingOption<int>> get dailyGoal => [
-    for (final option in GoalOption.all)
-      SettingOption(
-        option.goal,
-        goalText(option.goal),
-        description: option.title,
-      ),
-  ];
+  static const _masteryDays = [30, 60, 90, 120, 180];
 
-  /// «10 новых слов», for any goal, offered or not.
-  static String goalText(int goal) =>
-      countText(goal, 'новое слово', 'новых слова', 'новых слов');
+  static const _newFormsPerDay = [3, 5, 10, 15];
 
-  /// «Когда слово освоено»: the pause between reviews that masters it.
-  static List<SettingOption<int>> get masteryThreshold => [
-    for (final days in _masteryDays)
-      SettingOption(
-        days,
-        daysText(days),
-        description: days == const AppSettings().masteryThresholdDays
-            ? 'По умолчанию'
-            : null,
-      ),
-  ];
+  /// «Новых форм в день».
+  static List<SettingOption<int>> get newFormsPerDay =>
+      _numbers(_newFormsPerDay);
+
+  /// «Цель дня», new words a day.
+  static List<SettingOption<int>> get dailyGoal =>
+      _numbers([for (final option in GoalOption.all) option.goal]);
+
+  /// «Слово освоено», days between reviews.
+  static List<SettingOption<int>> get masteryThreshold =>
+      _numbers(_masteryDays);
+
+  /// «Обычный темп · 70 слов в неделю», for any goal, offered or not.
+  static String goalNote(int goal) {
+    final offered = GoalOption.all.where((option) => option.goal == goal);
+    final title = offered.firstOrNull?.title;
+    final perWeek = GoalOption(goal, '').perWeek;
+
+    return title == null ? '$goal в день · $perWeek' : '$title · $perWeek';
+  }
 
   /// «Когда пауза между повторениями дошла до 60 дней».
-  static String masteryText(int days) =>
-      'Когда пауза между повторениями дошла до ${daysText(days)}';
+  static String masteryNote(int days) =>
+      'Когда пауза между повторениями дошла до ${daysText(days)}. '
+      'По умолчанию — ${const AppSettings().masteryThresholdDays}';
+
+  static List<SettingOption<int>> _numbers(List<int> values) => [
+    for (final value in values) SettingOption(value, '$value'),
+  ];
 }

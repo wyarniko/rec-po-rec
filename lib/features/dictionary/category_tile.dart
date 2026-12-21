@@ -1,112 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
-import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
-import 'package:rec_po_rec/features/dictionary/category_actions.dart';
 import 'package:rec_po_rec/features/dictionary/category_icons.dart';
-import 'package:rec_po_rec/features/dictionary/category_learn_toggle.dart';
-import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
+import 'package:rec_po_rec/features/dictionary/category_row.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_store.dart';
-import 'package:rec_po_rec/features/dictionary/muted_text.dart';
 import 'package:rec_po_rec/features/dictionary/russian_plural.dart';
+import 'package:rec_po_rec/features/shell/progress_bar.dart';
 
 /// A row of the category list: the title, «70 слов · запомнено 18» with a
-/// bar of the share of remembered words, and «+ Учить / ✓ Учу». A built-in
-/// category without words yet says «скоро» instead. A tap opens the words,
-/// a long press the category menu.
+/// bar of the share of remembered words, and «✓ Учу» for a category chosen
+/// for study. A built-in category without words yet says «скоро». A tap
+/// opens the words; the choice for study is made in «Что учить» or on the
+/// screen of the category.
 class CategoryTile extends StatelessWidget {
-  const new({required this.category, this.indented = false, super.key});
+  const new({required this.category, super.key});
 
   final Category category;
-
-  /// The category is inside a group.
-  final bool indented;
 
   @override
   Widget build(BuildContext context) {
     final store = AppStoreScope.of(context);
     final words = store.catalog.wordsIn(category.id);
-
-    return InkWell(
-      onTap: () => openCategoryWords(context, category.id),
-      onLongPress: () => CategoryActions.showSheet(context, category),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(indented ? 32 : 16, 8, 12, 8),
-          child: Row(
-            spacing: 12,
-            children: [
-              if (category.isCustom) _CustomIcon(category: category),
-              Expanded(
-                child: _Summary(category: category, words: words),
-              ),
-              if (_canChoose(store, words))
-                CategoryLearnToggle(category: category),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// An empty built-in category cannot be chosen until it has words, unless
-  /// it already is.
-  bool _canChoose(AppStore store, List<Word> words) =>
-      words.isNotEmpty ||
-      _isOwn(category) ||
-      store.settings.selectedCategoryIds.contains(category.id);
-}
-
-class _CustomIcon extends StatelessWidget {
-  const new({required this.category});
-
-  final Category category;
-
-  @override
-  Widget build(BuildContext context) {
-    return Icon(
-      CategoryIcons.of(category.iconName),
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-  }
-}
-
-/// The title, what the category holds and the bar.
-class _Summary extends StatelessWidget {
-  const new({required this.category, required this.words});
-
-  final Category category;
-
-  final List<Word> words;
-
-  @override
-  Widget build(BuildContext context) {
-    final store = AppStoreScope.of(context);
     final memorized = store.memorizedCount(words);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Text(
-          category.title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-        MutedText(_subtitle(store, memorized)),
-        if (memorized > 0) _ShareBar(share: memorized / words.length),
-      ],
+    return CategoryRow(
+      category: category,
+      icon: category.isOwn ? _iconOf(category) : null,
+      subtitle: _subtitle(store, words, memorized),
+      bar: memorized == 0 ? null : _ShareBar(share: memorized / words.length),
+      trailing: store.settings.selectedCategoryIds.contains(category.id)
+          ? const _StudyingMark()
+          : null,
     );
   }
+
+  static IconData _iconOf(Category category) => category.isCustom
+      ? CategoryIcons.of(category.iconName)
+      : Icons.person_outline;
 
   /// «70 слов · запомнено 18», «40 слов · новые», or «скоро» for a built-in
   /// category without words yet.
-  String _subtitle(AppStore store, int memorized) {
+  String _subtitle(AppStore store, List<Word> words, int memorized) {
     final count = RussianPlural.words(words.length);
-    if (words.isEmpty) return _isOwn(category) ? count : 'скоро';
+    if (words.isEmpty) return category.isOwn ? count : 'скоро';
     final untouched = words.every(
       (word) => store.stateOf(word.id) == LearningState.newWord,
     );
@@ -115,35 +54,40 @@ class _Summary extends StatelessWidget {
   }
 }
 
-/// Short bar of the share of remembered words; the line above already
-/// says it to a screen reader.
+/// «✓ Учу»: a status, not a button.
+class _StudyingMark extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Icon(Icons.check, size: 18, color: color),
+        Text(
+          'Учу',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bar of the share of remembered words; the line above already says it to
+/// a screen reader.
 class _ShareBar extends StatelessWidget {
   const new({required this.share});
 
   final double share;
 
   @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: SizedBox(
-          width: 120,
-          child: ClipRRect(
-            borderRadius: const BorderRadius.all(Radius.circular(2)),
-            child: LinearProgressIndicator(
-              value: share,
-              minHeight: 4,
-              color: Theme.of(context).colorScheme.primary,
-              backgroundColor: AppPalette.of(context).surface2,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ExcludeSemantics(child: ProgressBar(value: share, height: 4));
 }
-
-/// Own categories and «Свои слова»: the person fills them.
-bool _isOwn(Category category) =>
-    category.isCustom || category.id == Category.customWordsId;

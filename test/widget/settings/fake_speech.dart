@@ -36,6 +36,8 @@ class FakeSpeech extends SilentSpeechService {
 
   int stops = 0;
 
+  int settingsOpened = 0;
+
   /// What [cacheUsage] tells; [clearCache] empties it.
   SpeechCacheUsage usage = SpeechCacheUsage.empty;
 
@@ -56,6 +58,13 @@ class FakeSpeech extends SilentSpeechService {
   @override
   Future<void> stop() {
     stops += 1;
+
+    return Future.value();
+  }
+
+  @override
+  Future<void> openSystemSettings() {
+    settingsOpened += 1;
 
     return Future.value();
   }

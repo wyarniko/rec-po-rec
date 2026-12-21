@@ -3,6 +3,7 @@ import 'package:rec_po_rec/domain/import/imported_word.dart';
 import 'package:rec_po_rec/domain/learning/active_directions.dart';
 import 'package:rec_po_rec/domain/learning/scheduler.dart';
 import 'package:rec_po_rec/domain/learning/scheduler_config.dart';
+import 'package:rec_po_rec/domain/learning/undo_result.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
@@ -116,22 +117,92 @@ extension AppStoreUserContent on AppStore {
     return index;
   }
 
-  /// «Начать учить» for a familiar or new word from the word list: its
-  /// cards of the learning direction go to learning.
+  /// «Начать учить» for a familiar or new word from its card.
   Future<void> startLearningWord(String wordId) async {
+    await startLearningWords([wordId]);
+  }
+
+  /// «Начать учить» for words picked in a list: the new and familiar cards
+  /// of the learning direction go to learning, other words stay as they
+  /// are. Returns what takes it back.
+  Future<UndoResult> startLearningWords(Iterable<String> wordIds) {
     final scheduler = Scheduler(SchedulerConfig.fromSettings(settings));
-    final directions = activeDirections(settings.learningDirection, wordId);
-    final cards = [
-      for (final direction in directions)
-        if (_canStart(cardOf(CardKey(wordId, direction))))
-          scheduler.startLearning(cardOf(CardKey(wordId, direction)), now()),
-    ];
-    if (cards.isNotEmpty) await saveProgress(cards);
+
+    return _moveCards([
+      for (final wordId in wordIds)
+        for (final direction in activeDirections(
+          settings.learningDirection,
+          wordId,
+        ))
+          if (_canStart(cardOf(CardKey(wordId, direction))))
+            scheduler.startLearning(cardOf(CardKey(wordId, direction)), now()),
+    ]);
+  }
+
+  /// «Уже знаю» for words picked in a list: new words become familiar in
+  /// every enabled direction, as on selection; other words stay as they
+  /// are. Returns what takes it back.
+  Future<UndoResult> markWordsKnown(Iterable<String> wordIds) {
+    final scheduler = Scheduler(SchedulerConfig.fromSettings(settings));
+
+    return _moveCards([
+      for (final wordId in wordIds)
+        if (stateOf(wordId) == LearningState.newWord)
+          for (final direction in enabledDirections(settings, wordId))
+            scheduler.markFamiliar(cardOf(CardKey(wordId, direction)), now()),
+    ]);
+  }
+
+  /// Hides built-in words; own words are left alone.
+  Future<void> hideWords(Iterable<String> wordIds) =>
+      _setHidden(wordIds.where(_isBuiltIn).toList(), hidden: true);
+
+  /// Brings back several hidden words.
+  Future<void> restoreWords(Iterable<String> wordIds) =>
+      _setHidden(wordIds.toList(), hidden: false);
+
+  /// Adds words to a category.
+  Future<void> addToCategory(
+    Iterable<String> wordIds,
+    String categoryId,
+  ) async {
+    for (final wordId in wordIds.toList()) {
+      await services.userContent.setMembership(
+        wordId,
+        categoryId,
+        member: true,
+      );
+    }
+    await reloadCatalog();
   }
 
   /// A fresh id for an own word or category.
   String newCustomId(String prefix) =>
       '$prefix-${now().microsecondsSinceEpoch}';
+
+  /// Saves [cards] and tells how to put back what they replace.
+  Future<UndoResult> _moveCards(List<CardProgress> cards) async {
+    final undo = UndoResult(
+      restore: [for (final card in cards) ?progress[card.key]],
+      remove: [
+        for (final card in cards)
+          if (!progress.containsKey(card.key)) card.key,
+      ],
+    );
+    if (cards.isNotEmpty) await saveProgress(cards);
+
+    return undo;
+  }
+
+  bool _isBuiltIn(String wordId) =>
+      !(catalog.wordById(wordId)?.isCustom ?? true);
+
+  Future<void> _setHidden(List<String> wordIds, {required bool hidden}) async {
+    for (final wordId in wordIds) {
+      await services.userContent.setHidden(wordId, hidden: hidden);
+    }
+    await reloadCatalog();
+  }
 
   Future<void> _dropCategory(Word word, String categoryId) async {
     final rest = [...word.categoryIds]..remove(categoryId);

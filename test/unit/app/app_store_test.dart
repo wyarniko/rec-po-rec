@@ -174,4 +174,61 @@ void main() {
 
     expect(store.stateOf('slovo'), LearningState.learning);
   });
+
+  group('Several words at once', () {
+    const known = CardProgress(
+      key: CardKey('slovo', Direction.production),
+      state: LearningState.familiar,
+    );
+
+    test('start learning, words already studied are left alone', () async {
+      await store.saveProgress([known]);
+      await store.startLearningWords(['ruka']);
+
+      final undo = await store.startLearningWords(['slovo', 'ruka']);
+
+      expect(store.stateOf('slovo'), LearningState.learning);
+      expect(undo.restore, [known]);
+      expect(undo.remove, isEmpty);
+
+      await store.applyUndo(undo);
+      expect(store.stateOf('slovo'), LearningState.familiar);
+      expect(store.stateOf('ruka'), LearningState.learning);
+    });
+
+    test('become familiar only when new, and new again on undo', () async {
+      await store.startLearningWords(['slovo']);
+
+      final undo = await store.markWordsKnown(['ruka', 'slovo']);
+
+      expect(store.stateOf('ruka'), LearningState.familiar);
+      expect(store.stateOf('slovo'), LearningState.learning);
+
+      await store.applyUndo(undo);
+      expect(store.stateOf('ruka'), LearningState.newWord);
+      final stored = await store.services.progress.allProgress();
+      expect(stored.keys.map((key) => key.wordId), ['slovo']);
+    });
+
+    test('are hidden and restored, own words stay', () async {
+      await store.saveCustomWord(
+        const Word(
+          id: 'custom-1',
+          serbian: 'voz',
+          translation: 'поезд',
+          frequencyRank: 1,
+          isCustom: true,
+        ),
+      );
+
+      await store.hideWords(['ruka', 'slovo', 'custom-1']);
+      expect(store.catalog.wordById('ruka'), isNull);
+      expect(store.catalog.wordById('slovo'), isNull);
+      expect(store.catalog.wordById('custom-1'), isNotNull);
+
+      await store.restoreWords(['ruka', 'slovo']);
+      expect(store.catalog.wordById('ruka'), isNotNull);
+      expect(store.catalog.wordById('slovo'), isNotNull);
+    });
+  });
 }

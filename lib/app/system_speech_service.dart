@@ -141,6 +141,9 @@ class SystemSpeechService extends ChangeNotifier
   Future<void> rescan() => _serial(_scan);
 
   @override
+  Future<void> openSystemSettings() => _quietly(_platform.openSettings);
+
+  @override
   Future<void> speak(
     String latin, {
     double rate = 0.5,

@@ -19,10 +19,15 @@ class BrowseOptions {
     this.autoSpeak = false,
   });
 
-  /// Every state, the categories chosen for study and the speech setting.
-  factory defaults(AppSettings settings) => BrowseOptions(
-    states: LearningState.values.toSet(),
-    categoryIds: settings.selectedCategoryIds,
+  /// The speech setting with [states] and [categoryIds]; by default every
+  /// state and the categories chosen for study.
+  factory defaults(
+    AppSettings settings, {
+    Set<LearningState>? states,
+    Set<String>? categoryIds,
+  }) => BrowseOptions(
+    states: states ?? LearningState.values.toSet(),
+    categoryIds: categoryIds ?? settings.selectedCategoryIds,
     autoSpeak: settings.autoSpeak,
   );
 

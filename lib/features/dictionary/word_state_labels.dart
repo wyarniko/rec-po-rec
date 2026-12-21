@@ -12,6 +12,25 @@ abstract final class WordStateLabels {
     LearningState.mastered: 'Освоено',
   };
 
+  /// Names of a list of words in a state: «Новые», «Заучиваются».
+  static const Map<LearningState, String> plurals = {
+    LearningState.newWord: 'Новые',
+    LearningState.familiar: 'Знакомые',
+    LearningState.learning: 'Заучиваются',
+    LearningState.reviewing: 'На повторении',
+    LearningState.mastered: 'Освоенные',
+  };
+
+  /// What the person does with the words of a state, under their number in
+  /// «Мои слова».
+  static const Map<LearningState, String> verbs = {
+    LearningState.newWord: 'Новые',
+    LearningState.familiar: 'Знаю',
+    LearningState.learning: 'Заучиваю',
+    LearningState.reviewing: 'Повторяю',
+    LearningState.mastered: 'Освоено',
+  };
+
   /// An empty circle for a new word, a check for a familiar one, a half
   /// circle while learning, a circular arrow on review, a star when
   /// mastered.
@@ -34,6 +53,10 @@ abstract final class WordStateLabels {
   };
 
   static String of(LearningState state) => names[state]!;
+
+  static String pluralOf(LearningState state) => plurals[state]!;
+
+  static String verbOf(LearningState state) => verbs[state]!;
 
   static IconData iconOf(LearningState state) => icons[state]!;
 }
