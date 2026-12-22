@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rec_po_rec/core/widgets/card_surface.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
 import 'package:rec_po_rec/domain/learning/session_mode.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
@@ -183,7 +184,7 @@ void main() {
   }
 
   group('Photo size', () {
-    testWidgets('is large on the first side, smaller for an answer', (
+    testWidgets('is large on the first side and as the cover of an answer', (
       tester,
     ) async {
       await pumpSession(
@@ -206,7 +207,11 @@ void main() {
 
       await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
-      expect(_height(tester), lessThan(160));
+      final cover = tester.getRect(_image);
+      final sheet = tester.getRect(find.byType(CardSurface));
+      expect(cover.topLeft, sheet.topLeft);
+      expect(cover.width, sheet.width);
+      expect(cover.height, greaterThan(160));
     });
 
     testWidgets('is large on the open card', (tester) async {

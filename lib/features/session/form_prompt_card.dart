@@ -5,12 +5,15 @@ import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/features/session/answer_input.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
+import 'package:rec_po_rec/features/session/card_cover.dart';
+import 'package:rec_po_rec/features/session/card_menu_button.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
 import 'package:rec_po_rec/features/session/choice_list.dart';
 import 'package:rec_po_rec/features/session/form_hint_line.dart';
 import 'package:rec_po_rec/features/session/form_sentence_text.dart';
 import 'package:rec_po_rec/features/session/prompt_header.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
+import 'package:rec_po_rec/features/session/typing_card_body.dart';
 
 /// A closed form card (ADR 0004, decision 1): the sentence with a gap in
 /// place of the form, its translation, the word as the hint and the ways
@@ -37,18 +40,56 @@ class FormPromptCard extends StatelessWidget {
     final sentence = card?.formSentence;
     if (card == null || sentence == null) return const SizedBox.shrink();
 
+    final face = _Face(card: card, sentence: sentence);
+    if (controller.answer.isTyping) {
+      return TypingCardBody(
+        cover: CardCover(
+          caption: face,
+          menu: CardMenuButton(word: card.word),
+        ),
+        input: _input(),
+      );
+    }
+
     return CardScrollBody(
       children: [
         PromptHeader(card: card, controller: controller),
-        _Face(card: card, sentence: sentence),
-        _AnswerArea(owner: this, answer: controller.answer),
+        Column(spacing: 12, children: [const _Task(), face]),
+        _AnswerArea(controller: controller, answer: controller.answer),
       ],
+    );
+  }
+
+  AnswerInput _input() => AnswerInput(
+    controller: input,
+    task: 'Вставьте форму',
+    target: controller.target,
+    wrongAttempts: controller.answer.wrongAttempts,
+    onSubmit: controller.submitTyped,
+    onHint: onHint,
+    onMode: controller.chooseMode,
+  );
+}
+
+/// «ВСТАВЬТЕ ФОРМУ»; while typing, the empty field says it.
+class _Task extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Text(
+      'ВСТАВЬТЕ ФОРМУ',
+      textAlign: TextAlign.center,
+      style: theme.textTheme.labelMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }
 
-/// «ВСТАВЬТЕ ФОРМУ», the sentence with the gap, its translation and the
-/// word.
+/// The sentence with the gap, its translation and the word.
 class _Face extends StatelessWidget {
   const new({required this.card, required this.sentence});
 
@@ -65,11 +106,6 @@ class _Face extends StatelessWidget {
     return Column(
       spacing: 12,
       children: [
-        Text(
-          'ВСТАВЬТЕ ФОРМУ',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.labelMedium?.copyWith(color: muted),
-        ),
         FormSentenceText(sentence: sentence, script: script, gap: true),
         Text(
           sentence.russian,
@@ -84,29 +120,19 @@ class _Face extends StatelessWidget {
 
 /// The ways to answer and the one in use.
 class _AnswerArea extends StatelessWidget {
-  const new({required this.owner, required this.answer});
+  const new({required this.controller, required this.answer});
 
-  final FormPromptCard owner;
+  final SessionController controller;
 
   final CardAnswer answer;
 
   @override
   Widget build(BuildContext context) {
-    final controller = owner.controller;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
         AnswerModeBar(selected: answer.mode, onSelected: controller.chooseMode),
-        if (answer.isTyping)
-          AnswerInput(
-            controller: owner.input,
-            target: controller.target,
-            wrongAttempts: answer.wrongAttempts,
-            onSubmit: controller.submitTyped,
-            onHint: owner.onHint,
-          ),
         if (answer.isChoosing)
           FormChoiceList(
             forms: answer.formOptions,

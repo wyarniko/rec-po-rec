@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 
-/// Photo of a word from an asset or a file, cropped to rounded corners.
+/// Photo of a word from an asset or a file, cropped to [borderRadius].
 ///
 /// A [path] starting with [assetPrefix] is an asset; anything else is a file
 /// (a user's own photo). The photo is decoded at the width it is laid out
@@ -14,13 +14,15 @@ class WordImage extends StatelessWidget {
   const new({
     required this.path,
     this.height = 180,
+    this.borderRadius = corners,
     this.semanticLabel,
     super.key,
   });
 
   static const assetPrefix = 'assets/';
 
-  static const borderRadius = BorderRadius.all(Radius.circular(20));
+  /// Corners of a photo inside a card.
+  static const corners = BorderRadius.all(Radius.circular(20));
 
   /// How long a photo that was not in the cache takes to appear.
   static const fadeDuration = Duration(milliseconds: 180);
@@ -29,6 +31,8 @@ class WordImage extends StatelessWidget {
   final String? path;
 
   final double height;
+
+  final BorderRadius borderRadius;
 
   /// What the photo shows, for screen readers; `null` hides the photo from
   /// them.

@@ -243,7 +243,9 @@ class _SessionColumn extends StatelessWidget {
   }
 }
 
-/// «voda — начать учить · Отменить» while there is a grade to undo.
+/// «voda — начать учить · Отменить» while there is a grade to undo. It
+/// gives its room to the card while the answer is typed: the arrow in the
+/// top bar undoes too.
 class _LastAction extends StatelessWidget {
   const new({required this.state});
 
@@ -253,7 +255,9 @@ class _LastAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = state._controller;
     final last = controller.lastSwipe;
-    if (last == null) return const SizedBox.shrink();
+    if (last == null || controller.answer.isTyping) {
+      return const SizedBox.shrink();
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),

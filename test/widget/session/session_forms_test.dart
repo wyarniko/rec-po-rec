@@ -125,6 +125,26 @@ void main() {
     expect(find.text('Также: jesam'), findsOneWidget);
   });
 
+  testWidgets('the sentence stays in view while the form is typed', (
+    tester,
+  ) async {
+    await _pumpForms(tester);
+    await _tapMode(tester, 'Написать');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 283 * 3);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Вставьте форму'), findsOneWidget);
+    for (final finder in [
+      _rich('Gladan ${FormSentenceText.gapLabel}.'),
+      find.text('Я голоден.'),
+      find.byTooltip('Проверить'),
+      find.text('Подсказка'),
+      find.text('Показать'),
+    ]) {
+      expect(finder.hitTestable(), findsOneWidget, reason: '$finder');
+    }
+  });
+
   testWidgets('another spelling of the cell is right too', (tester) async {
     await _pumpForms(tester);
     await _tapMode(tester, 'Написать');

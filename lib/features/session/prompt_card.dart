@@ -19,6 +19,7 @@ import 'package:rec_po_rec/features/session/prompt_header.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/short_grammar.dart';
+import 'package:rec_po_rec/features/session/typing_card.dart';
 
 /// A closed card in learning and review: what to recall («ВСПОМНИТЕ
 /// ПО-СЕРБСКИ»), the side of its direction and the ways to answer
@@ -43,13 +44,47 @@ class PromptCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = controller.card;
     if (card == null) return const SizedBox.shrink();
+
+    // Around both layouts: opening the answer field does not speak again.
+    return AutoSpeak(
+      latin: card.word.serbian,
+      enabled: card.direction == Direction.recognition,
+      child: controller.answer.isTyping
+          ? TypingCard(card: card, input: _input(card))
+          : _ClosedCard(controller: controller, card: card),
+    );
+  }
+
+  AnswerInput _input(SessionCard card) => AnswerInput(
+    controller: input,
+    task: card.direction == Direction.recognition
+        ? 'Напишите перевод'
+        : 'Напишите по-сербски',
+    target: controller.target,
+    wrongAttempts: controller.answer.wrongAttempts,
+    onSubmit: controller.submitTyped,
+    onHint: onHint,
+    onMode: controller.chooseMode,
+  );
+}
+
+/// The card before a way to answer is chosen, or with «Варианты».
+class _ClosedCard extends StatelessWidget {
+  const new({required this.controller, required this.card});
+
+  final SessionController controller;
+
+  final SessionCard card;
+
+  @override
+  Widget build(BuildContext context) {
     final answer = controller.answer;
 
     return CardScrollBody(
       children: [
         PromptHeader(card: card, controller: controller),
         _PromptFace(card: card, photoHeight: CardPhotoSize.closed(answer)),
-        _AnswerArea(owner: this, answer: answer),
+        _AnswerArea(controller: controller, answer: answer),
       ],
     );
   }
@@ -115,28 +150,25 @@ class _SerbianPrompt extends StatelessWidget {
     final settings = store.settings;
     final word = card.word;
 
-    return AutoSpeak(
-      latin: word.serbian,
-      child: Column(
-        spacing: 8,
-        children: [
-          SerbianWordText(
-            word.serbian,
-            script: settings.script,
-            stressIndex: word.stressIndex,
-            showStress: settings.showStress,
-          ),
-          GrammarLine(
-            word: word,
-            aspectPair: store.catalog.aspectPair(word.id),
-            script: settings.script,
-          ),
-          SpeechButton(
-            text: word.serbian,
-            onPressed: SessionVoice.of(context).action(word.serbian),
-          ),
-        ],
-      ),
+    return Column(
+      spacing: 8,
+      children: [
+        SerbianWordText(
+          word.serbian,
+          script: settings.script,
+          stressIndex: word.stressIndex,
+          showStress: settings.showStress,
+        ),
+        GrammarLine(
+          word: word,
+          aspectPair: store.catalog.aspectPair(word.id),
+          script: settings.script,
+        ),
+        SpeechButton(
+          text: word.serbian,
+          onPressed: SessionVoice.of(context).action(word.serbian),
+        ),
+      ],
     );
   }
 }
@@ -172,29 +204,19 @@ class _Translation extends StatelessWidget {
 
 /// The ways to answer and the one in use.
 class _AnswerArea extends StatelessWidget {
-  const new({required this.owner, required this.answer});
+  const new({required this.controller, required this.answer});
 
-  final PromptCard owner;
+  final SessionController controller;
 
   final CardAnswer answer;
 
   @override
   Widget build(BuildContext context) {
-    final controller = owner.controller;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
         AnswerModeBar(selected: answer.mode, onSelected: controller.chooseMode),
-        if (answer.isTyping)
-          AnswerInput(
-            controller: owner.input,
-            target: controller.target,
-            wrongAttempts: answer.wrongAttempts,
-            onSubmit: controller.submitTyped,
-            onHint: owner.onHint,
-          ),
         if (answer.isChoosing)
           ChoiceList(
             options: answer.options,

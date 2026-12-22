@@ -28,9 +28,9 @@ void main() {
 
       await tester.tap(find.text('Написать'));
       await tester.pumpAndSettle();
-      expect(find.text('Сербское слово'), findsOneWidget);
-      expect(find.text('Латиницей или кириллицей'), findsOneWidget);
-      expect(find.text('Попытка 1 из 3'), findsOneWidget);
+      expect(find.text('Напишите по-сербски'), findsOneWidget);
+      expect(find.text('1 из 3'), findsOneWidget);
+      expect(find.bySemanticsLabel('Попытка 1 из 3'), findsWidgets);
 
       await typeAnswer(tester, 'Voda ');
 
@@ -47,11 +47,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'abc');
-      await tester.tap(find.text('Проверить'));
+      await tester.tap(find.byTooltip('Проверить'));
       await tester.pumpAndSettle();
 
       expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
-      expect(find.text('Попытка 2 из 3'), findsOneWidget);
+      expect(find.text('2 из 3'), findsOneWidget);
     });
 
     testWidgets('three wrong answers open the card and advise «не знаю»', (
@@ -63,7 +63,7 @@ void main() {
 
       await typeAnswer(tester, 'abc');
       expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
-      expect(find.text('Попытка 2 из 3'), findsOneWidget);
+      expect(find.text('2 из 3'), findsOneWidget);
       await typeAnswer(tester, 'abc');
       await typeAnswer(tester, 'abc');
 
