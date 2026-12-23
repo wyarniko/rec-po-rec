@@ -6,19 +6,6 @@ void main() {
     expect([for (final option in GoalOption.all) option.goal], [5, 10, 15, 20]);
   });
 
-  test('every goal tells its own words a week', () {
-    expect(
-      [for (final option in GoalOption.all) option.perWeek],
-      [
-        '35 слов в неделю',
-        '70 слов в неделю',
-        '105 слов в неделю',
-        '140 слов в неделю',
-      ],
-    );
-    expect(const GoalOption(3, '').perWeek, '21 слово в неделю');
-  });
-
   test('a dictionary shorter than a week of the goal is noted', () {
     expect(
       const GoalOption(10, '').shortDictionaryNote(18),

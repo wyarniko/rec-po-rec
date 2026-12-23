@@ -8,7 +8,7 @@ import 'package:rec_po_rec/domain/model/example.dart';
 import 'package:rec_po_rec/domain/script/transliterator.dart';
 
 /// Up to [maxCount] examples of a word. The studied word is highlighted in
-/// each sentence; a tap on an example opens its translation.
+/// each sentence; a tap on an example opens its translation and speech.
 ///
 /// Sentences follow [script]: Cyrillic for [ScriptMode.cyrillicOnly], Latin
 /// otherwise.
@@ -90,15 +90,20 @@ class _ExampleTileState extends State<_ExampleTile> {
 
   @override
   Widget build(BuildContext context) {
-    final speak = widget.onSpeak;
+    return Semantics(
+      expanded: _revealed,
+      onTapHint: _revealed ? 'скрыть перевод' : 'показать перевод',
+      child: _tile(),
+    );
+  }
 
+  Widget _tile() {
     return InkWell(
       onTap: _toggle,
       borderRadius: const BorderRadius.all(Radius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
@@ -106,18 +111,19 @@ class _ExampleTileState extends State<_ExampleTile> {
                 spacing: 2,
                 children: [
                   _Sentence(widget.example.serbian, widget.word, widget.script),
-                  _Translation(widget.example.russian, revealed: _revealed),
+                  if (_revealed) _Translation(widget.example.russian),
                 ],
               ),
             ),
-            _speakButton(speak),
+            if (_revealed) _speakButton() else const _Fold(),
           ],
         ),
       ),
     );
   }
 
-  Widget _speakButton(ValueChanged<Example>? speak) {
+  Widget _speakButton() {
+    final speak = widget.onSpeak;
     final build = widget.speakButton;
     if (speak == null || build == null) {
       return SpeakButton(
@@ -183,28 +189,35 @@ class _Sentence extends StatelessWidget {
 }
 
 class _Translation extends StatelessWidget {
-  const new(this.text, {required this.revealed});
+  const new(this.text);
 
   final String text;
-
-  final bool revealed;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    if (revealed) {
-      return Text(
-        text,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      );
-    }
 
     return Text(
-      'Показать перевод',
-      style: theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.primary,
+      text,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// The arrow of a folded example, where its speak button opens.
+class _Fold extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 48,
+      child: Icon(
+        Icons.expand_more,
+        size: 20,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }

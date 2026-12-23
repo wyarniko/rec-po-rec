@@ -1,30 +1,62 @@
 import 'package:flutter/material.dart';
-import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
+import 'package:rec_po_rec/domain/model/category.dart';
 import 'package:rec_po_rec/features/dictionary/category_section.dart';
 import 'package:rec_po_rec/features/dictionary/category_tile.dart';
-import 'package:rec_po_rec/features/dictionary/muted_text.dart';
-import 'package:rec_po_rec/features/dictionary/russian_plural.dart';
 
-/// The categories of the dictionary from simple to hard, as cards: runs of
-/// categories, collapsible groups and, at the bottom, own categories with
-/// «Свои слова». A new category is made under «Добавить».
+/// The categories of the dictionary as cards: «Учу», the ones new words come
+/// from, then the rest from simple to hard — runs of categories, collapsible
+/// groups and, at the bottom, own categories with «Свои слова». A new
+/// category is made under «Добавить».
 class CategoryCards extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final sections = CategorySection.split(
-      AppStoreScope.of(context).catalog.categories,
-    );
+    final store = AppStoreScope.of(context);
+    final chosen = store.settings.selectedCategoryIds;
+    final all = store.catalog.categories;
+    final learned = [...all.where((category) => chosen.contains(category.id))];
+    final rest = CategorySection.split([
+      ...all.where((category) => !chosen.contains(category.id)),
+    ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
-        for (final section in sections) _SectionCard(section: section),
+        if (learned.isNotEmpty) ...[
+          const _Heading('Учу'),
+          _TilesCard(categories: learned),
+          if (rest.isNotEmpty) const _Heading('Ещё'),
+        ],
+        for (final section in rest) _SectionCard(section: section),
       ],
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -36,12 +68,28 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (section.isGroup) return _GroupCard(section: section);
+    final title = section.groupTitle;
 
+    return title == null
+        ? _TilesCard(categories: section.categories)
+        : _GroupCard(
+            key: ValueKey(title),
+            title: title,
+            categories: section.categories,
+          );
+  }
+}
+
+class _TilesCard extends StatelessWidget {
+  const new({required this.categories});
+
+  final List<Category> categories;
+
+  @override
+  Widget build(BuildContext context) {
     return _Card(
       child: _Divided([
-        for (final category in section.categories)
-          CategoryTile(category: category),
+        for (final category in categories) CategoryTile(category: category),
       ]),
     );
   }
@@ -90,40 +138,32 @@ class _Divided extends StatelessWidget {
   }
 }
 
-/// A group of related categories that opens and closes. It starts open
-/// when one of its categories is chosen for study.
+/// A group of related categories that opens and closes.
 class _GroupCard extends StatefulWidget {
-  const new({required this.section});
+  const new({required this.title, required this.categories, super.key});
 
-  final CategorySection section;
+  final String title;
+
+  final List<Category> categories;
 
   @override
   State<_GroupCard> createState() => _GroupCardState();
 }
 
 class _GroupCardState extends State<_GroupCard> {
-  bool? _expanded;
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStoreScope.of(context);
-    final categories = widget.section.categories;
-    final expanded =
-        _expanded ??
-        categories.any(
-          (category) =>
-              store.settings.selectedCategoryIds.contains(category.id),
-        );
-
     return _Card(
       child: _Divided([
         _GroupHeader(
-          section: widget.section,
-          expanded: expanded,
-          onTap: () => setState(() => _expanded = !expanded),
+          title: widget.title,
+          expanded: _expanded,
+          onTap: () => setState(() => _expanded = !_expanded),
         ),
-        if (expanded)
-          for (final category in categories)
+        if (_expanded)
+          for (final category in widget.categories)
             CategoryTile(category: category, indented: true),
       ]),
     );
@@ -131,18 +171,14 @@ class _GroupCardState extends State<_GroupCard> {
 }
 
 class _GroupHeader extends StatelessWidget {
-  const new({
-    required this.section,
-    required this.expanded,
-    required this.onTap,
-  });
+  const new({required this.title, required this.expanded, required this.onTap});
 
   static const _titleStyle = TextStyle(
     fontSize: 16,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500,
   );
 
-  final CategorySection section;
+  final String title;
 
   final bool expanded;
 
@@ -155,22 +191,13 @@ class _GroupHeader extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
               spacing: 12,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
-                    children: [
-                      Text(section.groupTitle!, style: _titleStyle),
-                      MutedText(_subtitle(AppStoreScope.of(context))),
-                    ],
-                  ),
-                ),
+                Expanded(child: Text(title, style: _titleStyle)),
                 Icon(expanded ? Icons.expand_less : Icons.expand_more),
               ],
             ),
@@ -178,20 +205,5 @@ class _GroupHeader extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  /// «2 категории · 65 слов» when open, «В магазине, В кафе · 60 слов»
-  /// when closed.
-  String _subtitle(AppStore store) {
-    final categories = section.categories;
-    final words = {
-      for (final category in categories)
-        for (final word in store.catalog.wordsIn(category.id)) word.id,
-    };
-    final head = expanded
-        ? RussianPlural.categories(categories.length)
-        : categories.map((category) => category.title).join(', ');
-
-    return '$head · ${RussianPlural.words(words.length)}';
   }
 }

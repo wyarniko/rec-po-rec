@@ -36,7 +36,7 @@ void main() {
           ),
         );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Отбор: выберите'), findsOneWidget);
+    expect(_selecting(), isTrue);
 
     // «Начать учить» for one portion, by swipe and by button, until
     // learning starts.
@@ -52,11 +52,10 @@ void main() {
     }
     // The whole daily goal is one portion.
     expect(selected, greaterThanOrEqualTo(_settings.dailyGoal));
-    expect(find.textContaining('Заучивание: запомнено 0'), findsOneWidget);
+    expect(find.text('Показать ответ'), findsOneWidget);
 
     // «Показать ответ» when the card is closed, then «Запомнил», until the
-    // goal is reached. The answer mode is remembered, so later
-    // cards may open already revealed.
+    // goal is reached.
     for (var step = 0; step < 30 && !_portionDone(); step++) {
       final reveal = find.text('Показать ответ').hitTestable();
       if (reveal.evaluate().isNotEmpty) {
@@ -73,8 +72,8 @@ void main() {
   });
 }
 
-bool _selecting() =>
-    find.textContaining('Отбор: выберите').evaluate().isNotEmpty;
+/// Selection is on screen: its grades are.
+bool _selecting() => find.text('Начать учить').evaluate().isNotEmpty;
 
 /// The portion is memorized: «цель дня выполнена», the next portion's
 /// selection or the end of the new words is on screen.

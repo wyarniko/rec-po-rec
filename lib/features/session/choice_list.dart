@@ -6,7 +6,7 @@ import 'package:rec_po_rec/domain/script/answer_attempt.dart';
 import 'package:rec_po_rec/domain/script/transliterator.dart';
 import 'package:rec_po_rec/features/session/script_text.dart';
 
-/// «Варианты»: four options as pills; any choice opens the card.
+/// «Выбирать из четырёх»: four options as pills; any choice opens the card.
 class ChoiceList extends StatelessWidget {
   const new({
     required this.options,
@@ -47,13 +47,12 @@ class ChoiceList extends StatelessWidget {
                     ),
                   ),
           ),
-        const _ChoiceNote(),
       ],
     );
   }
 }
 
-/// «Варианты» of a form card (ADR 0004): forms of the word as pills.
+/// The options of a form card (ADR 0004): forms of the word as pills.
 class FormChoiceList extends StatelessWidget {
   const new({
     required this.forms,
@@ -81,25 +80,7 @@ class FormChoiceList extends StatelessWidget {
             onPressed: () => onChosen(form),
             child: _SerbianOption(latin: form, script: script),
           ),
-        const _ChoiceNote(),
       ],
-    );
-  }
-}
-
-class _ChoiceNote extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      'Любой выбор откроет карточку',
-      textAlign: TextAlign.center,
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
     );
   }
 }

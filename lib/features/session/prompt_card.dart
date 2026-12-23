@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/speech_button.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
@@ -12,6 +11,7 @@ import 'package:rec_po_rec/features/session/auto_speak.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
+import 'package:rec_po_rec/features/session/card_task.dart';
 import 'package:rec_po_rec/features/session/card_word_text.dart';
 import 'package:rec_po_rec/features/session/choice_list.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
@@ -20,8 +20,8 @@ import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/short_grammar.dart';
 
-/// A closed card in learning and review: what to recall («ВСПОМНИТЕ
-/// ПО-СЕРБСКИ»), the side of its direction and the ways to answer
+/// A closed card in learning and review: what to recall («Как
+/// по-сербски?»), the side of its direction and the way to answer in use
 /// (`docs/product/learning.md`, «Заучивание»).
 class PromptCard extends StatelessWidget {
   const new({
@@ -47,7 +47,7 @@ class PromptCard extends StatelessWidget {
 
     return CardScrollBody(
       children: [
-        PromptHeader(card: card, controller: controller),
+        PromptHeader(word: card.word, controller: controller),
         _PromptFace(card: card, photoHeight: CardPhotoSize.closed(answer)),
         _AnswerArea(owner: this, answer: answer),
       ],
@@ -77,29 +77,9 @@ class _PromptFace extends StatelessWidget {
       spacing: 12,
       children: [
         if (image) WordImage(path: card.word.imageAsset, height: photoHeight),
-        _Task(serbian ? 'ВСПОМНИТЕ ПЕРЕВОД' : 'ВСПОМНИТЕ ПО-СЕРБСКИ'),
+        CardTask(serbian ? 'Как по-русски?' : 'Как по-сербски?'),
         if (serbian) _SerbianPrompt(card: card) else _Translation(card),
       ],
-    );
-  }
-}
-
-/// What to recall, above the word.
-class _Task extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      text,
-      textAlign: TextAlign.center,
-      style: theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
     );
   }
 }
@@ -141,8 +121,8 @@ class _SerbianPrompt extends StatelessWidget {
   }
 }
 
-/// The translation for production: the Serbian word is the answer, so the
-/// grammar goes without Serbian text.
+/// The translation for production; the grammar only when it tells the word
+/// from another one with the same translation.
 class _Translation extends StatelessWidget {
   const new(this.card);
 
@@ -151,7 +131,8 @@ class _Translation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final grammar = shortGrammar(card.word);
+    final catalog = AppStoreScope.read(context).catalog;
+    final grammar = tellingGrammar(card.word, catalog.words);
 
     return Column(
       spacing: 6,
@@ -170,7 +151,8 @@ class _Translation extends StatelessWidget {
   }
 }
 
-/// The ways to answer and the one in use.
+/// The answer field or the options; nothing when the word is recalled
+/// silently.
 class _AnswerArea extends StatelessWidget {
   const new({required this.owner, required this.answer});
 
@@ -186,7 +168,6 @@ class _AnswerArea extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        AnswerModeBar(selected: answer.mode, onSelected: controller.chooseMode),
         if (answer.isTyping)
           AnswerInput(
             controller: owner.input,
@@ -194,6 +175,7 @@ class _AnswerArea extends StatelessWidget {
             wrongAttempts: answer.wrongAttempts,
             onSubmit: controller.submitTyped,
             onHint: owner.onHint,
+            onReveal: controller.reveal,
           ),
         if (answer.isChoosing)
           ChoiceList(

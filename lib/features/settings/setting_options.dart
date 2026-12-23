@@ -15,6 +15,13 @@ abstract final class SettingOptions {
     SettingOption(ScriptMode.cyrillicOnly, 'Только кириллица'),
   ];
 
+  /// The script in a word, for the first level of the settings.
+  static String scriptText(ScriptMode script) => switch (script) {
+    ScriptMode.both => 'Оба',
+    ScriptMode.latinOnly => 'Латиница',
+    ScriptMode.cyrillicOnly => 'Кириллица',
+  };
+
   static const List<SettingOption<ImageTiming>> imageTiming = [
     SettingOption(ImageTiming.immediately, 'Сразу'),
     SettingOption(ImageTiming.withSerbian, 'Вместе с сербским словом'),

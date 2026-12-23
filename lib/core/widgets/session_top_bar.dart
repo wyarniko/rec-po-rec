@@ -1,81 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
-import 'package:rec_po_rec/domain/learning/session_tab.dart';
 
-/// Top row of the session screen: close, the heading, and undo of the last
-/// grade.
+/// Top row of the session screen: close, how far the step has gone, and
+/// undo of the last grade while there is one.
 ///
-/// The heading is two tabs «Повторение» and «Новые» only when both parts
-/// of the session have cards; the tab not on screen shows how many. With
-/// one part the heading is [title].
+/// Without [progress] — the part of the session has no card — the row shows
+/// [title] instead of the bar.
 class SessionTopBar extends StatelessWidget {
   const new({
     required this.title,
-    required this.tab,
-    required this.newWordsCount,
-    required this.reviewCount,
     required this.onClose,
-    this.onTabSelected,
+    this.progress,
     this.onUndo,
     super.key,
   });
 
-  /// Heading without tabs: «Новые слова», «Повторение», «Занятие».
+  /// Height of the row, the same with and without undo.
+  static const double height = 48;
+
+  /// Heading without a card: «Новые слова», «Повторение», «Занятие».
   final String title;
 
-  final SessionTab tab;
-
-  /// Cards left in selection and learning.
-  final int newWordsCount;
-
-  /// Cards left in review.
-  final int reviewCount;
+  final SessionProgress? progress;
 
   final VoidCallback onClose;
 
-  /// `null` makes the tabs read-only.
-  final ValueChanged<SessionTab>? onTabSelected;
-
-  /// `null` disables undo: there is nothing to undo.
+  /// `null` hides undo: there is nothing to undo.
   final VoidCallback? onUndo;
-
-  /// Both parts have cards: the tabs are shown.
-  bool get showsTabs => newWordsCount > 0 && reviewCount > 0;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      spacing: 4,
-      children: [
-        IconButton(
-          onPressed: onClose,
-          icon: const Icon(Icons.close),
-          tooltip: 'Закончить занятие',
-        ),
-        Expanded(
-          child: showsTabs
-              ? _Tabs(
-                  tab: tab,
-                  labels: (
-                    _label('Повторение', reviewCount, SessionTab.review),
-                    _label('Новые', newWordsCount, SessionTab.newWords),
-                  ),
-                  onSelected: onTabSelected,
-                )
-              : _Title(title),
-        ),
-        IconButton(
-          onPressed: onUndo,
-          icon: const Icon(Icons.undo),
-          tooltip: 'Отменить последнюю оценку',
-        ),
-      ],
+    final step = progress;
+
+    return SizedBox(
+      height: height,
+      child: Row(
+        spacing: 4,
+        children: [
+          IconButton(
+            onPressed: onClose,
+            icon: const Icon(Icons.close),
+            tooltip: 'Закончить занятие',
+          ),
+          Expanded(child: step == null ? _Title(title) : _Progress(step)),
+          if (onUndo == null)
+            // The title stays in the middle; the bar runs to the edge.
+            SizedBox(width: step == null ? height : 8)
+          else
+            IconButton(
+              onPressed: onUndo,
+              icon: const Icon(Icons.undo),
+              tooltip: 'Отменить последнюю оценку',
+            ),
+        ],
+      ),
     );
   }
-
-  String _label(String name, int count, SessionTab of) =>
-      of == tab ? name : '$name · $count';
 }
+
+/// Cards of the step done out of all; the label says it in words to a
+/// screen reader: «Повторено 4 из 16».
+typedef SessionProgress = ({int done, int total, String label});
 
 class _Title extends StatelessWidget {
   const new(this.text);
@@ -97,113 +82,41 @@ class _Title extends StatelessWidget {
   }
 }
 
-class _Tabs extends StatelessWidget {
-  const new({
-    required this.tab,
-    required this.labels,
-    required this.onSelected,
-  });
+/// The bar and «4 / 16».
+class _Progress extends StatelessWidget {
+  const new(this.progress);
 
-  static const _radius = BorderRadius.all(Radius.circular(999));
-
-  final SessionTab tab;
-
-  /// Labels of the review tab and the new words tab.
-  final (String, String) labels;
-
-  final ValueChanged<SessionTab>? onSelected;
+  final SessionProgress progress;
 
   @override
   Widget build(BuildContext context) {
-    final select = onSelected;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).surface2,
-        borderRadius: _radius,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: Row(
-          children: [
-            for (final (value, label) in [
-              (SessionTab.review, labels.$1),
-              (SessionTab.newWords, labels.$2),
-            ])
-              Expanded(
-                child: _Tab(
-                  label: label,
-                  selected: value == tab,
-                  onTap: select == null ? null : () => select(value),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Tab extends StatelessWidget {
-  const new({required this.label, required this.selected, this.onTap});
-
-  final String label;
-
-  final bool selected;
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // An unselected tab takes the color of the segment behind it.
-    final background = selected
-        ? scheme.surfaceContainerLowest
-        : AppPalette.of(context).surface2;
+    final theme = Theme.of(context);
+    final (:done, :total, :label) = progress;
 
     return Semantics(
-      selected: selected,
-      button: true,
-      child: Material(
-        color: background,
-        borderRadius: _Tabs._radius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: _Tabs._radius,
-          child: SizedBox(
-            height: 44,
-            child: Center(
-              child: _TabLabel(
-                label,
-                color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-              ),
+      label: label,
+      container: true,
+      excludeSemantics: true,
+      child: Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : done / total,
+              minHeight: 6,
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
+              color: theme.colorScheme.primary,
+              backgroundColor: AppPalette.of(context).outline,
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Label that shrinks to fit a narrow tab instead of wrapping.
-class _TabLabel extends StatelessWidget {
-  const new(this.label, {required this.color});
-
-  final String label;
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Text(
-          label,
-          maxLines: 1,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
-        ),
+          Text(
+            '$done / $total',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -19,10 +19,6 @@ class GoalOption {
 
   final String title;
 
-  /// «70 слов в неделю»: the goal over a week; it reads the same for every
-  /// size of the dictionary.
-  String get perWeek => '${wordsText(goal * DateTime.daysPerWeek)} в неделю';
-
   /// «В словаре пока 18 слов: при цели 10 их хватит на 2 дня.» when the
   /// dictionary of [words] runs out within a week at this goal; `null`
   /// otherwise.

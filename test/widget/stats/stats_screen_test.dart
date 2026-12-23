@@ -84,10 +84,6 @@ void main() {
 
     expect(find.text('2 дня подряд', findRichText: true), findsOneWidget);
     expect(find.text('Рекорд'), findsOneWidget);
-    expect(
-      find.text('Сегодня засчитан. Отбор и «Пролистать» в серию не идут.'),
-      findsOneWidget,
-    );
     // Saturday 28 November: the weeks run from Monday 16 to Sunday 29.
     for (final label in [
       'Сегодня, 28 ноября, были занятия',
@@ -130,12 +126,6 @@ void main() {
       PracticeStrip.datesAround(DateTime(2026, 11, 22, 23)).last,
       DateTime(2026, 11, 22),
     );
-  });
-
-  testWidgets('says when today does not count yet', (tester) async {
-    await pumpScreen(tester, await testStore(), const StatsScreen());
-
-    expect(find.textContaining('Сегодня ещё не засчитан'), findsOneWidget);
   });
 
   testWidgets('forecasts review words for a week, overdue ones today', (
@@ -207,21 +197,5 @@ void main() {
         reason: label,
       );
     }
-  });
-
-  testWidgets('shows the daily goal', (tester) async {
-    final store = await testStore(
-      log: [
-        answer('voda', testNow, memorized: true),
-        answer('ruka', testNow, memorized: true),
-      ],
-    );
-    await pumpScreen(tester, store, const StatsScreen());
-    await tester.scrollUntilVisible(find.text('Цель дня'), 200);
-
-    expect(
-      find.text('2 из 10 новых слов запомнено', findRichText: true),
-      findsOneWidget,
-    );
   });
 }

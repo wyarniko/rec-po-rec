@@ -13,9 +13,8 @@ import 'package:rec_po_rec/features/settings/settings_section.dart';
 import 'package:rec_po_rec/features/settings/speech_cache_tile.dart';
 import 'package:rec_po_rec/features/settings/speech_engine_tile.dart';
 
-/// «Озвучка»: the speech engine, the voice, the rate, speaking a word as
-/// soon as it is shown, a check and the synthesized speech kept on the
-/// device. Without a Serbian voice in any engine the section explains how
+/// «Голос»: the speech engine, the voice, the rate, a check and the
+/// synthesized speech kept on the device. Without a Serbian voice in any engine the section explains how
 /// to install one and offers a Russian voice.
 class SpeechSettings extends StatelessWidget {
   const new({super.key});
@@ -35,7 +34,6 @@ class SpeechSettings extends StatelessWidget {
     final serbian = speech.isAvailable && !speech.readsWithRussianVoice;
 
     return SettingsSection(
-      title: 'Озвучка',
       children: [
         if (speech.engines.isNotEmpty)
           SpeechEngineTile(speech: speech, selected: settings.speechEngine),
@@ -49,7 +47,6 @@ class SpeechSettings extends StatelessWidget {
           ),
         ],
         _RateTile(rate: settings.speechRate),
-        _AutoSpeakSwitch(value: settings.autoSpeak),
         _CheckTile(speech: speech, settings: settings),
         SpeechCacheTile(speech: speech),
       ],
@@ -141,24 +138,6 @@ class _RateTile extends StatelessWidget {
       options: SettingOptions.speechRate,
       onChanged: (value) =>
           changeSettings(context, (old) => old.copyWith(speechRate: value)),
-    );
-  }
-}
-
-/// «Озвучивать сразу»: a word is spoken as soon as its card is shown.
-class _AutoSpeakSwitch extends StatelessWidget {
-  const new({required this.value});
-
-  final bool value;
-
-  @override
-  Widget build(BuildContext context) {
-    return SwitchListTile(
-      title: const Text('Озвучивать сразу'),
-      subtitle: const Text('Слово звучит, как только карточка показана'),
-      value: value,
-      onChanged: (auto) =>
-          changeSettings(context, (old) => old.copyWith(autoSpeak: auto)),
     );
   }
 }

@@ -27,15 +27,14 @@ class CategoriesStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final catalog = AppStoreScope.of(context).catalog;
     final count = wordCountIn(catalog, selected);
 
     return OnboardingStepLayout(
       title: 'С чего начнём?',
       message:
-          'Категории идут от простого к сложному. '
-          'Новые слова будут приходить только из отмеченных.',
+          'Новые слова придут из отмеченных категорий. Потом можно '
+          'поменять.',
       buttonLabel: count == 0 ? 'Дальше' : 'Дальше · ${wordsText(count)}',
       onPressed: count == 0 ? null : onNext,
       children: [
@@ -44,13 +43,6 @@ class CategoriesStep extends StatelessWidget {
           wordCount: catalog.wordCount,
           selected: selected,
           onToggle: onToggle,
-        ),
-        Text(
-          'Весь словарь — ${wordsText(catalog.words.length)}. Набор '
-          'категорий можно поменять в любой момент в «Словаре».',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
         ),
       ],
     );

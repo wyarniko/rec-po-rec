@@ -60,7 +60,7 @@ class CardAnswer {
   /// The option picked is right.
   final bool chosenCorrect;
 
-  /// A «знаю» swipe of a false friend was refused before the reveal: the
+  /// A «знаю» swipe of a false friend was refused before the reveal: a
   /// line under the grade buttons says what to do.
   final bool blocked;
 
@@ -84,29 +84,26 @@ class CardAnswer {
   /// Options are on screen.
   bool get isChoosing => mode == AnswerMode.choices && !revealed;
 
-  /// The card is opened at once: a tap on selection or «Показать».
+  /// The card is opened without an answer: a tap on selection or «Показать
+  /// ответ».
   CardAnswer reveal() => _copy(revealed: true);
 
-  /// Another way of answering is chosen; «Показать» reveals the card,
-  /// «Варианты» shows [choices] of a word card or [formChoices] of a form
+  /// Another way of answering is chosen; the card stays closed. «Выбирать
+  /// из четырёх» shows [choices] of a word card or [formChoices] of a form
   /// card.
   CardAnswer withMode(
     AnswerMode next, {
     List<Word> choices = const [],
     List<String> formChoices = const [],
-  }) {
-    final changed = CardAnswer(
-      mode: next,
-      wrongAttempts: wrongAttempts,
-      typed: typed,
-      verdict: verdict,
-      options: choices.isEmpty ? options : choices,
-      formOptions: formChoices.isEmpty ? formOptions : formChoices,
-      blocked: blocked,
-    );
-
-    return next == AnswerMode.reveal ? changed.reveal() : changed;
-  }
+  }) => CardAnswer(
+    mode: next,
+    wrongAttempts: wrongAttempts,
+    typed: typed,
+    verdict: verdict,
+    options: choices.isEmpty ? options : choices,
+    formOptions: formChoices.isEmpty ? formOptions : formChoices,
+    blocked: blocked,
+  );
 
   /// A typed answer was checked: a right one reveals the card, the third
   /// wrong one too.

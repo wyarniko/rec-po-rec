@@ -90,18 +90,13 @@ Future<AppStore> _pumpForms(
 
 Finder _rich(String text) => find.text(text, findRichText: true);
 
-Future<void> _tapMode(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label));
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets('a form card shows the gap, the translation and the word', (
     tester,
   ) async {
     await _pumpForms(tester);
 
-    expect(find.text('ВСТАВЬТЕ ФОРМУ'), findsOneWidget);
+    expect(find.text('Вставьте форму'), findsOneWidget);
     expect(_rich('Gladan ${FormSentenceText.gapLabel}.'), findsOneWidget);
     expect(find.text('Я голоден.'), findsOneWidget);
     expect(_rich('Слово: biti — быть'), findsOneWidget);
@@ -112,7 +107,7 @@ void main() {
     tester,
   ) async {
     await _pumpForms(tester);
-    await _tapMode(tester, 'Написать');
+    await chooseWay(tester, 'Писать ответ');
 
     await typeAnswer(tester, 'sam');
 
@@ -127,7 +122,7 @@ void main() {
 
   testWidgets('another spelling of the cell is right too', (tester) async {
     await _pumpForms(tester);
-    await _tapMode(tester, 'Написать');
+    await chooseWay(tester, 'Писать ответ');
 
     await typeAnswer(tester, 'jesam');
 
@@ -138,7 +133,7 @@ void main() {
     tester,
   ) async {
     await _pumpForms(tester);
-    await _tapMode(tester, 'Написать');
+    await chooseWay(tester, 'Писать ответ');
 
     for (var attempt = 0; attempt < 3; attempt++) {
       await typeAnswer(tester, 'si');
@@ -151,7 +146,7 @@ void main() {
   testWidgets('choices are other forms of the word', (tester) async {
     await _pumpForms(tester);
 
-    await _tapMode(tester, 'Выбрать');
+    await chooseWay(tester, 'Выбирать из четырёх');
 
     final options = find.descendant(
       of: find.byType(OutlinedButton),
@@ -199,7 +194,7 @@ void main() {
     expect(_rich('Гладан ${FormSentenceText.gapLabel}.'), findsOneWidget);
     expect(_rich('Слово: бити — быть'), findsOneWidget);
 
-    await _tapMode(tester, 'Выбрать');
+    await chooseWay(tester, 'Выбирать из четырёх');
     expect(find.text('сам'), findsOneWidget);
     await tester.tap(find.text('сам'));
     await tester.pumpAndSettle();
@@ -249,8 +244,9 @@ void main() {
       },
     );
 
-    expect(find.text('Повторение'), findsOneWidget);
     expect(_rich('Gladan ${FormSentenceText.gapLabel}.'), findsOneWidget);
+
+    await showAnswer(tester);
     expect(gradeButton('Вспомнил'), findsOneWidget);
   });
 

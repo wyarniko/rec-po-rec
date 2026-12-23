@@ -3,7 +3,6 @@ import 'package:rec_po_rec/app/app_store.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/model/category.dart';
-import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/features/dictionary/category_actions.dart';
 import 'package:rec_po_rec/features/dictionary/category_icons.dart';
@@ -13,10 +12,11 @@ import 'package:rec_po_rec/features/dictionary/dictionary_store.dart';
 import 'package:rec_po_rec/features/dictionary/muted_text.dart';
 import 'package:rec_po_rec/features/dictionary/russian_plural.dart';
 
-/// A row of the category list: the title, «70 слов · запомнено 18» with a
-/// bar of the share of remembered words, and «+ Учить / ✓ Учу». A built-in
-/// category without words yet says «скоро» instead. A tap opens the words,
-/// a long press the category menu.
+/// A row of the category list: the title, «70 слов» — or «18 из 70» with a
+/// bar once words of a category being learned are remembered — and the
+/// button that starts or stops learning it. A built-in category without
+/// words yet says «скоро» instead. A tap opens the words, a long press the
+/// category menu.
 class CategoryTile extends StatelessWidget {
   const new({required this.category, this.indented = false, super.key});
 
@@ -75,7 +75,8 @@ class _CustomIcon extends StatelessWidget {
   }
 }
 
-/// The title, what the category holds and the bar.
+/// The title and what the category holds, with the bar once some of its
+/// words are remembered.
 class _Summary extends StatelessWidget {
   const new({required this.category, required this.words});
 
@@ -86,7 +87,8 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = AppStoreScope.of(context);
-    final memorized = store.memorizedCount(words);
+    final learned = store.settings.selectedCategoryIds.contains(category.id);
+    final memorized = learned ? store.memorizedCount(words) : 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,23 +98,23 @@ class _Summary extends StatelessWidget {
           category.title,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ),
-        MutedText(_subtitle(store, memorized)),
-        if (memorized > 0) _ShareBar(share: memorized / words.length),
+        if (memorized > 0) ...[
+          Semantics(
+            label: 'Запомнено $memorized из ${words.length}',
+            excludeSemantics: true,
+            child: MutedText('$memorized из ${words.length}'),
+          ),
+          _ShareBar(share: memorized / words.length),
+        ] else
+          MutedText(_size),
       ],
     );
   }
 
-  /// «70 слов · запомнено 18», «40 слов · новые», or «скоро» for a built-in
-  /// category without words yet.
-  String _subtitle(AppStore store, int memorized) {
-    final count = RussianPlural.words(words.length);
-    if (words.isEmpty) return _isOwn(category) ? count : 'скоро';
-    final untouched = words.every(
-      (word) => store.stateOf(word.id) == LearningState.newWord,
-    );
-
-    return untouched ? '$count · новые' : '$count · запомнено $memorized';
-  }
+  /// «70 слов», or «скоро» for a built-in category without words yet.
+  String get _size => words.isEmpty && !_isOwn(category)
+      ? 'скоро'
+      : RussianPlural.words(words.length);
 }
 
 /// Short bar of the share of remembered words; the line above already

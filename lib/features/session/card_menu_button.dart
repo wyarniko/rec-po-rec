@@ -2,44 +2,74 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
+import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/user_content.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/session/error_report_dialog.dart';
 
-/// «⋮» of a session card: «Пометить ошибку» and «Открыть в словаре».
+/// «⋮» of a session card: «Пометить ошибку» and «Открыть в словаре». On a
+/// closed card in learning and review the ways to answer come first, with
+/// the one in use ticked.
 class CardMenuButton extends StatelessWidget {
-  const new({required this.word, super.key});
+  const new({required this.word, this.mode, this.onMode, super.key});
 
   final Word word;
 
+  /// The way to answer in use; `null` until one is chosen, which means
+  /// recalling silently.
+  final AnswerMode? mode;
+
+  /// `null` leaves the ways to answer out of the menu.
+  final ValueChanged<AnswerMode>? onMode;
+
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<_CardAction>(
+    return PopupMenuButton<VoidCallback>(
       tooltip: 'Ещё действия',
       icon: const Icon(Icons.more_vert),
-      onSelected: (action) => unawaited(_run(context, action)),
-      itemBuilder: (context) => [
-        for (final action in _CardAction.values)
-          PopupMenuItem(
-            value: action,
-            child: Row(
-              spacing: 12,
-              children: [
-                Icon(action.icon),
-                Flexible(child: Text(action.label)),
-              ],
-            ),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        if (onMode case final choose?) ...[
+          for (final way in AnswerMode.values) _modeItem(way, choose),
+          const PopupMenuDivider(),
+        ],
+        PopupMenuItem(
+          value: () => unawaited(_report(context)),
+          child: const _Item('Пометить ошибку', icon: Icons.flag_outlined),
+        ),
+        PopupMenuItem(
+          value: () => unawaited(openWordDetails(context, word.id)),
+          child: const _Item(
+            'Открыть в словаре',
+            icon: Icons.menu_book_outlined,
           ),
+        ),
       ],
     );
   }
 
-  Future<void> _run(BuildContext context, _CardAction action) =>
-      switch (action) {
-        _CardAction.report => _report(context),
-        _CardAction.open => openWordDetails(context, word.id),
-      };
+  PopupMenuEntry<VoidCallback> _modeItem(
+    AnswerMode way,
+    ValueChanged<AnswerMode> choose,
+  ) {
+    final used = way == (mode ?? AnswerMode.reveal);
+
+    return PopupMenuItem(
+      value: () => choose(way),
+      child: Semantics(
+        checked: used,
+        inMutuallyExclusiveGroup: true,
+        child: _Item(_labelOf(way), icon: used ? Icons.check : null),
+      ),
+    );
+  }
+
+  static String _labelOf(AnswerMode way) => switch (way) {
+    AnswerMode.typing => 'Писать ответ',
+    AnswerMode.choices => 'Выбирать из четырёх',
+    AnswerMode.reveal => 'Вспоминать про себя',
+  };
 
   Future<void> _report(BuildContext context) async {
     final store = AppStoreScope.read(context);
@@ -59,13 +89,22 @@ class CardMenuButton extends StatelessWidget {
   }
 }
 
-enum _CardAction {
-  report('Пометить ошибку', Icons.flag_outlined),
-  open('Открыть в словаре', Icons.menu_book_outlined);
-
-  new(this.label, this.icon);
+class _Item extends StatelessWidget {
+  const new(this.label, {required this.icon});
 
   final String label;
 
-  final IconData icon;
+  /// `null` leaves its place empty.
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 12,
+      children: [
+        Icon(icon),
+        Flexible(child: Text(label)),
+      ],
+    );
+  }
 }

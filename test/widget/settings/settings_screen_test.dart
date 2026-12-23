@@ -22,6 +22,17 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens the page [title] of the second level.
+Future<void> _openPage(WidgetTester tester, String title) async {
+  await _tapVisible(tester, find.text(title));
+  expect(find.widgetWithText(AppBar, title), findsOneWidget);
+}
+
+Future<void> _back(WidgetTester tester) async {
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+}
+
 /// Settings as stored, not only in memory.
 Future<AppSettings> _saved(AppStore store) => store.services.settings.load();
 
@@ -30,14 +41,13 @@ void main() {
     final store = await testStore();
     await pumpScreen(tester, store, const SettingsScreen());
 
-    for (final title in [
-      'Строгая проверка',
-      'Повторять из всех категорий',
-      'Показывать ударение',
-      'Озвучивать сразу',
-    ]) {
-      await _tapVisible(tester, find.text(title));
-    }
+    await _tapVisible(tester, find.text('Озвучивать сразу'));
+    await _openPage(tester, 'Занятие');
+    await _tapVisible(tester, find.text('Строгая проверка'));
+    await _tapVisible(tester, find.text('Повторять из всех категорий'));
+    await _back(tester);
+    await _openPage(tester, 'Карточка');
+    await _tapVisible(tester, find.text('Показывать ударение'));
 
     for (final settings in [store.settings, await _saved(store)]) {
       expect(settings.showStress, isFalse);
@@ -52,6 +62,7 @@ void main() {
   ) async {
     final store = await testStore();
     await pumpScreen(tester, store, const SettingsScreen());
+    await _openPage(tester, 'Занятие');
 
     await tester.scrollUntilVisible(find.text('Куда смахивать «Знаю»'), 200);
     expect(
@@ -73,6 +84,7 @@ void main() {
   testWidgets('plain names keep the same settings', (tester) async {
     final store = await testStore();
     await pumpScreen(tester, store, const SettingsScreen());
+    await _openPage(tester, 'Занятие');
 
     expect(
       find.text('Видите перевод — вспоминаете сербское слово'),
@@ -114,6 +126,29 @@ void main() {
     }
   });
 
+  testWidgets('the first level is short: names without explanations', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      await testStore(),
+      const SettingsScreen(),
+      speech: RecordingSpeech(),
+    );
+
+    final rows = tester.widgetList<ListTile>(find.byType(ListTile));
+    expect([for (final row in rows) row.subtitle].nonNulls, isEmpty);
+    expect(find.text('Сербского нет'), findsNothing);
+    for (final deeper in [
+      'Когда слово освоено',
+      'Строгая проверка',
+      'Скорость',
+      'Сбросить весь прогресс',
+    ]) {
+      expect(find.text(deeper), findsNothing, reason: deeper);
+    }
+  });
+
   testWidgets('a value picked from a list is saved and shown', (tester) async {
     final store = await testStore();
     await pumpScreen(tester, store, const SettingsScreen());
@@ -121,7 +156,7 @@ void main() {
     await _tapVisible(tester, find.text('Цель дня'));
     await tester.tap(find.text('15 новых слов'));
     await tester.pumpAndSettle();
-    expect(find.text('15 новых слов'), findsOneWidget);
+    expect(find.text('15 слов'), findsOneWidget);
     await _tapVisible(tester, find.text('Письмо'));
     await tester.tap(find.text('Только латиница'));
     await tester.pumpAndSettle();
@@ -129,12 +164,13 @@ void main() {
     final saved = await _saved(store);
     expect(saved.script, ScriptMode.latinOnly);
     expect(saved.dailyGoal, 15);
-    expect(find.text('Только латиница'), findsOneWidget);
+    expect(find.text('Латиница'), findsOneWidget);
   });
 
   testWidgets('a dismissed choice changes nothing', (tester) async {
     final store = await testStore();
     await pumpScreen(tester, store, const SettingsScreen());
+    await _openPage(tester, 'Карточка');
 
     await _tapVisible(tester, find.text('Когда показывать картинку'));
     await tester.tapAt(const Offset(10, 10));
@@ -148,6 +184,8 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester, await testStore(), const SettingsScreen());
+    expect(find.text('Сербского нет'), findsOneWidget);
+    await _openPage(tester, 'Голос');
     final hint = find.textContaining('Синтез речи → Google');
 
     await tester.scrollUntilVisible(hint, 200);
@@ -163,13 +201,15 @@ void main() {
       const SettingsScreen(),
       speech: RecordingSpeech(),
     );
+    await _openPage(tester, 'Голос');
 
-    await _tapVisible(tester, find.text('Голос'));
+    final voice = find.widgetWithText(ListTile, 'Голос');
+    await _tapVisible(tester, voice);
     await tester.tap(find.text('sr-test-voice'));
     await tester.pumpAndSettle();
     expect(store.settings.voiceName, 'sr-test-voice');
 
-    await _tapVisible(tester, find.text('Голос'));
+    await _tapVisible(tester, voice);
     await tester.tap(find.text('Системный, сербский'));
     await tester.pumpAndSettle();
     expect(store.settings.voiceName, isNull);
@@ -180,6 +220,7 @@ void main() {
       progress: [card('voda', LearningState.learning)],
     );
     await pumpScreen(tester, store, const SettingsScreen());
+    await _openPage(tester, 'Данные');
 
     await _tapVisible(tester, find.text('Сбросить весь прогресс'));
     await tester.tap(find.text('Отмена'));
@@ -200,6 +241,7 @@ void main() {
     final store = await testStore();
     await store.reportError(ErrorReport(wordId: 'voda', at: testNow));
     await pumpScreen(tester, store, const SettingsScreen());
+    await _openPage(tester, 'Данные');
 
     await tester.scrollUntilVisible(find.text('1 слово'), 200);
     await _tapVisible(tester, find.text('Помеченные ошибки'));
@@ -207,13 +249,11 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Помеченные ошибки'), findsOneWidget);
   });
 
-  testWidgets('«Справка» opens «Как это работает» and «Как читать»', (
+  testWidgets('the help opens «Как это работает» and «Как читать»', (
     tester,
   ) async {
     await pumpScreen(tester, await testStore(), const SettingsScreen());
 
-    await tester.scrollUntilVisible(find.text('Версия'), 200);
-    expect(find.text('СПРАВКА'), findsOneWidget);
     await _tapVisible(tester, find.text('Как это работает'));
     expect(find.byType(HowItWorksScreen), findsOneWidget);
     await tester.pageBack();
@@ -225,6 +265,7 @@ void main() {
 
   testWidgets('«Источники» is honest and lists licenses', (tester) async {
     await pumpScreen(tester, await testStore(), const SettingsScreen());
+    await _openPage(tester, 'О приложении');
 
     await _tapVisible(tester, find.text('Источники'));
 

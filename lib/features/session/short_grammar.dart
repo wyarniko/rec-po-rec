@@ -14,3 +14,21 @@ String? shortGrammar(Word word) {
     GrammarLine.aspectLabels[word.aspect],
   ].nonNulls.join(' · ');
 }
+
+/// [shortGrammar] of [word] when it helps to tell the word from another of
+/// [dictionary] with the same translation: «дом» is both kuća (ж. р.) and
+/// dom (м. р.). `null` when the translation points at one word.
+String? tellingGrammar(Word word, Iterable<Word> dictionary) {
+  final grammar = shortGrammar(word);
+  final meanings = _meanings(word);
+  final rivals = dictionary.where(
+    (other) => other.id != word.id && _meanings(other).any(meanings.contains),
+  );
+
+  return rivals.any((other) => shortGrammar(other) != grammar) ? grammar : null;
+}
+
+Set<String> _meanings(Word word) => {
+  for (final meaning in word.translation.split(','))
+    meaning.trim().toLowerCase(),
+};

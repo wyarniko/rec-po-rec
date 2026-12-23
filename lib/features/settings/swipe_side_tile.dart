@@ -2,32 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/features/settings/change_settings.dart';
-import 'package:rec_po_rec/features/settings/settings_section.dart';
 
-/// «Жесты»: «Куда смахивать «Знаю»», left or right
-/// (`invertSwipes`); the grading buttons follow the swipes.
-class GestureSettings extends StatelessWidget {
+/// «Куда смахивать «Знаю»», left or right (`invertSwipes`); the grading
+/// buttons follow the swipes.
+class SwipeSideTile extends StatelessWidget {
   const new({super.key});
 
   static const title = 'Куда смахивать «Знаю»';
 
   @override
   Widget build(BuildContext context) {
-    return const SettingsSection(
-      title: 'Жесты',
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              title: Text(title),
-              subtitle: Text('Кнопки под карточкой встанут на ту же сторону'),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: _SideChoice(),
-            ),
-          ],
+        ListTile(
+          title: Text(title),
+          subtitle: Text('Кнопки под карточкой встанут на ту же сторону'),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: _SideChoice(),
         ),
       ],
     );
@@ -59,7 +53,7 @@ class _SideChoice extends StatelessWidget {
     final palette = AppPalette.of(context);
 
     return Semantics(
-      label: GestureSettings.title,
+      label: SwipeSideTile.title,
       child: SegmentedButton<bool>(
         segments: _sides,
         selected: {inverted},

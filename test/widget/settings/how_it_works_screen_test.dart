@@ -62,7 +62,7 @@ void main() {
     expect(left, findsOneWidget);
     expect(find.text('← Уже знаю'), findsOneWidget);
     expect(find.text('Начать учить →'), findsOneWidget);
-    expect(find.textContaining('нажмите «Отменить»'), findsOneWidget);
+    expect(find.textContaining('нажмите стрелку вверху'), findsOneWidget);
   });
 
   testWidgets('inverted swipes put «знаю» on the right', (tester) async {

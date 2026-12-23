@@ -94,7 +94,7 @@ void main() {
       session
         ..swiped(knew: false)
         ..swiped(knew: false)
-        ..chooseMode(AnswerMode.reveal);
+        ..reveal();
       expect(session.answer.revealed, isTrue);
       final serial = session.serial;
 
@@ -173,18 +173,6 @@ void main() {
       expect(session.answer.mode, AnswerMode.choices);
       expect(session.answer.isChoosing, isTrue);
       expect(session.answer.options, contains(ruka));
-    });
-
-    test('the last swipe is named until it is undone', () async {
-      final session = await _controller();
-      expect(session.lastSwipe, isNull);
-
-      session.swiped(knew: false);
-      expect(session.lastSwipe?.card.word, voda);
-      expect(session.lastSwipe?.knew, isFalse);
-
-      session.undo();
-      expect(session.lastSwipe, isNull);
     });
 
     test('the hint about swipes waits for «Понятно»', () async {

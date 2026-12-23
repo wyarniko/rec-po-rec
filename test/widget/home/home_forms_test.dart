@@ -146,6 +146,12 @@ void main() {
       expect(find.text('сегодня ждут: 1'), findsOneWidget);
     });
 
+    testWidgets('has none until a form is on review', (tester) async {
+      await pumpScreen(tester, await _store(), const StatsScreen());
+
+      expect(find.text('Формы'), findsNothing);
+    });
+
     testWidgets('has none while they are off', (tester) async {
       final store = await _store(
         settings: _formsOn.copyWith(formDrills: false),
@@ -160,10 +166,14 @@ void main() {
     testWidgets('the drills switch on and take a daily limit', (tester) async {
       final store = await testStore();
       await pumpScreen(tester, store, const SettingsScreen());
+      await _tapVisible(tester, find.text('Занятие'));
       expect(find.text('Новых форм в день'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       await _tapVisible(tester, find.text('Тренировка форм'));
       expect(store.settings.formDrills, isTrue);
+      await _tapVisible(tester, find.text('Занятие'));
       await _tapVisible(tester, find.text('Новых форм в день'));
       await tester.tap(find.text('10 новых форм'));
       await tester.pumpAndSettle();

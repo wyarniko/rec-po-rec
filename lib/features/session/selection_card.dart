@@ -4,7 +4,6 @@ import 'package:rec_po_rec/app/speech_button.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/core/widgets/examples_list.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
-import 'package:rec_po_rec/core/widgets/reveal_button.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
 import 'package:rec_po_rec/core/widgets/word_badges.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
@@ -14,7 +13,6 @@ import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_routes.dart';
 import 'package:rec_po_rec/features/session/auto_speak.dart';
-import 'package:rec_po_rec/features/session/card_label.dart';
 import 'package:rec_po_rec/features/session/card_menu_button.dart';
 import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
@@ -112,12 +110,9 @@ class _RevealArea extends StatelessWidget {
       spacing: 12,
       children: [
         if (falseFriend) const _FalseFriendWarning(),
-        RevealButton(
-          title: serbianShown ? 'Показать перевод' : 'Показать слово',
-          subtitle: serbianShown
-              ? 'перевод, картинка и примеры'
-              : 'сербское слово, картинка и примеры',
+        TextButton(
           onPressed: onReveal,
+          child: Text(serbianShown ? 'Показать перевод' : 'Показать слово'),
         ),
       ],
     );
@@ -163,7 +158,7 @@ class _OpenSelection extends StatelessWidget {
   }
 }
 
-/// Category or the marks of the word, and the card menu.
+/// The marks of the word and the card menu.
 class _Header extends StatelessWidget {
   const new({required this.word});
 
@@ -171,43 +166,21 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final marked = word.isFalseFriend || word.isTranslationUnverified;
-
     return Row(
       spacing: 8,
       children: [
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
-            child: marked
-                ? WordBadges(
-                    falseFriend: word.isFalseFriend,
-                    translationUnverified: word.isTranslationUnverified,
-                  )
-                : _CategoryLabel(word: word),
+            child: WordBadges(
+              falseFriend: word.isFalseFriend,
+              translationUnverified: word.isTranslationUnverified,
+            ),
           ),
         ),
         CardMenuButton(word: word),
       ],
     );
-  }
-}
-
-class _CategoryLabel extends StatelessWidget {
-  const new({required this.word});
-
-  final Word word;
-
-  @override
-  Widget build(BuildContext context) {
-    final store = AppStoreScope.read(context);
-    final selected = store.settings.selectedCategoryIds;
-    final id =
-        word.categoryIds.where(selected.contains).firstOrNull ??
-        word.categoryIds.firstOrNull;
-    final title = id == null ? null : store.catalog.categoryById(id)?.title;
-
-    return title == null ? const SizedBox.shrink() : CardLabel(title);
   }
 }
 

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/domain/learning/streak.dart';
-import 'package:rec_po_rec/features/shell/caption_text.dart';
 import 'package:rec_po_rec/features/shell/panel.dart';
 import 'package:rec_po_rec/features/shell/russian_plural.dart';
 import 'package:rec_po_rec/features/stats/practice_strip.dart';
 
-/// «Серия»: days in a row, the record, the last two calendar weeks and
-/// whether today already counts.
+/// «Серия»: days in a row, the record and the last two calendar weeks.
 class StreakCard extends StatelessWidget {
   const new({
     required this.streak,
@@ -14,8 +12,6 @@ class StreakCard extends StatelessWidget {
     required this.now,
     super.key,
   });
-
-  static const _rule = 'Отбор и «Пролистать» в серию не идут.';
 
   final Streak streak;
 
@@ -26,12 +22,6 @@ class StreakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final today = streak.practicedToday
-        ? 'Сегодня засчитан.'
-        : 'Сегодня ещё не засчитан: нужен хотя бы один ответ в заучивании '
-              'или повторении.';
-
     return Panel(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       child: Column(
@@ -40,12 +30,6 @@ class StreakCard extends StatelessWidget {
         children: [
           _StreakHeader(streak),
           PracticeStrip(practiceDays: practiceDays, now: now),
-          Text(
-            '$today $_rule',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
         ],
       ),
     );
@@ -62,13 +46,7 @@ class _StreakHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [const CaptionText('Серия'), _DaysInRow(streak.current)],
-          ),
-        ),
+        Expanded(child: _DaysInRow(streak.current)),
         _Record(best: streak.best),
       ],
     );

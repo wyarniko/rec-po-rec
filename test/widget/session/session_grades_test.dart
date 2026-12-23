@@ -22,28 +22,23 @@ void main() {
 
       expect(store.stateOf('voda'), LearningState.learning);
       expect(find.text('ruka'), findsOneWidget);
-      expect(find.text('voda — начать учить'), findsOneWidget);
 
       await grade(tester, 'Уже знаю');
       expect(store.stateOf('ruka'), LearningState.familiar);
     });
 
-    testWidgets('in learning they wait for the answer', (tester) async {
+    testWidgets('a closed learning card offers only the answer', (
+      tester,
+    ) async {
       final store = await pumpSession(
         tester,
         progress: [learning(voda), learning(ruka)],
       );
-
-      expect(gradeEnabled(tester, 'Запомнил'), isFalse);
-      expect(gradeEnabled(tester, 'Показать ещё'), isFalse);
-      expect(find.text('Сначала ответьте — потом оцените'), findsOneWidget);
-      await tester.tap(gradeButton('Запомнил'), warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(store.stateOf('voda'), LearningState.learning);
+      expect(gradeButton('Запомнил'), findsNothing);
+      expect(gradeButton('Показать ещё'), findsNothing);
 
       await showAnswer(tester);
-      expect(gradeEnabled(tester, 'Запомнил'), isTrue);
-      expect(find.text('или смахните карточку'), findsOneWidget);
+      expect(find.text('Показать ответ'), findsNothing);
 
       await grade(tester, 'Запомнил');
       expect(store.stateOf('voda'), LearningState.reviewing);
@@ -63,7 +58,7 @@ void main() {
 
       await swipe(tester, SwipeSide.left);
 
-      expect(find.text('Перевод: вода'), findsOneWidget);
+      expect(find.text('вода'), findsOneWidget);
       expect(store.stateOf('voda'), LearningState.learning);
       expect(store.log, isEmpty);
       final open = tester.widget<SwipeCard>(find.byType(SwipeCard));
@@ -80,23 +75,23 @@ void main() {
         mode: SessionMode.review,
         progress: [dueCard(voda)],
       );
-      expect(gradeEnabled(tester, 'Вспомнил'), isFalse);
+      expect(gradeButton('Вспомнил'), findsNothing);
 
       await swipe(tester, SwipeSide.right);
 
-      expect(find.text('Перевод: вода'), findsOneWidget);
+      expect(find.text('вода'), findsOneWidget);
       expect(store.log, isEmpty);
       expect(gradeEnabled(tester, 'Не вспомнил'), isTrue);
     });
 
-    testWidgets('options keep the grades inactive until one is picked', (
+    testWidgets('options come without grades until one is picked', (
       tester,
     ) async {
       await pumpSession(tester, progress: [learning(voda), learning(ruka)]);
 
-      await tester.tap(find.text('Выбрать'));
-      await tester.pumpAndSettle();
-      expect(gradeEnabled(tester, 'Запомнил'), isFalse);
+      await chooseWay(tester, 'Выбирать из четырёх');
+      expect(gradeButton('Запомнил'), findsNothing);
+      expect(find.text('Показать ответ'), findsNothing);
 
       await tester.tap(find.text('voda'));
       await tester.pumpAndSettle();
@@ -111,8 +106,7 @@ void main() {
         progress: [learning(voda), learning(ruka)],
       );
 
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
       await typeAnswer(tester, 'voda');
       await grade(tester, 'Запомнил');
 
@@ -120,9 +114,11 @@ void main() {
       expect(find.text('рука'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
 
-      await tester.tap(find.text('Показать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Вспоминать про себя');
       expect(store.settings.answerMode, AnswerMode.reveal);
+      // The card stays closed: the way changes, the answer is not shown.
+      expect(find.text('Показать ответ'), findsOneWidget);
+      expect(find.text('ruka'), findsNothing);
     });
 
     testWidgets('a session starts with the way chosen last time', (
@@ -139,6 +135,39 @@ void main() {
       expect(find.text('Показать ответ'), findsNothing);
     });
 
+    testWidgets('the menu ticks the way in use', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpSession(tester, progress: [learning(voda), learning(ruka)]);
+
+      await tester.tap(find.byTooltip('Ещё действия'));
+      await tester.pumpAndSettle();
+
+      for (final (label, used) in [
+        ('Писать ответ', false),
+        ('Выбирать из четырёх', false),
+        ('Вспоминать про себя', true),
+      ]) {
+        expect(
+          tester.getSemantics(find.text(label)),
+          isSemantics(label: label, hasCheckedState: true, isChecked: used),
+        );
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('the menu of an open card has no ways to answer', (
+      tester,
+    ) async {
+      await pumpSession(tester, progress: [learning(voda), learning(ruka)]);
+      await showAnswer(tester);
+
+      await tester.tap(find.byTooltip('Ещё действия'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Пометить ошибку'), findsOneWidget);
+      expect(find.text('Писать ответ'), findsNothing);
+    });
+
     testWidgets('selection is not affected by the way chosen', (tester) async {
       await pumpSession(
         tester,
@@ -151,23 +180,25 @@ void main() {
   });
 
   group('Heading', () {
-    testWidgets('tabs appear only when both parts have cards', (tester) async {
+    testWidgets('a mixed session counts each part from the start', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await pumpSession(
         tester,
         mode: SessionMode.mixed,
         progress: [dueCard(voda)],
       );
-
-      expect(find.text('Повторение'), findsOneWidget);
-      expect(find.text('Новые · 1'), findsOneWidget);
-      expect(find.text('Повторено 0 из 1'), findsOneWidget);
+      expect(find.text('0 / 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Повторено 0 из 1'), findsOneWidget);
 
       await showAnswer(tester);
       await grade(tester, 'Вспомнил');
 
-      // Only new words are left: a title instead of the tabs.
-      expect(find.text('Новые · 1'), findsNothing);
-      expect(find.text('Новые слова'), findsOneWidget);
+      // New words follow by themselves: there are no tabs to choose from.
+      expect(find.text('ruka'), findsOneWidget);
+      expect(find.bySemanticsLabel('Отобрано 0 из 1'), findsOneWidget);
+      semantics.dispose();
     });
   });
 }

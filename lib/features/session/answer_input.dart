@@ -3,11 +3,11 @@ import 'package:rec_po_rec/core/theme/app_theme.dart';
 import 'package:rec_po_rec/domain/script/answer_attempt.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 
-/// «Написать»: the answer field, what it takes and the attempt
-/// («Латиницей или кириллицей · Попытка 1 из 3»), «Подсказка» for the next
-/// letter and «Проверить» (`docs/product/learning.md`, «Заучивание»). The
-/// keyboard «готово» checks the answer too and keeps the keyboard open for
-/// the next attempt.
+/// «Писать ответ»: the answer field, «Подсказка» for the next letter and
+/// «Проверить», which is «Показать» while the field is empty
+/// (`docs/product/learning.md`, «Заучивание»). The attempts are counted from
+/// the first mistake. The keyboard «готово» checks the answer too and keeps
+/// the keyboard open for the next attempt.
 class AnswerInput extends StatelessWidget {
   const new({
     required this.controller,
@@ -15,6 +15,7 @@ class AnswerInput extends StatelessWidget {
     required this.wrongAttempts,
     required this.onSubmit,
     required this.onHint,
+    required this.onReveal,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class AnswerInput extends StatelessWidget {
   /// «Подсказка»: puts the next letter of the answer.
   final VoidCallback onHint;
 
+  /// «Показать»: the person gives up.
+  final VoidCallback onReveal;
+
   @override
   Widget build(BuildContext context) {
     // Taps on the buttons belong to the field: the keyboard stays up.
@@ -39,11 +43,7 @@ class AnswerInput extends StatelessWidget {
         spacing: 8,
         children: [
           _Field(owner: this),
-          _Attempts(
-            serbian: target == AnswerTarget.serbian,
-            attempt: wrongAttempts + 1,
-          ),
-          _Actions(onHint: onHint, onCheck: () => onSubmit(controller.text)),
+          _Actions(owner: this),
         ],
       ),
     );
@@ -61,6 +61,7 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final serbian = owner.target == AnswerTarget.serbian;
+    final wrong = owner.wrongAttempts;
 
     return TextField(
       controller: owner.controller,
@@ -78,9 +79,12 @@ class _Field extends StatelessWidget {
             )
           : theme.textTheme.bodyLarge,
       decoration: InputDecoration(
-        labelText: serbian ? 'Сербское слово' : 'Перевод',
-        errorText: owner.wrongAttempts > 0
-            ? 'Неверно — попробуйте ещё раз'
+        hintText: serbian ? 'Сербское слово' : 'Перевод',
+        hintStyle: theme.textTheme.bodyLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        errorText: wrong > 0
+            ? 'Неверно · попытка ${wrong + 1} из ${CardAnswer.maxAttempts}'
             : null,
         border: const OutlineInputBorder(borderRadius: _radius),
       ),
@@ -88,44 +92,11 @@ class _Field extends StatelessWidget {
   }
 }
 
-/// What the field takes and «Попытка N из 3».
-class _Attempts extends StatelessWidget {
-  const new({required this.serbian, required this.attempt});
-
-  final bool serbian;
-
-  final int attempt;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodySmall?.copyWith(
-      fontSize: 13,
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-
-    return Row(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: Text(
-            serbian ? 'Латиницей или кириллицей' : 'По-русски',
-            style: style,
-          ),
-        ),
-        Text('Попытка $attempt из ${CardAnswer.maxAttempts}', style: style),
-      ],
-    );
-  }
-}
-
-/// «Подсказка» and «Проверить».
+/// «Подсказка» and «Проверить» or «Показать».
 class _Actions extends StatelessWidget {
-  const new({required this.onHint, required this.onCheck});
+  const new({required this.owner});
 
-  final VoidCallback onHint;
-
-  final VoidCallback onCheck;
+  final AnswerInput owner;
 
   @override
   Widget build(BuildContext context) {
@@ -137,20 +108,16 @@ class _Actions extends StatelessWidget {
           child: Tooltip(
             message: 'Подставить следующую букву',
             child: TextButton.icon(
-              onPressed: onHint,
+              onPressed: owner.onHint,
               icon: const Icon(Icons.lightbulb_outline),
               label: const _OneLine('Подсказка'),
             ),
           ),
         ),
         Flexible(
-          child: FilledButton(
-            onPressed: onCheck,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-            ),
-            child: const _OneLine('Проверить'),
+          child: ListenableBuilder(
+            listenable: owner.controller,
+            builder: (context, _) => _MainButton(owner: owner),
           ),
         ),
       ],
@@ -158,8 +125,37 @@ class _Actions extends StatelessWidget {
   }
 }
 
-/// A button label that never wraps: it shrinks with an ellipsis when large
-/// text leaves no room.
+/// «Проверить» once something is typed, «Показать» before that.
+class _MainButton extends StatelessWidget {
+  const new({required this.owner});
+
+  static final ButtonStyle _style = FilledButton.styleFrom(
+    minimumSize: const Size(0, 48),
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+  );
+
+  final AnswerInput owner;
+
+  @override
+  Widget build(BuildContext context) {
+    final typed = owner.controller.text;
+
+    return typed.trim().isEmpty
+        ? FilledButton.tonal(
+            onPressed: owner.onReveal,
+            style: _style,
+            child: const _OneLine('Показать'),
+          )
+        : FilledButton(
+            onPressed: () => owner.onSubmit(typed),
+            style: _style,
+            child: const _OneLine('Проверить'),
+          );
+  }
+}
+
+/// A button label that never wraps: when large text leaves no room, it gets
+/// smaller instead of losing its end.
 class _OneLine extends StatelessWidget {
   const new(this.text);
 
@@ -167,6 +163,6 @@ class _OneLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
   }
 }

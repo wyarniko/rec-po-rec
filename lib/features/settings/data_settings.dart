@@ -16,7 +16,6 @@ class DataSettings extends StatelessWidget {
     final reports = AppStoreScope.of(context).errorReports.length;
 
     return SettingsSection(
-      title: 'Данные',
       children: [
         ListTile(
           minTileHeight: 64,

@@ -1,121 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rec_po_rec/core/widgets/session_top_bar.dart';
-import 'package:rec_po_rec/domain/learning/session_tab.dart';
 
 import 'pump_themed.dart';
 
-VoidCallback? _undoAction(WidgetTester tester) => tester
-    .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
-    .onPressed;
+const SessionProgress _progress = (
+  done: 4,
+  total: 16,
+  label: 'Повторено 4 из 16',
+);
 
 void main() {
+  final undo = find.byTooltip('Отменить последнюю оценку');
+
   group('SessionTopBar', () {
-    testWidgets('with both parts it shows tabs, the other with its count', (
-      tester,
-    ) async {
+    testWidgets('shows how far the step has gone', (tester) async {
+      final semantics = tester.ensureSemantics();
       await pumpThemed(
         tester,
-        SessionTopBar(
-          title: 'Занятие',
-          tab: SessionTab.review,
-          newWordsCount: 5,
-          reviewCount: 12,
-          onClose: () {},
-        ),
+        SessionTopBar(title: 'Занятие', progress: _progress, onClose: () {}),
       );
 
-      expect(find.text('Повторение'), findsOneWidget);
-      expect(find.text('Новые · 5'), findsOneWidget);
+      expect(find.text('4 / 16'), findsOneWidget);
       expect(find.text('Занятие'), findsNothing);
-      expect(
-        tester.getCenter(find.text('Повторение')).dx,
-        lessThan(tester.getCenter(find.text('Новые · 5')).dx),
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
       );
+      expect(bar.value, 0.25);
+      expect(find.bySemanticsLabel('Повторено 4 из 16'), findsOneWidget);
+      semantics.dispose();
     });
 
-    testWidgets('with one part it shows the title instead of tabs', (
-      tester,
-    ) async {
+    testWidgets('without a card it shows the title', (tester) async {
       await pumpThemed(
         tester,
-        SessionTopBar(
-          title: 'Новые слова',
-          tab: SessionTab.newWords,
-          newWordsCount: 3,
-          reviewCount: 0,
-          onClose: () {},
-        ),
+        SessionTopBar(title: 'Новые слова', onClose: () {}),
       );
 
       expect(find.text('Новые слова'), findsOneWidget);
-      expect(find.text('Повторение · 0'), findsNothing);
-      expect(find.text('Повторение'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('undo is disabled when there is nothing to undo', (
+    testWidgets('undo appears only when there is something to undo', (
       tester,
     ) async {
       await pumpThemed(
         tester,
-        SessionTopBar(
-          title: 'Повторение',
-          tab: SessionTab.review,
-          newWordsCount: 0,
-          reviewCount: 1,
-          onClose: () {},
-        ),
+        SessionTopBar(title: '', progress: _progress, onClose: () {}),
       );
+      expect(undo, findsNothing);
 
-      expect(_undoAction(tester), isNull);
-      expect(find.byTooltip('Отменить последнюю оценку'), findsOneWidget);
-      expect(find.byTooltip('Закончить занятие'), findsOneWidget);
-    });
-
-    testWidgets('reports close, undo and the tapped tab', (tester) async {
       final events = <String>[];
       await pumpThemed(
         tester,
         SessionTopBar(
-          title: 'Занятие',
-          tab: SessionTab.newWords,
-          newWordsCount: 5,
-          reviewCount: 2,
+          title: '',
+          progress: _progress,
           onClose: () => events.add('close'),
           onUndo: () => events.add('undo'),
-          onTabSelected: (tab) => events.add(tab.name),
         ),
       );
-
       await tester.tap(find.byTooltip('Закончить занятие'));
-      await tester.tap(find.byTooltip('Отменить последнюю оценку'));
-      await tester.tap(find.text('Повторение · 2'));
+      await tester.tap(undo);
 
-      expect(events, ['close', 'undo', 'review']);
-    });
-
-    testWidgets('marks the current tab as selected', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await pumpThemed(
-        tester,
-        SessionTopBar(
-          title: 'Занятие',
-          tab: SessionTab.review,
-          newWordsCount: 5,
-          reviewCount: 2,
-          onClose: () {},
-        ),
-      );
-
-      expect(
-        tester.getSemantics(find.text('Повторение')),
-        isSemantics(isSelected: true, isButton: true, label: 'Повторение'),
-      );
-      expect(
-        tester.getSemantics(find.text('Новые · 5')),
-        isSemantics(isSelected: false, isButton: true, label: 'Новые · 5'),
-      );
-      semantics.dispose();
+      expect(events, ['close', 'undo']);
     });
   });
 }

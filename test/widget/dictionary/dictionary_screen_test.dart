@@ -9,17 +9,24 @@ import 'package:rec_po_rec/features/dictionary/word_editor_screen.dart';
 
 import 'dictionary_test_app.dart';
 
-/// «+ Учить / ✓ Учу» of the category [title].
+/// The button that starts or stops learning the category [title].
 Finder _toggle(String title) => find.byWidgetPredicate(
   (widget) => widget is CategoryLearnToggle && widget.category.title == title,
 );
 
-/// The label [label] on the toggle of the category [title].
-Finder _toggleLabel(String title, String label) =>
-    find.descendant(of: _toggle(title), matching: find.text(label));
+/// Whether the category [title] is marked as learned.
+bool _learned(WidgetTester tester, String title) => tester.any(
+  find.descendant(
+    of: _toggle(title),
+    matching: find.byIcon(Icons.check_circle),
+  ),
+);
+
+double _top(WidgetTester tester, String text) =>
+    tester.getTopLeft(find.text(text)).dy;
 
 Future<void> _openAddSheet(WidgetTester tester) async {
-  await tester.tap(find.text('Добавить'));
+  await tester.tap(find.byTooltip('Добавить'));
   await tester.pumpAndSettle();
 }
 
@@ -44,31 +51,30 @@ void main() {
       expect(find.text('Словарь'), findsOneWidget);
       expect(find.byTooltip('Ещё'), findsOneWidget);
       expect(find.text('Найти слово или перевод'), findsOneWidget);
-      expect(find.text('КАТЕГОРИИ · ОТ ПРОСТОГО К СЛОЖНОМУ'), findsOneWidget);
-      expect(find.text('Добавить'), findsOneWidget);
+      expect(find.byTooltip('Добавить'), findsOneWidget);
       final titles = [
+        'Учу',
         'Первые слова',
+        'Ещё',
         'Буквы',
         'Быт',
         'Базовые глаголы',
         'Ложные друзья',
         'Свои слова',
       ];
-      final tops = [
-        for (final title in titles) tester.getTopLeft(find.text(title)).dy,
-      ];
+      final tops = [for (final title in titles) _top(tester, title)];
       expect(tops, orderedEquals([...tops]..sort()));
-      expect(find.text('2 слова · новые'), findsNWidgets(2));
+      expect(find.text('2 слова'), findsNWidgets(2));
       expect(find.text('0 слов'), findsOneWidget);
     });
 
-    testWidgets('«+ Учить / ✓ Учу» chooses a category for study and back', (
+    testWidgets('the toggle moves a category to «Учу» and back', (
       tester,
     ) async {
       final store = await loadStore();
       await pumpScreen(tester, store, const DictionaryScreen());
-      expect(_toggleLabel('Первые слова', 'Учу'), findsOneWidget);
-      expect(_toggleLabel('Ложные друзья', 'Учить'), findsOneWidget);
+      expect(_learned(tester, 'Первые слова'), isTrue);
+      expect(_learned(tester, 'Ложные друзья'), isFalse);
 
       await tester.tap(_toggle('Ложные друзья'));
       await tester.pumpAndSettle();
@@ -76,12 +82,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.settings.selectedCategoryIds, {'false-friends'});
-      expect(_toggleLabel('Ложные друзья', 'Учу'), findsOneWidget);
-      expect(_toggleLabel('Первые слова', 'Учить'), findsOneWidget);
+      expect(_learned(tester, 'Ложные друзья'), isTrue);
+      expect(_learned(tester, 'Первые слова'), isFalse);
+      expect(_top(tester, 'Ложные друзья'), lessThan(_top(tester, 'Ещё')));
+      expect(_top(tester, 'Первые слова'), greaterThan(_top(tester, 'Ещё')));
       expect(
         tester.getSemantics(_toggle('Ложные друзья')),
         isSemantics(
-          label: 'Учу',
+          label: 'Учить',
           hint: 'Ложные друзья',
           isButton: true,
           isToggled: true,
@@ -102,7 +110,7 @@ void main() {
 
       expect(find.text('скоро'), findsOneWidget);
       expect(_toggle('Еда и магазин'), findsNothing);
-      expect(find.text('1 слово · новые'), findsNWidgets(3));
+      expect(find.text('1 слово'), findsNWidgets(3));
       expect(_toggle('Дом и аренда'), findsOneWidget);
     });
 
@@ -110,15 +118,17 @@ void main() {
       final store = await loadStore();
       await pumpScreen(tester, store, const DictionaryScreen());
 
-      expect(find.text('Еда и магазин, Дом и аренда · 1 слово'), findsOne);
       expect(find.text('Еда и магазин'), findsNothing);
 
       await tester.tap(find.text('Быт'));
       await tester.pumpAndSettle();
 
-      expect(find.text('2 категории · 1 слово'), findsOneWidget);
       expect(find.text('Еда и магазин'), findsOneWidget);
       expect(find.text('Дом и аренда'), findsOneWidget);
+
+      await tester.tap(find.text('Быт'));
+      await tester.pumpAndSettle();
+      expect(find.text('Еда и магазин'), findsNothing);
     });
 
     testWidgets('the bar of a category shows the share of remembered words', (
@@ -135,7 +145,7 @@ void main() {
       ]);
       await pumpScreen(tester, store, const DictionaryScreen());
 
-      expect(find.text('2 слова · запомнено 1'), findsOneWidget);
+      expect(find.text('1 из 2'), findsOneWidget);
       final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
       );

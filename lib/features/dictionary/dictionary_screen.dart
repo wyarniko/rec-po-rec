@@ -4,12 +4,10 @@ import 'package:rec_po_rec/features/dictionary/add_sheet.dart';
 import 'package:rec_po_rec/features/dictionary/category_cards.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_menu_button.dart';
 import 'package:rec_po_rec/features/dictionary/dictionary_search_bar.dart';
-import 'package:rec_po_rec/features/dictionary/section_label.dart';
 
-/// The «Словарь» tab: the title with the «⋮» menu, the search field, the
-/// categories from simple to hard with «+ Учить / ✓ Учу», own words and
-/// categories at the bottom, and «Добавить», which opens [AddSheet]. The
-/// bottom navigation comes from the shell.
+/// The «Словарь» tab: the title with «Добавить», which opens [AddSheet],
+/// and the «⋮» menu, the search field, the categories being learned and the
+/// rest from simple to hard. The bottom navigation comes from the shell.
 class DictionaryScreen extends StatelessWidget {
   const new({super.key});
 
@@ -18,7 +16,6 @@ class DictionaryScreen extends StatelessWidget {
     if (!AppStoreScope.of(context).isReady) return const SizedBox.shrink();
 
     return const Scaffold(
-      floatingActionButton: _AddButton(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -37,20 +34,17 @@ class _Categories extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       children: const [
         DictionarySearchBar(),
-        SectionLabel(
-          'Категории · от простого к сложному',
-          padding: EdgeInsetsDirectional.fromSTEB(4, 20, 0, 8),
-        ),
+        SizedBox(height: 8),
         CategoryCards(),
       ],
     );
   }
 }
 
-/// «Словарь» and the «⋮» menu, as the titles of the other tabs.
+/// «Словарь», «Добавить» and the «⋮» menu, as the titles of the other tabs.
 class _TitleBar extends StatelessWidget {
   const new();
 
@@ -71,27 +65,15 @@ class _TitleBar extends StatelessWidget {
                 ),
               ),
             ),
+            IconButton(
+              onPressed: () => AddSheet.show(context),
+              icon: const Icon(Icons.add),
+              tooltip: 'Добавить',
+            ),
             const DictionaryMenuButton(),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AddButton extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return FloatingActionButton.extended(
-      onPressed: () => AddSheet.show(context),
-      backgroundColor: scheme.primary,
-      foregroundColor: scheme.onPrimary,
-      icon: const Icon(Icons.add),
-      label: const Text('Добавить'),
     );
   }
 }

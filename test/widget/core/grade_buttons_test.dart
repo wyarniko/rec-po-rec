@@ -28,7 +28,7 @@ void main() {
           leftLabel: 'Уже знаю',
           rightLabel: 'Начать учить',
           onPressed: pressed.add,
-          caption: 'или смахните карточку',
+          caption: 'Сначала откройте перевод',
         ),
       );
 
@@ -36,9 +36,8 @@ void main() {
       await tester.tap(find.text('Уже знаю'));
 
       expect(pressed, [SwipeSide.right, SwipeSide.left]);
-      expect(find.text('или смахните карточку'), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      expect(find.text('Сначала откройте перевод'), findsOneWidget);
+      expect(find.byType(Icon), findsNothing);
     });
 
     testWidgets('each side takes the color of its meaning', (tester) async {
@@ -74,21 +73,6 @@ void main() {
         _background(tester, 'Не вспомнил'),
         AppPalette.light.dontKnowContainer,
       );
-    });
-
-    testWidgets('without a callback both are inactive', (tester) async {
-      await pumpThemed(
-        tester,
-        const GradeButtons(
-          leftLabel: 'Вспомнил',
-          rightLabel: 'Не вспомнил',
-          onPressed: null,
-          caption: 'Сначала ответьте — потом оцените',
-        ),
-      );
-
-      expect(_widget(tester, 'Вспомнил').onPressed, isNull);
-      expect(_widget(tester, 'Не вспомнил').onPressed, isNull);
     });
 
     testWidgets('advice frames «не знаю»', (tester) async {

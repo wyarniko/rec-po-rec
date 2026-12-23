@@ -5,28 +5,29 @@ import 'package:rec_po_rec/features/settings/change_settings.dart';
 import 'package:rec_po_rec/features/settings/choice_setting_tile.dart';
 import 'package:rec_po_rec/features/settings/setting_options.dart';
 import 'package:rec_po_rec/features/settings/settings_section.dart';
+import 'package:rec_po_rec/features/settings/swipe_side_tile.dart';
 
-/// «Как учить»: what to recall while learning and on review (the
-/// directions), the daily goal, when a word is mastered, the language of
-/// new words on selection, strict checking, review from all categories and
-/// the form drills with their daily limit (ADR 0004).
-class LearningSettings extends StatelessWidget {
+/// «Занятие»: what to recall while learning and on review (the directions),
+/// the language of new words on selection, when a word is mastered, strict
+/// checking, review from all categories, the side of the «знаю» swipe and
+/// the daily limit of new forms (ADR 0004).
+class SessionSettings extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const SettingsSection(
-      title: 'Как учить',
+    final formDrills = AppStoreScope.of(context).settings.formDrills;
+
+    return SettingsSection(
       children: [
-        _DirectionTile(review: false),
-        _DirectionTile(review: true),
-        _DailyGoalTile(),
-        _MasteryTile(),
-        _SelectionLanguageTile(),
-        _StrictCheckTile(),
-        _ReviewAllTile(),
-        _FormDrillsTile(),
-        _NewFormsTile(),
+        const _DirectionTile(review: false),
+        const _DirectionTile(review: true),
+        const _SelectionLanguageTile(),
+        const _MasteryTile(),
+        if (formDrills) const _NewFormsTile(),
+        const _StrictCheckTile(),
+        const _ReviewAllTile(),
+        const SwipeSideTile(),
       ],
     );
   }
@@ -55,22 +56,6 @@ class _DirectionTile extends StatelessWidget {
             ? old.copyWith(reviewDirection: mode)
             : old.copyWith(learningDirection: mode),
       ),
-    );
-  }
-}
-
-class _DailyGoalTile extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceSettingTile<int>(
-      title: 'Цель дня',
-      value: AppStoreScope.of(context).settings.dailyGoal,
-      options: SettingOptions.dailyGoal,
-      describe: SettingOptions.goalText,
-      onChanged: (goal) =>
-          changeSettings(context, (old) => old.copyWith(dailyGoal: goal)),
     );
   }
 }
@@ -145,22 +130,6 @@ class _ReviewAllTile extends StatelessWidget {
   }
 }
 
-/// «Тренировка форм»: off by default; turning it off keeps the progress.
-class _FormDrillsTile extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    return SwitchListTile(
-      title: const Text('Тренировка форм'),
-      subtitle: const Text('Формы выученных слов — пропуском в предложении'),
-      value: AppStoreScope.of(context).settings.formDrills,
-      onChanged: (on) =>
-          changeSettings(context, (old) => old.copyWith(formDrills: on)),
-    );
-  }
-}
-
 /// «Новых форм в день», shown while the form drills are on.
 class _NewFormsTile extends StatelessWidget {
   const new();
@@ -168,7 +137,6 @@ class _NewFormsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = AppStoreScope.of(context).settings;
-    if (!settings.formDrills) return const SizedBox.shrink();
 
     return ChoiceSettingTile<int>(
       title: 'Новых форм в день',

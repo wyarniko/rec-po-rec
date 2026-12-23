@@ -7,8 +7,8 @@ import 'package:rec_po_rec/core/widgets/swipe_card.dart';
 /// the right unless [inverted]. A press grades the card the way a swipe to
 /// that side does; the swipe is a shortcut, not the only way (WCAG 2.5.1).
 ///
-/// [caption] under the buttons says what to do now: «или смахните
-/// карточку», why the buttons are inactive, which grade is advised.
+/// [caption] under the buttons says why a swipe was refused; most cards go
+/// without it.
 ///
 /// The buttons live outside the card: a drag never rebuilds them.
 class GradeButtons extends StatelessWidget {
@@ -31,9 +31,8 @@ class GradeButtons extends StatelessWidget {
   /// Meaning of the right button and swipe, for example «Начать учить».
   final String rightLabel;
 
-  /// Called with the side of the pressed button. `null` makes both
-  /// inactive: the card is not answered yet.
-  final ValueChanged<SwipeSide>? onPressed;
+  /// Called with the side of the pressed button.
+  final ValueChanged<SwipeSide> onPressed;
 
   /// «Знаю» is on the right.
   final bool inverted;
@@ -65,15 +64,11 @@ class GradeButtons extends StatelessWidget {
 
   Widget _buttonOf(SwipeSide side) {
     final look = _lookOf(know: (side == SwipeSide.left) != inverted);
-    final press = onPressed;
 
     return _GradeButton(
       label: side == SwipeSide.left ? leftLabel : rightLabel,
-      side: side,
       look: look,
-      onPressed: press == null || look == _Look.locked
-          ? null
-          : () => press(side),
+      onPressed: look == _Look.locked ? null : () => onPressed(side),
     );
   }
 
@@ -103,19 +98,9 @@ enum GradeButtonsMode {
 enum _Look { know, dontKnow, advised, locked }
 
 class _GradeButton extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.side,
-    required this.look,
-    required this.onPressed,
-  });
-
-  /// Opacity of an inactive button, as in Material.
-  static const double _inactive = 0.38;
+  const new({required this.label, required this.look, required this.onPressed});
 
   final String label;
-
-  final SwipeSide side;
 
   final _Look look;
 
@@ -124,17 +109,15 @@ class _GradeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (foreground, background) = _colors(context);
-    final locked = look == _Look.locked;
-    // A locked button keeps its look: the lock says why it is inactive.
-    final fade = locked ? 1.0 : _inactive;
 
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: background,
         foregroundColor: foreground,
-        disabledBackgroundColor: background.withValues(alpha: fade),
-        disabledForegroundColor: foreground.withValues(alpha: fade),
+        // A locked button keeps its look: the lock says why it is inactive.
+        disabledBackgroundColor: background,
+        disabledForegroundColor: foreground,
         minimumSize: const Size.fromHeight(GradeButtons.height),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         shape: const StadiumBorder(),
@@ -145,7 +128,7 @@ class _GradeButton extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      child: _Content(label: label, side: side, locked: locked),
+      child: _Content(label: label, locked: look == _Look.locked),
     );
   }
 
@@ -168,38 +151,26 @@ class _GradeButton extends StatelessWidget {
   };
 }
 
-/// The label with the arrow of its side, or the lock.
+/// The label, after the lock when the button is [locked].
 class _Content extends StatelessWidget {
-  const new({required this.label, required this.side, required this.locked});
+  const new({required this.label, required this.locked});
 
   final String label;
-
-  final SwipeSide side;
 
   final bool locked;
 
   @override
   Widget build(BuildContext context) {
-    final leading = locked || side == SwipeSide.left;
-    final icon = Icon(_icon, size: 20);
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        if (leading) icon,
+        if (locked) const Icon(Icons.lock_outline, size: 20),
         Flexible(
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
-        if (!leading) icon,
       ],
     );
-  }
-
-  IconData get _icon {
-    if (locked) return Icons.lock_outline;
-
-    return side == SwipeSide.left ? Icons.arrow_back : Icons.arrow_forward;
   }
 }
 

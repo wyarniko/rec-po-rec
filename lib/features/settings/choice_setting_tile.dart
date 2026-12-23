@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/features/settings/choice_dialog.dart';
 import 'package:rec_po_rec/features/settings/setting_option.dart';
+import 'package:rec_po_rec/features/settings/setting_row.dart';
 
 /// A setting with a value from a list: shows the current value under the
-/// title and opens a [ChoiceDialog] on tap.
+/// title, or on the right when [inline], and opens a [ChoiceDialog] on tap.
 class ChoiceSettingTile<T> extends StatelessWidget {
   const new({
     required this.title,
@@ -13,6 +14,7 @@ class ChoiceSettingTile<T> extends StatelessWidget {
     required this.options,
     required this.onChanged,
     this.describe,
+    this.inline = false,
     super.key,
   });
 
@@ -25,21 +27,26 @@ class ChoiceSettingTile<T> extends StatelessWidget {
   /// Called with a value other than the current one.
   final ValueChanged<T> onChanged;
 
-  /// The line under the title for the current value; the label of its
-  /// option by default.
+  /// The text for the current value; the label of its option by default.
   final String Function(T value)? describe;
+
+  /// The value is short and stands on the title's line.
+  final bool inline;
 
   @override
   Widget build(BuildContext context) {
     final current = options.where((option) => option.value == value);
-    final subtitle = describe?.call(value) ?? current.firstOrNull?.label;
+    final shown =
+        describe?.call(value) ?? current.firstOrNull?.label ?? '$value';
+    void choose() => unawaited(_choose(context));
+    if (inline) return SettingRow(title: title, value: shown, onTap: choose);
 
     return ListTile(
       minTileHeight: 64,
       title: Text(title),
-      subtitle: Text(subtitle ?? '$value'),
+      subtitle: Text(shown),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => unawaited(_choose(context)),
+      onTap: choose,
     );
   }
 

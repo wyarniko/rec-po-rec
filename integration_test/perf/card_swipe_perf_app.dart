@@ -56,7 +56,6 @@ class _CardSwipePerfAppState extends State<CardSwipePerfApp> {
                   leftLabel: 'знаю',
                   rightLabel: 'не знаю',
                   onPressed: _next,
-                  caption: 'или смахните карточку',
                 ),
               ],
             ),

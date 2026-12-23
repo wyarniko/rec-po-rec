@@ -23,19 +23,17 @@ void main() {
   group('Learning by typing', () {
     testWidgets('the right word opens the card', (tester) async {
       await pumpLearning(tester);
-      expect(find.text('Заучивание: запомнено 0 из 2'), findsOneWidget);
+      expect(find.text('0 / 2'), findsOneWidget);
       expect(find.text('вода'), findsOneWidget);
 
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
       expect(find.text('Сербское слово'), findsOneWidget);
-      expect(find.text('Латиницей или кириллицей'), findsOneWidget);
-      expect(find.text('Попытка 1 из 3'), findsOneWidget);
+      expect(find.textContaining('попытка'), findsNothing);
 
       await typeAnswer(tester, 'Voda ');
 
       expect(find.text('Верно'), findsOneWidget);
-      expect(find.text('Перевод: вода'), findsOneWidget);
+      expect(find.text('вода'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
     });
 
@@ -43,45 +41,50 @@ void main() {
       tester,
     ) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
 
       await tester.enterText(find.byType(TextField), 'abc');
+      await tester.pump();
       await tester.tap(find.text('Проверить'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
-      expect(find.text('Попытка 2 из 3'), findsOneWidget);
+      expect(find.text('Неверно · попытка 2 из 3'), findsOneWidget);
     });
 
     testWidgets('three wrong answers open the card and advise «не знаю»', (
       tester,
     ) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
 
       await typeAnswer(tester, 'abc');
-      expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
-      expect(find.text('Попытка 2 из 3'), findsOneWidget);
+      expect(find.text('Неверно · попытка 2 из 3'), findsOneWidget);
       await typeAnswer(tester, 'abc');
       await typeAnswer(tester, 'abc');
 
       expect(find.text('Неверно · 3 попытки из 3'), findsOneWidget);
       expect(find.text('Вы ввели: '), findsOneWidget);
       expect(styleOf(tester, 'abc')?.decoration, TextDecoration.lineThrough);
-      expect(find.text('ПРАВИЛЬНО'), findsOneWidget);
+      expect(find.text('Правильно'), findsOneWidget);
       expect(gradeMode(tester), GradeButtonsMode.adviseDontKnow);
-      expect(
-        find.text('Ответ неверный — советуем «Показать ещё»'),
-        findsOneWidget,
-      );
+    });
+
+    testWidgets('an empty field offers to give up', (tester) async {
+      await pumpLearning(tester);
+      await chooseWay(tester, 'Писать ответ');
+      expect(find.text('Проверить'), findsNothing);
+
+      await tester.tap(find.text('Показать'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('voda'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(gradeMode(tester), GradeButtonsMode.normal);
     });
 
     testWidgets('«Подсказка» puts the next letter', (tester) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
 
       await tester.tap(find.text('Подсказка'));
       await tester.pump();
@@ -97,8 +100,7 @@ void main() {
       tester,
     ) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
       expect(find.byType(GradeButtons), findsNothing);
 
       await swipe(tester, SwipeSide.left);
@@ -108,8 +110,7 @@ void main() {
 
     testWidgets('special letters follow the script typed', (tester) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
       expect(find.text('š'), findsOneWidget);
 
       await tester.tap(find.text('ž'));
@@ -132,8 +133,7 @@ void main() {
       );
       // «Буквы» first: it is the more frequent word.
       expect(find.text('проверка'), findsOneWidget);
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
       await typeAnswer(tester, 'abc');
       expect(find.text('Засчитано без диакритики'), findsOneWidget);
 
@@ -141,7 +141,7 @@ void main() {
       // The way of answering is kept for the next card.
       expect(find.text('ч'), findsOneWidget);
       await typeAnswer(tester, 'c');
-      expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
+      expect(find.text('Неверно · попытка 2 из 3'), findsOneWidget);
       await typeAnswer(tester, 'č');
       expect(find.text('Верно'), findsOneWidget);
     });
@@ -153,10 +153,10 @@ void main() {
 
       await showAnswer(tester);
 
-      expect(find.text('Перевод: вода'), findsOneWidget);
+      expect(find.text('вода'), findsOneWidget);
       expect(find.text('voda'), findsOneWidget);
       expect(find.text('Верно'), findsNothing);
-      expect(find.text('ПРАВИЛЬНО'), findsNothing);
+      expect(find.text('Правильно'), findsNothing);
     });
 
     testWidgets('a wrong option opens the card and is struck through', (
@@ -164,8 +164,7 @@ void main() {
     ) async {
       await pumpLearning(tester);
 
-      await tester.tap(find.text('Выбрать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Выбирать из четырёх');
       for (final serbian in ['voda', 'ruka', 'ponos', 'stolica']) {
         expect(find.text(serbian), findsOneWidget);
       }
@@ -176,13 +175,12 @@ void main() {
       expect(find.text('Неверно'), findsOneWidget);
       expect(find.text('Вы выбрали: '), findsOneWidget);
       expect(styleOf(tester, 'ruka')?.decoration, TextDecoration.lineThrough);
-      expect(find.text('Перевод: вода'), findsOneWidget);
+      expect(find.text('вода'), findsOneWidget);
     });
 
     testWidgets('the right option is confirmed', (tester) async {
       await pumpLearning(tester);
-      await tester.tap(find.text('Выбрать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Выбирать из четырёх');
 
       await tester.tap(find.text('voda'));
       await tester.pumpAndSettle();
@@ -204,7 +202,7 @@ void main() {
 
       expect(store.stateOf('voda'), LearningState.reviewing);
       expect(find.text('рука'), findsOneWidget);
-      expect(find.text('Заучивание: запомнено 1 из 2'), findsOneWidget);
+      expect(find.text('1 / 2'), findsOneWidget);
       expect(store.dailyProgress().memorized, 1);
     });
 

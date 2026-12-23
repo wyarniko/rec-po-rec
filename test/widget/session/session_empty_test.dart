@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rec_po_rec/core/widgets/swipe_card.dart';
-import 'package:rec_po_rec/domain/learning/session_mode.dart';
 
 import 'session_test_support.dart';
 
@@ -24,28 +22,7 @@ void main() {
         'false-friends',
       });
       expect(find.text('ponos'), findsOneWidget);
-      expect(find.text('Отбор: выберите 1 слово, чтобы учить'), findsOneWidget);
-    });
-
-    testWidgets('offers the reviews of the session and nothing else', (
-      tester,
-    ) async {
-      await pumpSession(
-        tester,
-        mode: SessionMode.mixed,
-        progress: [dueCard(ruka)],
-      );
-      expect(find.text('рука'), findsOneWidget);
-
-      await tester.tap(find.text('Новые · 1'));
-      await tester.pumpAndSettle();
-      await swipe(tester, SwipeSide.left);
-      expect(find.text('Новых слов нет'), findsOneWidget);
-      expect(find.text('Выбрать категории'), findsNothing);
-
-      await tester.tap(find.text('К повторению · 1'));
-      await tester.pumpAndSettle();
-      expect(find.text('рука'), findsOneWidget);
+      expect(find.text('0 / 1'), findsOneWidget);
     });
   });
 

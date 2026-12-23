@@ -6,7 +6,7 @@ import 'package:rec_po_rec/features/settings/choice_setting_tile.dart';
 import 'package:rec_po_rec/features/settings/setting_options.dart';
 import 'package:rec_po_rec/features/settings/settings_section.dart';
 
-/// «Карточка»: script, stress and when the photo is shown.
+/// «Карточка»: stress and when the photo is shown.
 class CardSettings extends StatelessWidget {
   const new({super.key});
 
@@ -15,15 +15,7 @@ class CardSettings extends StatelessWidget {
     final settings = AppStoreScope.of(context).settings;
 
     return SettingsSection(
-      title: 'Карточка',
       children: [
-        ChoiceSettingTile<ScriptMode>(
-          title: 'Письмо',
-          value: settings.script,
-          options: SettingOptions.script,
-          onChanged: (script) =>
-              changeSettings(context, (old) => old.copyWith(script: script)),
-        ),
         _StressTile(show: settings.showStress),
         ChoiceSettingTile<ImageTiming>(
           title: 'Когда показывать картинку',
