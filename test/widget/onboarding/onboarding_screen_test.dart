@@ -73,13 +73,7 @@ void main() {
     await _pumpFirstLaunch(tester);
 
     expect(find.text(RecPoRecApp.title), findsOneWidget);
-    expect(
-      find.text(
-        'Сербские слова для тех, кто говорит по-русски. '
-        'Бесплатно, без рекламы и без интернета.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Сербские слова для русскоязычных.'), findsOneWidget);
   });
 
   testWidgets('the defaults: both scripts, first categories, 10 a day', (
@@ -91,7 +85,6 @@ void main() {
     await _tap(tester, 'Дальше');
     expect(find.text('Дальше · 3 слова'), findsOneWidget);
     await _tap(tester, 'Дальше · 3 слова');
-    expect(find.text('70 слов в неделю'), findsOneWidget);
     final note = find.text(
       'В словаре пока 6 слов: при цели 10 их хватит на 1 день.',
     );
@@ -162,7 +155,6 @@ void main() {
     expect(greetings.dy, lessThan(falseFriends.dy));
     expect(find.text('2 слова'), findsOneWidget);
     expect(find.text('3 слова'), findsOneWidget);
-    expect(find.textContaining('Весь словарь — 6 слов'), findsOneWidget);
   });
 
   testWidgets('a category without words is «скоро» and cannot be ticked', (

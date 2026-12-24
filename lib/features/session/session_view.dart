@@ -9,15 +9,12 @@ import 'package:rec_po_rec/core/widgets/session_top_bar.dart';
 import 'package:rec_po_rec/core/widgets/swipe_card.dart';
 import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/learning/session_mode.dart';
-import 'package:rec_po_rec/domain/learning/session_tab.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/script/answer_attempt.dart';
 import 'package:rec_po_rec/features/session/card_grades.dart';
 import 'package:rec_po_rec/features/session/goal_done_view.dart';
 import 'package:rec_po_rec/features/session/input_letters_bar.dart';
-import 'package:rec_po_rec/features/session/last_action_bar.dart';
 import 'package:rec_po_rec/features/session/overload_dialog.dart';
-import 'package:rec_po_rec/features/session/phase_header.dart';
 import 'package:rec_po_rec/features/session/review_outlook.dart';
 import 'package:rec_po_rec/features/session/script_text.dart';
 import 'package:rec_po_rec/features/session/session_card_view.dart';
@@ -27,12 +24,11 @@ import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/swipe_coach.dart';
 import 'package:rec_po_rec/features/session/swipe_labels.dart';
 
-/// The session screen over a [SessionController]: the heading (tabs only
-/// when both parts have cards), the step in words, the last grade with
-/// «Отменить», the swipe card with its grade buttons, or an empty part;
-/// the hint about swipes on the first card of the first session; «Цель дня
-/// выполнена» when the daily target is reached; the overload warning once a
-/// day.
+/// The session screen over a [SessionController]: how far the step has
+/// gone with undo of the last grade, the swipe card with its buttons, or an
+/// empty part; the hint about swipes on the first card of the first session;
+/// «Цель дня выполнена» when the daily target is reached; the overload
+/// warning once a day.
 class SessionView extends StatefulWidget {
   const new({required this.controller, super.key});
 
@@ -226,8 +222,6 @@ class _SessionColumn extends StatelessWidget {
     return Column(
       children: [
         _TopBar(state: state),
-        if (card != null) _PhaseLine(controller: controller, card: card),
-        _LastAction(state: state),
         Expanded(
           child: card == null
               ? SessionEmptyView(controller: controller)
@@ -239,33 +233,6 @@ class _SessionColumn extends StatelessWidget {
             fallback: controller.defaultScript,
           ),
       ],
-    );
-  }
-}
-
-/// «voda — начать учить · Отменить» while there is a grade to undo. It
-/// gives its room to the card while the answer is typed: the arrow in the
-/// top bar undoes too.
-class _LastAction extends StatelessWidget {
-  const new({required this.state});
-
-  final _SessionViewState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = state._controller;
-    final last = controller.lastSwipe;
-    if (last == null || controller.answer.isTyping) {
-      return const SizedBox.shrink();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-      child: LastActionBar(
-        swipe: last,
-        script: controller.store.settings.script,
-        onUndo: state._undo,
-      ),
     );
   }
 }
@@ -282,57 +249,40 @@ class _TopBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: SessionTopBar(
-        title: _title(controller),
-        tab: controller.tab,
-        newWordsCount: controller.countOf(SessionTab.newWords),
-        reviewCount: controller.countOf(SessionTab.review),
+        title: _title(controller.mode),
+        progress: _progress(controller),
         onClose: state._close,
-        onTabSelected: controller.switchTab,
         onUndo: controller.canUndo ? state._undo : null,
       ),
     );
   }
 
-  /// The heading when only one part of the session has cards: the part on
-  /// screen, or «Занятие» when a mixed session has run out of cards.
-  static String _title(SessionController controller) {
-    if (controller.mode == SessionMode.mixed && controller.card == null) {
-      return 'Занятие';
-    }
+  /// The heading of a part without cards.
+  static String _title(SessionMode mode) => switch (mode) {
+    SessionMode.mixed => 'Занятие',
+    SessionMode.newWords => 'Новые слова',
+    SessionMode.review => 'Повторение',
+  };
 
-    return _partOf(controller) == SessionTab.newWords
-        ? 'Новые слова'
-        : 'Повторение';
-  }
+  /// Words chosen on selection, cards memorized in learning, cards recalled
+  /// on review; `null` without a card.
+  static SessionProgress? _progress(SessionController controller) {
+    final phase = controller.card?.phase;
+    if (phase == null) return null;
+    final (:done, :total) = phase == LearningPhase.review
+        ? controller.reviewProgress
+        : controller.portion;
+    final step = switch (phase) {
+      LearningPhase.selection => 'Отобрано',
+      LearningPhase.learning => 'Запомнено',
+      LearningPhase.review => 'Повторено',
+    };
 
-  static SessionTab _partOf(SessionController controller) =>
-      switch (controller.mode) {
-        SessionMode.newWords => SessionTab.newWords,
-        SessionMode.review => SessionTab.review,
-        SessionMode.mixed => controller.tab,
-      };
-}
-
-/// The step of the session in words.
-class _PhaseLine extends StatelessWidget {
-  const new({required this.controller, required this.card});
-
-  final SessionController controller;
-
-  final SessionCard card;
-
-  @override
-  Widget build(BuildContext context) {
-    return PhaseHeader(
-      phase: card.phase,
-      portion: controller.portion,
-      recalled: controller.recalledCount,
-      reviewLeft: controller.reviewLeft,
-    );
+    return (done: done, total: total, label: '$step $done из $total');
   }
 }
 
-/// The card and its grade buttons; the buttons give way to the keyboard
+/// The card and its buttons; the buttons give way to the keyboard
 /// while the answer is typed.
 class _CardArea extends StatelessWidget {
   const new({required this.state, required this.card});
@@ -363,6 +313,7 @@ class _CardArea extends StatelessWidget {
               answer: answer,
               labels: labels,
               onGrade: state._swipeTo,
+              onReveal: controller.reveal,
             ),
           ),
       ],

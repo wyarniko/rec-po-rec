@@ -5,7 +5,6 @@ import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
 import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/features/onboarding/choice_card.dart';
 import 'package:rec_po_rec/features/onboarding/onboarding_step_layout.dart';
-import 'package:rec_po_rec/features/shell/info_note.dart';
 
 /// Onboarding step 1: what the app is, in a line, and which script shows
 /// Serbian words. Each option shows the word voda in that script.
@@ -32,17 +31,10 @@ class ScriptStep extends StatelessWidget {
     return OnboardingStepLayout(
       lead: const _About(),
       title: 'Каким письмом показывать слова?',
-      message:
-          'В Сербии пишут и латиницей, и кириллицей. '
-          'Поменять можно в любой момент в настройках.',
+      message: 'Потом можно поменять.',
       buttonLabel: 'Дальше',
       onPressed: onNext,
-      children: [
-        _ScriptOptions(selected: selected, onChanged: onChanged),
-        const InfoNote(
-          'Отвечать с клавиатуры можно любым письмом — проверка поймёт оба.',
-        ),
-      ],
+      children: [_ScriptOptions(selected: selected, onChanged: onChanged)],
     );
   }
 }
@@ -52,9 +44,7 @@ class _About extends StatelessWidget {
   const new();
 
   /// The line about the product (`docs/product/overview.md`).
-  static const line =
-      'Сербские слова для тех, кто говорит по-русски. '
-      'Бесплатно, без рекламы и без интернета.';
+  static const line = 'Сербские слова для русскоязычных.';
 
   @override
   Widget build(BuildContext context) {
@@ -88,22 +78,10 @@ class _About extends StatelessWidget {
 class _ScriptOptions extends StatelessWidget {
   const new({required this.selected, required this.onChanged});
 
-  static const List<(ScriptMode, String, String)> _options = [
-    (
-      ScriptMode.both,
-      'Латиница и кириллица',
-      'Латиница крупно, кириллица строкой ниже',
-    ),
-    (
-      ScriptMode.latinOnly,
-      'Только латиница',
-      'Как на вывесках, в банке и в документах',
-    ),
-    (
-      ScriptMode.cyrillicOnly,
-      'Только кириллица',
-      'Читать легче, но латиницу придётся учить отдельно',
-    ),
+  static const List<(ScriptMode, String)> _options = [
+    (ScriptMode.both, 'Латиница и кириллица'),
+    (ScriptMode.latinOnly, 'Только латиница'),
+    (ScriptMode.cyrillicOnly, 'Только кириллица'),
   ];
 
   final ScriptMode selected;
@@ -118,17 +96,13 @@ class _ScriptOptions extends StatelessWidget {
       child: Column(
         spacing: 12,
         children: [
-          for (final (script, title, subtitle) in _options)
+          for (final (script, title) in _options)
             ChoiceCard<ScriptMode>(
               value: script,
               selected: script == selected,
               onSelected: onChanged,
               padding: const EdgeInsets.fromLTRB(16, 18, 18, 18),
-              child: _ScriptOption(
-                script: script,
-                title: title,
-                subtitle: subtitle,
-              ),
+              child: _ScriptOption(script: script, title: title),
             ),
         ],
       ),
@@ -141,17 +115,11 @@ class _ScriptOptions extends StatelessWidget {
 }
 
 class _ScriptOption extends StatelessWidget {
-  const new({
-    required this.script,
-    required this.title,
-    required this.subtitle,
-  });
+  const new({required this.script, required this.title});
 
   final ScriptMode script;
 
   final String title;
-
-  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +129,6 @@ class _ScriptOption extends StatelessWidget {
         Expanded(
           child: _OptionTexts(
             title: title,
-            subtitle: subtitle,
             recommended: script == ScriptMode.both,
           ),
         ),
@@ -179,15 +146,9 @@ class _ScriptOption extends StatelessWidget {
 }
 
 class _OptionTexts extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.subtitle,
-    required this.recommended,
-  });
+  const new({required this.title, required this.recommended});
 
   final String title;
-
-  final String subtitle;
 
   /// Shows «Советуем».
   final bool recommended;
@@ -205,12 +166,6 @@ class _OptionTexts extends StatelessWidget {
           style: theme.textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.w600,
             height: 1.3,
-          ),
-        ),
-        Text(
-          subtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         if (recommended) const _RecommendedBadge(),

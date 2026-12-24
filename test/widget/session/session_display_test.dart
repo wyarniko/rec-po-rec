@@ -87,7 +87,8 @@ void main() {
       await showAnswer(tester);
 
       expect(find.byType(WordImage), findsOneWidget);
-      expect(find.text('Показать перевод'), findsOneWidget);
+      expect(find.text('abc voda', findRichText: true), findsOneWidget);
+      expect(find.text('абв вода'), findsNothing);
       expect(find.text(FormsBlock.title), findsOneWidget);
       expect(find.text('Падежи'), findsNothing);
     });

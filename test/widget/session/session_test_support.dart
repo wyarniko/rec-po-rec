@@ -272,6 +272,18 @@ Future<void> showAnswer(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Picks [label] — «Писать ответ», «Выбирать из четырёх», «Вспоминать про
+/// себя» — in the menu of a closed card.
+Future<void> chooseWay(WidgetTester tester, String label) async {
+  await tester.tap(find.byTooltip('Ещё действия'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
+
+/// The undo button, shown while there is a grade to undo.
+Finder get undoButton => find.byTooltip('Отменить последнюю оценку');
+
 /// Types [text] into the answer field and presses «готово».
 Future<void> typeAnswer(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);

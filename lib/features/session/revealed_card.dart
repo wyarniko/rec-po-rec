@@ -22,9 +22,9 @@ import 'package:rec_po_rec/features/session/card_scroll_body.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
 
-/// An open card in learning and review: the word in both views, grammar,
-/// marks, photo, examples and the folded «Формы». A wrong answer is shown
-/// with the right one under «ПРАВИЛЬНО»; the grade buttons suggest «не
+/// An open card in learning and review: the word, its translation and
+/// grammar, marks, photo, examples and the folded «Формы». A wrong answer is
+/// shown with the right one under «Правильно»; the grade buttons suggest «не
 /// знаю», but the person decides.
 class RevealedCard extends StatelessWidget {
   const new({required this.card, required this.answer, super.key});
@@ -35,6 +35,9 @@ class RevealedCard extends StatelessWidget {
 
   /// Space above each part of the card.
   static const gap = EdgeInsets.only(top: 14);
+
+  /// Space above the examples, a part of their own.
+  static const examplesGap = EdgeInsets.only(top: 28);
 
   @override
   Widget build(BuildContext context) {
@@ -64,8 +67,8 @@ class RevealedCard extends StatelessWidget {
   }
 }
 
-/// The Serbian word in the chosen script with its grammar line; after a
-/// wrong answer in production it is captioned «ПРАВИЛЬНО».
+/// The Serbian word in the chosen script, its translation and grammar line;
+/// after a wrong answer in production it is captioned «Правильно».
 class _WordBlock extends StatelessWidget {
   const new({required this.card, required this.corrected});
 
@@ -79,7 +82,7 @@ class _WordBlock extends StatelessWidget {
     final store = AppStoreScope.read(context);
     final settings = store.settings;
     final word = card.word;
-    // In recognition the answer is the translation at the top.
+    // In recognition the answer is the translation under the word.
     final captioned = corrected && card.direction == Direction.production;
 
     return Column(
@@ -87,13 +90,14 @@ class _WordBlock extends StatelessWidget {
         if (captioned)
           const Padding(padding: RevealedCard.gap, child: _RightCaption()),
         Padding(
-          padding: captioned ? const EdgeInsets.only(top: 4) : RevealedCard.gap,
+          padding: EdgeInsets.only(top: captioned ? 4 : 0),
           child: AutoSpeak(
             latin: word.serbian,
             enabled: card.direction == Direction.production,
             child: _Serbian(word: word),
           ),
         ),
+        _Translation(word.translation),
         GrammarLine(
           word: word,
           aspectPair: store.catalog.aspectPair(word.id),
@@ -103,6 +107,22 @@ class _WordBlock extends StatelessWidget {
       ],
     );
   }
+}
+
+class _Translation extends StatelessWidget {
+  const new(this.translation);
+
+  final String translation;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 4),
+    child: Text(
+      translation,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.titleLarge,
+    ),
+  );
 }
 
 class _Serbian extends StatelessWidget {
@@ -169,7 +189,7 @@ class _Details extends StatelessWidget {
       children: [
         if (word.examples.isNotEmpty)
           Padding(
-            padding: RevealedCard.gap,
+            padding: RevealedCard.examplesGap,
             child: ExamplesList(
               examples: word.examples,
               word: word.serbian,
@@ -189,7 +209,7 @@ class _Details extends StatelessWidget {
   }
 }
 
-/// «Перевод: …», speech and the card menu.
+/// Speech and the card menu.
 class _TopRow extends StatelessWidget {
   const new({required this.word});
 
@@ -197,31 +217,10 @@ class _TopRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyLarge?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-
     return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
       spacing: 4,
       children: [
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              text: 'Перевод: ',
-              children: [
-                TextSpan(
-                  text: word.translation,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            style: style,
-          ),
-        ),
         SpeechButton(
           text: word.serbian,
           onPressed: SessionVoice.of(context).action(word.serbian),
@@ -232,14 +231,14 @@ class _TopRow extends StatelessWidget {
   }
 }
 
-/// «ПРАВИЛЬНО» above the right word after a wrong answer.
+/// «Правильно» above the right word after a wrong answer.
 class _RightCaption extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     return Text(
-      'ПРАВИЛЬНО',
+      'Правильно',
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.labelMedium
           ?.copyWith(color: AppPalette.of(context).know),

@@ -201,12 +201,10 @@ void main() {
         ((card - 2 * CardScrollBody.padding) * 3).round(),
       );
 
-      await tester.tap(find.text('Выбрать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Выбирать из четырёх');
       expect(_height(tester), inInclusiveRange(160, 200));
 
-      await tester.tap(find.text('Написать'));
-      await tester.pumpAndSettle();
+      await chooseWay(tester, 'Писать ответ');
       final cover = tester.getRect(_image);
       final sheet = tester.getRect(find.byType(CardSurface));
       expect(cover.topLeft, sheet.topLeft);

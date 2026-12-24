@@ -7,19 +7,26 @@ import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/session/answer_input.dart';
 import 'package:rec_po_rec/features/session/card_cover.dart';
-import 'package:rec_po_rec/features/session/card_menu_button.dart';
 import 'package:rec_po_rec/features/session/card_word_text.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/short_grammar.dart';
 import 'package:rec_po_rec/features/session/typing_card_body.dart';
 
-/// A closed word card with «Написать» chosen: the photo as its cover, by
-/// «когда показывать картинку», the side shown over it and [input].
+/// A closed word card with «Писать ответ» chosen: the photo as its cover, by
+/// «когда показывать картинку», the side shown over it, [menu] in the corner
+/// and [input].
 class TypingCard extends StatelessWidget {
-  const new({required this.card, required this.input, super.key});
+  const new({
+    required this.card,
+    required this.menu,
+    required this.input,
+    super.key,
+  });
 
   final SessionCard card;
+
+  final Widget menu;
 
   final AnswerInput input;
 
@@ -41,7 +48,7 @@ class TypingCard extends StatelessWidget {
         caption: serbian
             ? _SerbianCaption(card: card, onPhoto: photo != null)
             : _Translation(card: card, onPhoto: photo != null),
-        menu: CardMenuButton(word: word),
+        menu: menu,
         speech: speak == null
             ? null
             : SpeechButton(text: word.serbian, onPressed: speak),
@@ -51,8 +58,8 @@ class TypingCard extends StatelessWidget {
   }
 }
 
-/// The translation and the grammar without Serbian text: the Serbian word
-/// is the answer.
+/// The translation; the grammar only when it tells the word from another one
+/// with the same translation.
 class _Translation extends StatelessWidget {
   const new({required this.card, required this.onPhoto});
 
@@ -63,7 +70,8 @@ class _Translation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final grammar = shortGrammar(card.word);
+    final catalog = AppStoreScope.read(context).catalog;
+    final grammar = tellingGrammar(card.word, catalog.words);
     final align = onPhoto ? TextAlign.start : TextAlign.center;
 
     return Column(

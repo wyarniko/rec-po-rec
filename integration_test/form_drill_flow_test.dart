@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var card = 0; card < 2; card++) {
-      expect(find.text('ВСТАВЬТЕ ФОРМУ'), findsOneWidget);
+      expect(find.text('Вставьте форму'), findsOneWidget);
       await tester.tap(find.text('Показать ответ'));
       await tester.pumpAndSettle();
       expect(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/app/speech_button.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
 import 'package:rec_po_rec/core/widgets/grammar_line.dart';
 import 'package:rec_po_rec/core/widgets/serbian_word_text.dart';
 import 'package:rec_po_rec/core/widgets/word_image.dart';
@@ -9,20 +8,20 @@ import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/session/answer_input.dart';
 import 'package:rec_po_rec/features/session/auto_speak.dart';
-import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/card_photo_size.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
+import 'package:rec_po_rec/features/session/card_task.dart';
 import 'package:rec_po_rec/features/session/card_word_text.dart';
 import 'package:rec_po_rec/features/session/choice_list.dart';
 import 'package:rec_po_rec/features/session/image_timing_rules.dart';
-import 'package:rec_po_rec/features/session/prompt_header.dart';
+import 'package:rec_po_rec/features/session/prompt_menu.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/session_voice.dart';
 import 'package:rec_po_rec/features/session/short_grammar.dart';
 import 'package:rec_po_rec/features/session/typing_card.dart';
 
-/// A closed card in learning and review: what to recall («ВСПОМНИТЕ
-/// ПО-СЕРБСКИ»), the side of its direction and the ways to answer
+/// A closed card in learning and review: what to recall («Как
+/// по-сербски?»), the side of its direction and the way to answer in use
 /// (`docs/product/learning.md`, «Заучивание»).
 class PromptCard extends StatelessWidget {
   const new({
@@ -50,7 +49,11 @@ class PromptCard extends StatelessWidget {
       latin: card.word.serbian,
       enabled: card.direction == Direction.recognition,
       child: controller.answer.isTyping
-          ? TypingCard(card: card, input: _input(card))
+          ? TypingCard(
+              card: card,
+              input: _input(card),
+              menu: PromptMenu(word: card.word, controller: controller),
+            )
           : _ClosedCard(controller: controller, card: card),
     );
   }
@@ -64,11 +67,11 @@ class PromptCard extends StatelessWidget {
     wrongAttempts: controller.answer.wrongAttempts,
     onSubmit: controller.submitTyped,
     onHint: onHint,
-    onMode: controller.chooseMode,
+    onReveal: controller.reveal,
   );
 }
 
-/// The card before a way to answer is chosen, or with «Варианты».
+/// The card to recall silently, or with the options under the word.
 class _ClosedCard extends StatelessWidget {
   const new({required this.controller, required this.card});
 
@@ -82,9 +85,17 @@ class _ClosedCard extends StatelessWidget {
 
     return CardScrollBody(
       children: [
-        PromptHeader(card: card, controller: controller),
+        PromptMenu(word: card.word, controller: controller),
         _PromptFace(card: card, photoHeight: CardPhotoSize.closed(answer)),
-        _AnswerArea(controller: controller, answer: answer),
+        if (answer.isChoosing)
+          ChoiceList(
+            options: answer.options,
+            target: controller.target,
+            script: AppStoreScope.read(context).settings.script,
+            onChosen: controller.choose,
+          )
+        else
+          const SizedBox.shrink(),
       ],
     );
   }
@@ -112,29 +123,9 @@ class _PromptFace extends StatelessWidget {
       spacing: 12,
       children: [
         if (image) WordImage(path: card.word.imageAsset, height: photoHeight),
-        _Task(serbian ? 'ВСПОМНИТЕ ПЕРЕВОД' : 'ВСПОМНИТЕ ПО-СЕРБСКИ'),
+        CardTask(serbian ? 'Как по-русски?' : 'Как по-сербски?'),
         if (serbian) _SerbianPrompt(card: card) else _Translation(card),
       ],
-    );
-  }
-}
-
-/// What to recall, above the word.
-class _Task extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      text,
-      textAlign: TextAlign.center,
-      style: theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
     );
   }
 }
@@ -173,8 +164,8 @@ class _SerbianPrompt extends StatelessWidget {
   }
 }
 
-/// The translation for production: the Serbian word is the answer, so the
-/// grammar goes without Serbian text.
+/// The translation for production; the grammar only when it tells the word
+/// from another one with the same translation.
 class _Translation extends StatelessWidget {
   const new(this.card);
 
@@ -183,7 +174,8 @@ class _Translation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final grammar = shortGrammar(card.word);
+    final catalog = AppStoreScope.read(context).catalog;
+    final grammar = tellingGrammar(card.word, catalog.words);
 
     return Column(
       spacing: 6,
@@ -196,33 +188,6 @@ class _Translation extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
-          ),
-      ],
-    );
-  }
-}
-
-/// The ways to answer and the one in use.
-class _AnswerArea extends StatelessWidget {
-  const new({required this.controller, required this.answer});
-
-  final SessionController controller;
-
-  final CardAnswer answer;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
-        AnswerModeBar(selected: answer.mode, onSelected: controller.chooseMode),
-        if (answer.isChoosing)
-          ChoiceList(
-            options: answer.options,
-            target: controller.target,
-            script: AppStoreScope.read(context).settings.script,
-            onChosen: controller.choose,
           ),
       ],
     );

@@ -52,7 +52,9 @@ void main() {
         ),
       );
 
-      expect(find.byKey(const Key('built')), findsOneWidget);
+      expect(find.byKey(const Key('built')), findsNothing);
+      await tester.tap(find.text('abc voda', findRichText: true));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('built')));
       expect(spoken, ['abc voda']);
     });
@@ -75,13 +77,14 @@ void main() {
         Example(serbian: 'bbb voda', russian: 'два'),
       ]);
       expect(find.text('один'), findsNothing);
-      expect(find.text('Показать перевод'), findsNWidgets(2));
+      expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
 
       await tester.tap(find.text('aaa voda'));
       await tester.pump();
 
       expect(find.text('один'), findsOneWidget);
       expect(find.text('два'), findsNothing);
+      expect(find.byIcon(Icons.expand_more), findsOneWidget);
     });
 
     testWidgets('highlights the word ignoring case and diacritics', (
@@ -122,17 +125,21 @@ void main() {
       expect(_highlight(tester, 'абц вода'), 'вода');
     });
 
-    testWidgets('speak buttons appear only with a callback', (tester) async {
+    testWidgets('an open example speaks only with a callback', (tester) async {
       const example = Example(serbian: 'aaa voda', russian: 'один');
       await _pumpList(tester, const [example]);
+      await tester.tap(find.text('aaa voda'));
+      await tester.pump();
       expect(find.byType(IconButton), findsNothing);
 
       final spoken = <Example>[];
       await _pumpList(tester, const [example], onSpeak: spoken.add);
       await tester.tap(find.byType(SpeakButton));
+      await tester.pump();
 
       expect(spoken, [example]);
-      expect(find.text('один'), findsNothing);
+      // The button speaks; the example stays open.
+      expect(find.text('один'), findsOneWidget);
     });
   });
 }

@@ -85,22 +85,6 @@ class SessionController extends ChangeNotifier {
   /// How the card on screen is being answered.
   CardAnswer get answer => _answers[tab] ?? const CardAnswer();
 
-  /// The last swipe, which undo takes back; `null` when there is none.
-  LastSwipe? get lastSwipe {
-    final last = _history.lastOrNull;
-
-    return last == null ? null : (card: last.card, knew: last.knew);
-  }
-
-  /// When the card on screen was answered last, for «прошло 3 ч».
-  DateTime? get lastAnsweredAt {
-    final current = card;
-
-    return current == null
-        ? null
-        : _engine.progress[current.key]?.lastAnsweredAt;
-  }
-
   /// The hint about swipes and grade buttons is due: the first card of the
   /// first session, until «Понятно».
   bool get showsGestureHint =>
@@ -152,6 +136,10 @@ class SessionController extends ChangeNotifier {
     return (done: done, total: max(1, max(done, reachable)));
   }
 
+  /// Cards recalled out of those that came to review in this session.
+  ({int done, int total}) get reviewProgress =>
+      (done: recalledCount, total: recalledCount + reviewLeft);
+
   /// What the form of the form card on screen is; `null` for a word card.
   FormExplanation? get formExplanation => _explanationOf(card);
 
@@ -190,8 +178,8 @@ class SessionController extends ChangeNotifier {
     _showAfresh();
   }
 
-  /// A way of answering was chosen on the card; the next closed card
-  /// starts with it.
+  /// A way of answering was chosen in the card's menu; the next closed
+  /// card starts with it.
   void chooseMode(AnswerMode next) {
     final current = card;
     if (current == null || answer.revealed) return;
@@ -199,7 +187,8 @@ class SessionController extends ChangeNotifier {
     _rememberMode(next);
   }
 
-  /// A tap on the selection card, or a swipe on a closed card, opens it.
+  /// «Показать ответ», a tap on the selection card or a swipe on a closed
+  /// card opens it.
   void reveal() {
     if (card != null && !answer.revealed) _setAnswer(answer.reveal());
   }
@@ -540,9 +529,6 @@ class SessionController extends ChangeNotifier {
     );
   }
 }
-
-/// A swipe that undo can take back: the card answered and its meaning.
-typedef LastSwipe = ({SessionCard card, bool knew});
 
 extension on LearningPhase {
   bool get isLearning => this == LearningPhase.learning;

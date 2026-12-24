@@ -5,10 +5,10 @@ import 'package:rec_po_rec/core/widgets/swipe_card.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/session/swipe_labels.dart';
 
-/// The hint about swipes over the first card of the first session: what
-/// each side means in this phase, that the buttons below do the same, and
-/// where undo is. The grade buttons stay lit under the dimmed screen;
-/// «Понятно» closes the hint for good.
+/// The hint about swipes over the first card of the first session: a
+/// picture of a swipe and that the buttons below do the same. The grade
+/// buttons stay lit under the dimmed screen and name both sides; «Понятно»
+/// closes the hint for good.
 class SwipeCoach extends StatelessWidget {
   const new({
     required this.phase,
@@ -62,41 +62,40 @@ class _CoachCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = _coachTexts(owner.phase);
+    final (title, text) = _coachTexts(owner.phase);
 
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: texts.title,
+      label: title,
       child: Material(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: const BorderRadius.all(Radius.circular(28)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: _content(context, texts),
+          child: _content(context, title: title, text: text),
         ),
       ),
     );
   }
 
-  Widget _content(BuildContext context, _CoachTexts texts) {
+  Widget _content(
+    BuildContext context, {
+    required String title,
+    required String text,
+  }) {
     final theme = Theme.of(context);
-    final labels = owner.labels;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        Text(texts.title, style: theme.textTheme.titleLarge),
-        _SwipePicture(labels: labels, cardText: owner.cardText),
-        _MeaningRow(labels: labels, knew: true, text: texts.know),
-        _MeaningRow(labels: labels, knew: false, text: texts.dontKnow),
+        Text(title, style: theme.textTheme.titleLarge),
+        _SwipePicture(labels: owner.labels, cardText: owner.cardText),
         Text(
-          texts.footer,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          text,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge,
         ),
         FilledButton(onPressed: owner.onDone, child: const Text('Понятно')),
       ],
@@ -182,65 +181,6 @@ class _Arrow extends StatelessWidget {
   }
 }
 
-/// «Уже знаю — влево» with what it does.
-class _MeaningRow extends StatelessWidget {
-  const new({required this.labels, required this.knew, required this.text});
-
-  final SwipeLabels labels;
-
-  /// The row is about the «знаю» swipe.
-  final bool knew;
-
-  /// What the swipe does.
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final side = labels.sideOf(knew: knew);
-    final (color, background) = knew
-        ? (palette.know, palette.knowContainer)
-        : (palette.dontKnowOnContainer, palette.dontKnowContainer);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 12,
-      children: [
-        CircleAvatar(
-          radius: 18,
-          backgroundColor: background,
-          child: _Arrow(side: side, know: knew),
-        ),
-        Expanded(
-          child: _texts(context, side: side, color: color),
-        ),
-      ],
-    );
-  }
-
-  Widget _texts(
-    BuildContext context, {
-    required SwipeSide side,
-    required Color color,
-  }) {
-    final style = Theme.of(context).textTheme.bodyLarge;
-    final meaning = knew ? labels.know : labels.dontKnow;
-    final where = side == SwipeSide.left ? 'влево' : 'вправо';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Text(
-          '$meaning — $where',
-          style: style?.copyWith(fontWeight: FontWeight.w600, color: color),
-        ),
-        Text(text, style: style),
-      ],
-    );
-  }
-}
-
 /// The grade buttons above the dim layer: they do what the swipes do.
 class _LitButtons extends StatelessWidget {
   const new({required this.labels});
@@ -265,7 +205,6 @@ class _LitButtons extends StatelessWidget {
                 rightLabel: labels.right,
                 inverted: labels.inverted,
                 onPressed: (_) {},
-                caption: 'Кнопки дублируют свайпы',
               ),
             ),
           ),
@@ -275,38 +214,16 @@ class _LitButtons extends StatelessWidget {
   }
 }
 
-/// Texts of the hint in a phase.
-typedef _CoachTexts = ({
-  String title,
-  String know,
-  String dontKnow,
-  String footer,
-});
-
-const _buttonsNote =
-    'Смахивать не обязательно: те же кнопки внизу. Ошиблись — «Отменить» '
-    'вверху справа.';
+/// Heading and the sentence of the hint in a phase.
+(String, String) _coachTexts(LearningPhase phase) => switch (phase) {
+  LearningPhase.selection => (
+    'Как отбирать слова',
+    'Смахните карточку или нажмите кнопку внизу.',
+  ),
+  LearningPhase.learning => ('Как заучивать слова', _answerFirst),
+  LearningPhase.review => ('Как повторять слова', _answerFirst),
+};
 
 const _answerFirst =
-    'Сначала ответьте или откройте карточку, потом оцените. $_buttonsNote';
-
-_CoachTexts _coachTexts(LearningPhase phase) => switch (phase) {
-  LearningPhase.selection => (
-    title: 'Как отбирать слова',
-    know: 'Слово отмечено знакомым и не придёт на заучивание.',
-    dontKnow: 'Наберёте слова на сегодня — начнётся заучивание.',
-    footer: _buttonsNote,
-  ),
-  LearningPhase.learning => (
-    title: 'Как заучивать слова',
-    know: 'Слово уйдёт на повторение: первое — через 30 минут.',
-    dontKnow: 'Карточка вернётся в этом же занятии.',
-    footer: _answerFirst,
-  ),
-  LearningPhase.review => (
-    title: 'Как повторять слова',
-    know: 'Следующее повторение будет через больший срок.',
-    dontKnow: 'Слово вернётся в конце занятия, срок станет короче.',
-    footer: _answerFirst,
-  ),
-};
+    'Сначала откройте ответ, потом смахните карточку или нажмите кнопку '
+    'внизу.';

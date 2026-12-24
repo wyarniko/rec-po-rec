@@ -6,17 +6,18 @@ import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/swipe_labels.dart';
 
-/// The grade buttons of the card on screen, by its phase and answer:
-/// inactive in learning and review until the card is open («Сначала
-/// ответьте — потом оцените»), «Уже знаю» locked on a closed false friend
-/// (the line under it changes after a refused swipe), «не знаю» framed
-/// after a wrong answer.
+/// What can be done with the card on screen now. In learning and review a
+/// closed card has one button, «Показать ответ» (none under the options,
+/// which open the card themselves); an open one has the two grades, with
+/// «не знаю» framed after a wrong answer. On selection «Уже знаю» is locked
+/// on a closed false friend, and a refused swipe says why.
 class CardGrades extends StatelessWidget {
   const new({
     required this.card,
     required this.answer,
     required this.labels,
     required this.onGrade,
+    required this.onReveal,
     super.key,
   });
 
@@ -29,18 +30,26 @@ class CardGrades extends StatelessWidget {
   /// A button was pressed: grade as a swipe to that side does.
   final ValueChanged<SwipeSide> onGrade;
 
+  /// «Показать ответ».
+  final VoidCallback onReveal;
+
   @override
   Widget build(BuildContext context) {
-    final gradable = card.phase == LearningPhase.selection || answer.revealed;
-    final mode = _mode();
+    if (card.phase != LearningPhase.selection && !answer.revealed) {
+      return answer.isChoosing
+          ? const SizedBox.shrink()
+          : _RevealButton(onPressed: onReveal);
+    }
 
     return GradeButtons(
       leftLabel: labels.left,
       rightLabel: labels.right,
       inverted: labels.inverted,
-      onPressed: gradable ? onGrade : null,
-      mode: mode,
-      caption: _caption(mode, gradable: gradable),
+      onPressed: onGrade,
+      mode: _mode(),
+      caption: answer.blocked && !answer.revealed
+          ? 'Сначала откройте перевод — потом «${labels.know}»'
+          : null,
     );
   }
 
@@ -54,18 +63,22 @@ class CardGrades extends StatelessWidget {
 
     return advised ? GradeButtonsMode.adviseDontKnow : GradeButtonsMode.normal;
   }
+}
 
-  String _caption(GradeButtonsMode mode, {required bool gradable}) {
-    if (mode == GradeButtonsMode.lockKnow) {
-      // After a refused swipe the line changes, so it is noticed and heard.
-      return answer.blocked
-          ? 'Сначала откройте перевод — потом «${labels.know}»'
-          : '«${labels.know}» откроется после перевода';
-    }
-    if (!gradable) return 'Сначала ответьте — потом оцените';
+class _RevealButton extends StatelessWidget {
+  const new({required this.onPressed});
 
-    return mode == GradeButtonsMode.adviseDontKnow
-        ? 'Ответ неверный — советуем «${labels.dontKnow}»'
-        : 'или смахните карточку';
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(GradeButtons.height),
+        shape: const StadiumBorder(),
+      ),
+      child: const Text('Показать ответ'),
+    );
   }
 }

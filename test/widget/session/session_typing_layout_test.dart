@@ -7,7 +7,6 @@ import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/model/card_progress.dart';
 import 'package:rec_po_rec/domain/model/learning.dart';
 import 'package:rec_po_rec/domain/model/word.dart';
-import 'package:rec_po_rec/features/session/last_action_bar.dart';
 
 import 'session_test_support.dart';
 
@@ -54,11 +53,9 @@ final Map<String, Word> _words = {
 /// Every button of the screen while typing.
 List<Finder> get _buttons => [
   find.byTooltip('Закончить занятие'),
-  find.byTooltip('Отменить последнюю оценку'),
   find.byTooltip('Ещё действия'),
   find.byTooltip('Проверить'),
   find.widgetWithText(TextButton, 'Подсказка'),
-  find.widgetWithText(TextButton, 'Выбрать'),
   find.widgetWithText(TextButton, 'Показать'),
   for (final letter in ['š', 'đ', 'č', 'ć', 'ž']) find.text(letter),
 ];
@@ -131,7 +128,7 @@ void main() {
           }
 
           await typeAnswer(tester, 'abc');
-          expect(find.text('Неверно — попробуйте ещё раз'), findsOneWidget);
+          expect(find.text('Неверно · попытка 2 из 3'), findsOneWidget);
           _expectAllInView(tester, screen);
           expect(_scrollExtent(tester), 0);
         });
@@ -157,38 +154,33 @@ void main() {
     expect(_scrollExtent(tester), greaterThan(0));
   });
 
-  testWidgets('the last action gives its room to the card, undo stays', (
-    tester,
-  ) async {
+  testWidgets('undo stays in reach while the answer is typed', (tester) async {
     await pumpSession(tester, progress: [learning(voda), learning(ruka)]);
     await showAnswer(tester);
     await grade(tester, 'Запомнил');
-    expect(find.byType(LastActionBar), findsOneWidget);
+    await chooseWay(tester, 'Писать ответ');
 
-    await tester.tap(find.text('Написать'));
+    await tester.tap(undoButton);
     await tester.pumpAndSettle();
-    expect(find.byType(LastActionBar), findsNothing);
 
-    await tester.tap(find.byTooltip('Отменить последнюю оценку'));
-    await tester.pumpAndSettle();
-    expect(find.text('Перевод: вода'), findsOneWidget);
+    expect(find.text('voda'), findsOneWidget);
+    expect(find.text('вода'), findsOneWidget);
   });
 
-  testWidgets('other ways to answer are beside the hint', (tester) async {
+  testWidgets('the menu of the card leads to the other ways to answer', (
+    tester,
+  ) async {
     await pumpSession(tester, progress: [learning(voda), learning(ruka)]);
-    await tester.tap(find.text('Написать'));
-    await tester.pumpAndSettle();
+    await chooseWay(tester, 'Писать ответ');
 
-    await tester.tap(find.widgetWithText(TextButton, 'Выбрать'));
-    await tester.pumpAndSettle();
+    await chooseWay(tester, 'Выбирать из четырёх');
     expect(find.byType(TextField), findsNothing);
-    expect(find.text('Любой выбор откроет карточку'), findsOneWidget);
+    expect(find.text('ruka'), findsOneWidget);
 
-    await tester.tap(find.text('Написать'));
-    await tester.pumpAndSettle();
+    await chooseWay(tester, 'Писать ответ');
     await tester.tap(find.widgetWithText(TextButton, 'Показать'));
     await tester.pumpAndSettle();
-    expect(find.text('Перевод: вода'), findsOneWidget);
+    expect(find.text('voda'), findsOneWidget);
   });
 
   testWidgets('opening the field does not speak the word again', (
@@ -216,8 +208,7 @@ void main() {
     );
     expect(speech.spoken, ['voda']);
 
-    await tester.tap(find.text('Написать'));
-    await tester.pumpAndSettle();
+    await chooseWay(tester, 'Писать ответ');
     expect(find.text('Напишите перевод'), findsOneWidget);
     expect(speech.spoken, ['voda']);
 

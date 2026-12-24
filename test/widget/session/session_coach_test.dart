@@ -15,9 +15,10 @@ void main() {
 
       expect(find.byType(SwipeCoach), findsOneWidget);
       expect(find.text('Как отбирать слова'), findsOneWidget);
-      expect(find.text('Уже знаю — влево'), findsOneWidget);
-      expect(find.text('Начать учить — вправо'), findsOneWidget);
-      expect(find.text('Кнопки дублируют свайпы'), findsOneWidget);
+      expect(
+        find.text('Смахните карточку или нажмите кнопку внизу.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Понятно'));
       await tester.pumpAndSettle();
@@ -53,8 +54,14 @@ void main() {
         settings: firstTime.copyWith(invertSwipes: true),
       );
 
-      expect(find.text('Уже знаю — вправо'), findsOneWidget);
-      expect(find.text('Начать учить — влево'), findsOneWidget);
+      Finder lit(String label) => find.descendant(
+        of: find.byType(SwipeCoach),
+        matching: gradeButton(label),
+      );
+      expect(
+        tester.getCenter(lit('Начать учить')).dx,
+        lessThan(tester.getCenter(lit('Уже знаю')).dx),
+      );
     });
 
     testWidgets('explains learning grades on a learning card', (tester) async {
@@ -66,11 +73,8 @@ void main() {
       );
 
       expect(find.text('Как заучивать слова'), findsOneWidget);
-      expect(find.text('Запомнил — влево'), findsOneWidget);
-      expect(
-        find.textContaining('Сначала ответьте или откройте карточку'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Сначала откройте ответ'), findsOneWidget);
+      expect(gradeButton('Запомнил'), findsOneWidget);
     });
   });
 }

@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/app/app_store_scope.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
 import 'package:rec_po_rec/domain/learning/session_card.dart';
 import 'package:rec_po_rec/domain/model/form_sentence.dart';
 import 'package:rec_po_rec/features/session/answer_input.dart';
-import 'package:rec_po_rec/features/session/card_answer.dart';
 import 'package:rec_po_rec/features/session/card_cover.dart';
-import 'package:rec_po_rec/features/session/card_menu_button.dart';
 import 'package:rec_po_rec/features/session/card_scroll_body.dart';
+import 'package:rec_po_rec/features/session/card_task.dart';
 import 'package:rec_po_rec/features/session/choice_list.dart';
 import 'package:rec_po_rec/features/session/form_hint_line.dart';
 import 'package:rec_po_rec/features/session/form_sentence_text.dart';
-import 'package:rec_po_rec/features/session/prompt_header.dart';
+import 'package:rec_po_rec/features/session/prompt_menu.dart';
 import 'package:rec_po_rec/features/session/session_controller.dart';
 import 'package:rec_po_rec/features/session/typing_card_body.dart';
 
 /// A closed form card (ADR 0004, decision 1): the sentence with a gap in
-/// place of the form, its translation, the word as the hint and the ways
-/// to answer chosen for cards.
+/// place of the form, its translation, the word as the hint and the way
+/// to answer in use.
 class FormPromptCard extends StatelessWidget {
   const new({
     required this.controller,
@@ -25,6 +23,9 @@ class FormPromptCard extends StatelessWidget {
     required this.onHint,
     super.key,
   });
+
+  /// Above the sentence; while typing, the empty field says it.
+  static const _task = 'Вставьте форму';
 
   final SessionController controller;
 
@@ -41,52 +42,39 @@ class FormPromptCard extends StatelessWidget {
     if (card == null || sentence == null) return const SizedBox.shrink();
 
     final face = _Face(card: card, sentence: sentence);
+    final menu = PromptMenu(word: card.word, controller: controller);
     if (controller.answer.isTyping) {
       return TypingCardBody(
-        cover: CardCover(
-          caption: face,
-          menu: CardMenuButton(word: card.word),
-        ),
+        cover: CardCover(caption: face, menu: menu),
         input: _input(),
       );
     }
 
     return CardScrollBody(
       children: [
-        PromptHeader(card: card, controller: controller),
-        Column(spacing: 12, children: [const _Task(), face]),
-        _AnswerArea(controller: controller, answer: controller.answer),
+        menu,
+        Column(spacing: 12, children: [const CardTask(_task), face]),
+        if (controller.answer.isChoosing)
+          FormChoiceList(
+            forms: controller.answer.formOptions,
+            script: AppStoreScope.read(context).settings.script,
+            onChosen: controller.chooseForm,
+          )
+        else
+          const SizedBox.shrink(),
       ],
     );
   }
 
   AnswerInput _input() => AnswerInput(
     controller: input,
-    task: 'Вставьте форму',
+    task: _task,
     target: controller.target,
     wrongAttempts: controller.answer.wrongAttempts,
     onSubmit: controller.submitTyped,
     onHint: onHint,
-    onMode: controller.chooseMode,
+    onReveal: controller.reveal,
   );
-}
-
-/// «ВСТАВЬТЕ ФОРМУ»; while typing, the empty field says it.
-class _Task extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      'ВСТАВЬТЕ ФОРМУ',
-      textAlign: TextAlign.center,
-      style: theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
-  }
 }
 
 /// The sentence with the gap, its translation and the word.
@@ -113,32 +101,6 @@ class _Face extends StatelessWidget {
           style: theme.textTheme.bodyLarge?.copyWith(color: muted),
         ),
         FormHintLine(word: card.word, script: script),
-      ],
-    );
-  }
-}
-
-/// The ways to answer and the one in use.
-class _AnswerArea extends StatelessWidget {
-  const new({required this.controller, required this.answer});
-
-  final SessionController controller;
-
-  final CardAnswer answer;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
-        AnswerModeBar(selected: answer.mode, onSelected: controller.chooseMode),
-        if (answer.isChoosing)
-          FormChoiceList(
-            forms: answer.formOptions,
-            script: AppStoreScope.read(context).settings.script,
-            onChosen: controller.chooseForm,
-          ),
       ],
     );
   }

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:rec_po_rec/core/theme/app_theme.dart';
-import 'package:rec_po_rec/core/widgets/answer_mode_bar.dart';
-import 'package:rec_po_rec/domain/model/app_settings.dart';
 import 'package:rec_po_rec/domain/script/answer_attempt.dart';
 import 'package:rec_po_rec/features/session/card_answer.dart';
 
-/// «Написать»: the answer field with the attempt («1 из 3») and «Проверить»
-/// in it, then «Подсказка» for the next letter and the other ways to answer
-/// (`docs/product/learning.md`, «Заучивание»). The keyboard «готово» checks
+/// «Писать ответ»: the answer field with «Проверить» in it, then «Подсказка»
+/// for the next letter and «Показать» to give up (`docs/product/learning.md`,
+/// «Заучивание»). The attempts are counted from the first mistake. The keyboard «готово» checks
 /// the answer too and keeps the keyboard open for the next attempt.
 class AnswerInput extends StatelessWidget {
   const new({
@@ -17,7 +15,7 @@ class AnswerInput extends StatelessWidget {
     required this.wrongAttempts,
     required this.onSubmit,
     required this.onHint,
-    required this.onMode,
+    required this.onReveal,
     super.key,
   });
 
@@ -36,8 +34,8 @@ class AnswerInput extends StatelessWidget {
   /// «Подсказка»: puts the next letter of the answer.
   final VoidCallback onHint;
 
-  /// Another way to answer: «Выбрать» or «Показать».
-  final ValueChanged<AnswerMode> onMode;
+  /// «Показать»: the person gives up.
+  final VoidCallback onReveal;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +47,7 @@ class AnswerInput extends StatelessWidget {
         spacing: 10,
         children: [
           _Field(owner: this),
-          _Actions(onHint: onHint, onMode: onMode),
+          _Actions(onHint: onHint, onReveal: onReveal),
         ],
       ),
     );
@@ -69,6 +67,7 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final wrong = owner.wrongAttempts;
 
     return TextField(
       controller: owner.controller,
@@ -87,15 +86,12 @@ class _Field extends StatelessWidget {
           : theme.textTheme.bodyLarge,
       decoration: InputDecoration(
         hint: _Task(owner.task),
-        errorText: owner.wrongAttempts > 0
-            ? 'Неверно — попробуйте ещё раз'
+        errorText: wrong > 0
+            ? 'Неверно · попытка ${wrong + 1} из ${CardAnswer.maxAttempts}'
             : null,
         border: _border,
         contentPadding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-        suffixIcon: _FieldEnd(
-          attempt: owner.wrongAttempts + 1,
-          onCheck: _submit,
-        ),
+        suffixIcon: _CheckButton(onPressed: _submit),
       ),
     );
   }
@@ -128,9 +124,9 @@ class _Task extends StatelessWidget {
   }
 }
 
-/// End of the field: the attempt and «Проверить» as a tick.
-class _FieldEnd extends StatelessWidget {
-  const new({required this.attempt, required this.onCheck});
+/// «Проверить» at the end of the field, as a tick.
+class _CheckButton extends StatelessWidget {
+  const new({required this.onPressed});
 
   static const _label = 'Проверить';
 
@@ -143,51 +139,32 @@ class _FieldEnd extends StatelessWidget {
     ),
   );
 
-  final int attempt;
-
-  final VoidCallback onCheck;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const total = CardAnswer.maxAttempts;
-
     return Padding(
       padding: const EdgeInsets.only(right: 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 10,
-        children: [
-          Text(
-            '$attempt из $total',
-            semanticsLabel: 'Попытка $attempt из $total',
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: 13,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          Tooltip(
-            message: _label,
-            excludeFromSemantics: true,
-            child: FilledButton(
-              onPressed: onCheck,
-              style: _style,
-              child: const Icon(Icons.check, semanticLabel: _label),
-            ),
-          ),
-        ],
+      child: Tooltip(
+        message: _label,
+        excludeFromSemantics: true,
+        child: FilledButton(
+          onPressed: onPressed,
+          style: _style,
+          child: const Icon(Icons.check, semanticLabel: _label),
+        ),
       ),
     );
   }
 }
 
-/// «Подсказка», «Выбрать» and «Показать» in one row.
+/// «Подсказка» and «Показать» in one row.
 class _Actions extends StatelessWidget {
-  const new({required this.onHint, required this.onMode});
+  const new({required this.onHint, required this.onReveal});
 
   final VoidCallback onHint;
 
-  final ValueChanged<AnswerMode> onMode;
+  final VoidCallback onReveal;
 
   @override
   Widget build(BuildContext context) {
@@ -196,9 +173,7 @@ class _Actions extends StatelessWidget {
     return Row(
       spacing: 6,
       children: [
-        // Shares of the row by the length of the labels.
         Expanded(
-          flex: 15,
           child: Tooltip(
             message: 'Подставить следующую букву',
             child: _Action(
@@ -209,19 +184,14 @@ class _Actions extends StatelessWidget {
             ),
           ),
         ),
-        for (final (mode, flex) in const [
-          (AnswerMode.choices, 13),
-          (AnswerMode.reveal, 14),
-        ])
-          Expanded(
-            flex: flex,
-            child: _Action(
-              icon: AnswerModeBar.iconOf(mode),
-              label: AnswerModeBar.labelOf(mode),
-              color: scheme.onSurface,
-              onPressed: () => onMode(mode),
-            ),
+        Expanded(
+          child: _Action(
+            icon: Icons.visibility_outlined,
+            label: 'Показать',
+            color: scheme.onSurface,
+            onPressed: onReveal,
           ),
+        ),
       ],
     );
   }

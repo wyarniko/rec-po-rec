@@ -3,7 +3,6 @@ import 'package:rec_po_rec/app/app_store_scope.dart';
 import 'package:rec_po_rec/features/onboarding/choice_card.dart';
 import 'package:rec_po_rec/features/onboarding/goal_option.dart';
 import 'package:rec_po_rec/features/onboarding/onboarding_step_layout.dart';
-import 'package:rec_po_rec/features/shell/info_note.dart';
 
 /// Onboarding step 3: the daily goal, 5 to 20 new words; a guide, not a
 /// limit.
@@ -29,19 +28,12 @@ class GoalStep extends StatelessWidget {
 
     return OnboardingStepLayout(
       title: 'Сколько новых слов запоминать в день?',
-      message:
-          'Это цель дня. Засчитывается слово, которое вы запомнили '
-          'и отправили на повторение.',
+      message: 'Это ориентир, а не лимит. Потом можно поменять.',
       buttonLabel: 'Начать',
       onPressed: onStart,
       children: [
         _GoalOptions(selected: selected, onChanged: onChanged),
         ?short == null ? null : _ShortDictionary(short),
-        const InfoNote(
-          'Это ориентир, а не лимит: учить больше можно всегда. Просто '
-          'помните, что каждое новое слово потом вернётся на повторение. '
-          'Цель меняется в настройках.',
-        ),
       ],
     );
   }
@@ -82,7 +74,7 @@ class _GoalOptions extends StatelessWidget {
   }
 }
 
-/// The number, its title and the words it makes in a week.
+/// The number and its title.
 class _GoalContent extends StatelessWidget {
   const new({required this.option, required this.selected});
 
@@ -109,40 +101,12 @@ class _GoalContent extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _OptionTexts(title: option.title, subtitle: option.perWeek),
-        ),
-      ],
-    );
-  }
-}
-
-/// Title of an option with a line under it.
-class _OptionTexts extends StatelessWidget {
-  const new({required this.title, required this.subtitle});
-
-  final String title;
-
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Text(
-          title,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            height: 1.3,
-          ),
-        ),
-        Text(
-          subtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          child: Text(
+            option.title,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              height: 1.3,
+            ),
           ),
         ),
       ],

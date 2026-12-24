@@ -146,6 +146,12 @@ void main() {
       expect(find.text('сегодня ждут: 1'), findsOneWidget);
     });
 
+    testWidgets('has none until a form is on review', (tester) async {
+      await pumpScreen(tester, await _store(), const StatsScreen());
+
+      expect(find.text('Формы'), findsNothing);
+    });
+
     testWidgets('has none while they are off', (tester) async {
       final store = await _store(
         settings: _formsOn.copyWith(formDrills: false),

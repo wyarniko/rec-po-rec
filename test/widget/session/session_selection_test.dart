@@ -13,8 +13,7 @@ void main() {
     ) async {
       await pumpSession(tester);
 
-      expect(find.text('Новые слова'), findsOneWidget);
-      expect(find.text('Отбор: выберите 2 слова, чтобы учить'), findsOneWidget);
+      expect(find.text('0 / 2'), findsOneWidget);
       expect(find.text('voda'), findsOneWidget);
       expect(find.text('сущ. · ж. р.'), findsOneWidget);
       expect(find.text('вода'), findsNothing);
@@ -33,7 +32,6 @@ void main() {
 
       expect(gradeButton('Уже знаю'), findsOneWidget);
       expect(gradeButton('Начать учить'), findsOneWidget);
-      expect(find.text('или смахните карточку'), findsOneWidget);
 
       await swipe(tester, SwipeSide.left);
       expect(store.stateOf('voda'), LearningState.familiar);
@@ -46,18 +44,16 @@ void main() {
     testWidgets('a complete portion goes on to learning', (tester) async {
       await pumpSession(tester);
 
-      expect(find.text('0 из 2'), findsOneWidget);
+      expect(find.text('0 / 2'), findsOneWidget);
       await swipe(tester, SwipeSide.right);
-      expect(find.text('1 из 2'), findsOneWidget);
+      expect(find.text('1 / 2'), findsOneWidget);
       await swipe(tester, SwipeSide.right);
 
-      expect(find.text('Заучивание: запомнено 0 из 2'), findsOneWidget);
-      expect(find.text('ещё 2'), findsOneWidget);
+      expect(find.text('0 / 2'), findsOneWidget);
       // Production: the translation is shown, the Serbian word recalled.
-      expect(find.text('ВСПОМНИТЕ ПО-СЕРБСКИ'), findsOneWidget);
+      expect(find.text('Как по-сербски?'), findsOneWidget);
       expect(find.text('вода'), findsOneWidget);
-      expect(gradeButton('Запомнил'), findsOneWidget);
-      expect(gradeButton('Показать ещё'), findsOneWidget);
+      expect(find.text('Показать ответ'), findsOneWidget);
     });
 
     testWidgets('a false friend explains at once why «Уже знаю» is locked', (
@@ -70,7 +66,6 @@ void main() {
         find.textContaining('Похоже на русское слово, но значит другое'),
         findsOneWidget,
       );
-      expect(find.text('«Уже знаю» откроется после перевода'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       expect(gradeEnabled(tester, 'Уже знаю'), isFalse);
       expect(gradeEnabled(tester, 'Начать учить'), isTrue);
